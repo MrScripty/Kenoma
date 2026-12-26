@@ -150,6 +150,27 @@ With all of that, every section reaches its peak, the layers never pass more tha
 
 No friction of any bursa has ever been measured. The nearest measurements are synovium sliding on glass, 0.042 ± 0.024 ([Gangi et al. 2024](../appendix/sources.md#gangi2024)), and tendons in their sheaths, 0.02 to 0.06. The model's bursae are frictionless: the triceps tendon and the skin and fat meet the olecranon by contact that may slide and lift but not pass through. A friction coefficient of 0.03 could add at most 0.03 times the normal force on the bone times the olecranon's distance from the elbow's centre to the elbow's moment; the model's measurement of the arm prints that bound in every pose.
 
+**In the dissection view.** The two bursae of the elbow that lie outside the joint are drawn as thin sheets to look at; they take no part in the calculation.
+
+- **The bicipitoradial bursa**, between the biceps tendon and the radius, is drawn 18 by 25 mm, its size when filled until it leaked in eight dissected elbows ([Skaf et al. 1999](../appendix/sources.md#skaf1999), abstract). A healthy, collapsed one covers no more than that.
+- **The olecranon bursa** covers the smooth triangle at the back of the olecranon, as Gray describes it. No study read has measured how far it spreads, so its size, 18 by 30 mm, is the bone's.
+- **Both are drawn 0.5 mm thick** so that they can be seen. Real ones are too thin to see by ultrasound.
+
+**The back and the armpit** are covered for the view as well, though the simulated arm ends at the shoulder. The fat is as thick as light reflected from the muscle under it showed in 32 men of the arm's own build who do no sport ([Kruschitz et al. 2013](../appendix/sources.md#kruschitz2013)); women's is thicker everywhere.
+
+| Fat (mm, medians) | Men, drawn | Women |
+| --- | --- | --- |
+| Neck | 3.7 | 5.8 |
+| Upper back | 3.6 | 4.9 |
+| Lower back | 6.4 | 11.4 |
+| Side of the chest | 4.2 | 6.3 |
+| Front of the chest | 3.8 | 8.6 |
+| Hip | 6.3 | 8.5 |
+
+- **The back's skin is the body's thickest here:** 3.1 mm at its middle against 1.95 on the chest, by ultrasound in 85 men ([Wang et al. 2023](../appendix/sources.md#wang2023skin)) and 1.4 on the arm.
+- **Where each place lies on this body is judged.** The study names its places; its figure of them could not be read.
+- **The armpit is a space, not a hollow.** Its floor is skin and a sheet of fascia stretched from the lower border of pectoralis major to that of latissimus dorsi (Gray, page 585). Above the floor, fat fills what the muscles and the ribs leave free.
+
 ## 8. Two layers of fat, not one
 
 Pull the skin of the forearm sideways under a sliding sheet and film it with ultrasound: the top of the cephalic vein, about 2 mm deep, moves almost as far as the skin (0.8 to 1.1 of it), and its bottom, 4 to 5 mm deep, barely moves (0.1 to 0.3) ([Yamada et al. 2024](../appendix/sources.md#yamada2024), five young men). A fat of one layer, sliding on the fascia through loose tissue that gives way after a fraction of a millimetre, moves as a block: 0.997 and 0.985 of the skin's slide. That fails. The slip happens inside the fat.

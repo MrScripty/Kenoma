@@ -2,7 +2,8 @@
 //!
 //! The deep fascia is a sheet wrapped round the muscles, the fat lies on it
 //! and the skin on the fat. Carried along with what is under them, the three
-//! go where it goes on average, and nothing keeps a muscle that thickens, or
+//! go where it goes on average, evened out along the sheet so that two
+//! muscles that slide past each other do not tear it, and nothing keeps a muscle that thickens, or
 //! a bone that comes round a joint, from coming through. So wherever a
 //! muscle or a bone stands less than the fascia's thickness under the
 //! fascia's outside, the fascia is lifted straight out until it does not,
@@ -18,7 +19,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use glam::{Quat, Vec3};
+use glam::{Quat, Vec3, Vec4};
 
 use super::catalogue::{Region, Structure, System};
 use super::motion::{each, fade, share, shared_out, Shares};
@@ -40,6 +41,13 @@ const KEPT: f32 = 0.97;
 /// which it is.
 const ROUNDS: usize = 60;
 const TAUT: f32 = 2e-5;
+/// How often the motion of each place is evened out with that of those round
+/// it. The muscles under the sheet slide past each other by a centimetre and
+/// more when the forearm turns; the sheet spans them, and twists by degrees.
+/// How far such a slide spreads in living skin was not found measured, so
+/// this is a choice of drawing: about 3 cm. With half as much the turned
+/// forearm's muscles come through; with more, those of a sharply bent elbow.
+const EVENED: usize = 40;
 /// From this far past the fascia's edge its lift counts for less, and from
 /// the second on for nothing.
 const PAST: [f32; 2] = [0.020, 0.040];
@@ -47,14 +55,14 @@ const PAST: [f32; 2] = [0.020, 0.040];
 /// Beyond, the point lies past the fascia's edge.
 const BESIDE: f32 = 0.005;
 /// How far through the fascia something is looked for.
-const THROUGH: f32 = 0.015;
+const THROUGH: f32 = 0.025;
 /// What lies deeper than this in the atlas's pose does not come through.
 const DEEP: f32 = 0.025;
 /// How far along the fascia a point under it comes to lie from the place it
 /// is under in the atlas's pose, at most: in the crook of a bent elbow the
 /// forearm's fascia comes near the upper arm's muscles, which it does not
 /// cover.
-const OWN: f32 = 0.015;
+const OWN: f32 = 0.030;
 /// How far a point stands through the fascia in the atlas's pose at most:
 /// the fascia was laid round these same shapes, and its surface is smoothed
 /// over about 2 mm. What stands further out lies past the fascia's edge.
@@ -78,6 +86,10 @@ pub(super) struct Drape {
     /// The deep fascia's number among the structures.
     pub fascia: usize,
     pub places: Vec<Place>,
+    /// Which of the places lie on a finger. The view does not bend the
+    /// fingers, so nothing slides or swells there, and their layers are drawn
+    /// clear of what they cover: nothing lifts them of itself.
+    still: Vec<bool>,
     /// The places round each place.
     beside: Vec<Vec<u32>>,
     /// The points under the fascia that may come through, by structure and
@@ -91,8 +103,9 @@ pub(super) struct Drape {
     /// For each structure that is lifted: the places each of its points goes
     /// with, and how much of their lift it takes.
     lifted: Vec<Option<(Shares, Vec<f32>)>>,
-    /// Which of the structures are vessels and nerves.
-    pub cords: Vec<bool>,
+    /// Which of the structures go with the fascia as well as over it: the
+    /// skin and the fat, and the vessels and nerves that lie on it.
+    pub along: Vec<bool>,
 }
 
 fn points(structure: &Structure) -> impl Iterator<Item = Vec3> + '_ {
@@ -189,6 +202,16 @@ impl Drape {
             return None;
         }
         let near = Near::new(places.iter().map(|place| place.at));
+        let still = {
+            let bones = structures.iter().filter(|s| s.system == System::Bone);
+            let bones = bones.flat_map(|s| points(s).map(|at| (at, s.name.contains("phalanx"))));
+            let (at, finger): (Vec<Vec3>, Vec<bool>) = bones.unzip();
+            let bones = Near::new(at);
+            each(places.len(), |k| {
+                let nearest = bones.nearest(places[k].at);
+                nearest.is_some_and(|(bone, _)| finger[bone as usize])
+            })
+        };
 
         let beside = each(places.len(), |k| {
             let mut found = Vec::new();
@@ -208,7 +231,7 @@ impl Drape {
         let mut under_out = Vec::new();
         for (index, structure) in structures.iter().enumerate() {
             let solid = matches!(structure.system, System::Muscle | System::Bone);
-            if !solid || structure.region == Region::Trunk {
+            if !solid {
                 continue;
             }
             let ways = ways_out(structure);
@@ -232,14 +255,20 @@ impl Drape {
         let lifted = shared_out(structures.len(), |index| {
             let structure = &structures[index];
             let layer = match structure.system {
-                System::Skin | System::Fat | System::Fascia => structure.region == Region::Along,
+                // The skin, and the nails in it.
+                System::Skin => true,
+                System::Fat | System::Fascia => structure.region == Region::Along,
                 System::Vein | System::Artery | System::Nerve if !structure.deep => false,
                 _ => return None,
             };
             let mut shares = Shares::default();
             let mut taken = Vec::with_capacity(structure.positions.len());
             let mut found = Vec::new();
-            for at in points(structure) {
+            // A nail is stiff, and goes whole, as the skin about its middle.
+            let count = structure.positions.len();
+            let middle = points(structure).sum::<Vec3>() / count as f32;
+            let nail = structure.system == System::Skin && structure.region == Region::Hand;
+            for at in points(structure).map(|at| if nail { middle } else { at }) {
                 let (nearest, square) = near.nearest(at)?;
                 found.clear();
                 near.within(at, square + reach, |place, away| {
@@ -258,12 +287,12 @@ impl Drape {
             }
             Some((shares, taken))
         });
-        let cord =
-            |s: &Structure| matches!(s.system, System::Vein | System::Artery | System::Nerve);
+        let goes_along = lifted.iter().map(Option::is_some).collect();
         Some(Self {
-            cords: structures.iter().map(cord).collect(),
+            along: goes_along,
             fascia,
             places,
+            still,
             beside,
             under,
             under_at,
@@ -271,6 +300,30 @@ impl Drape {
             under_out,
             lifted,
         })
+    }
+
+    /// The places' motions, evened out over the sheet. Each is a turn and
+    /// where the place comes to; what is averaged is where each neighbour's
+    /// motion would take the place, so a stretch that moves as one stays as
+    /// it is, however far it turns.
+    pub fn even_out(&self, sheet: &mut Vec<(Vec3, Quat)>) {
+        for _ in 0..EVENED {
+            *sheet = each(sheet.len(), |k| {
+                let (own, turn) = sheet[k];
+                let (mut to, mut turns) = (own, Vec4::from(turn));
+                for other in &self.beside[k] {
+                    let (there, turned) = sheet[*other as usize];
+                    let off = self.places[k].at - self.places[*other as usize].at;
+                    to += there + turned * off;
+                    // A turn can be written two ways; all as the first is.
+                    let turned = Vec4::from(turned);
+                    let like = if turns.dot(turned) < 0.0 { -1.0 } else { 1.0 };
+                    turns += turned * like;
+                }
+                let count = self.beside[k].len() as f32 + 1.0;
+                (to / count, Quat::from_vec4(turns.normalize_or(Vec4::W)))
+            });
+        }
     }
 
     /// How far every place on the fascia is lifted when the places are at
@@ -286,7 +339,8 @@ impl Drape {
             let ups = |place: usize| places[place].1;
             let place = covering(&near, ups, under[k], THROUGH, own)?;
             let (height, side) = over(under[k].0, places[place].0, ups(place));
-            (side < BESIDE && height > -FASCIA).then_some((place, height + FASCIA))
+            (!self.still[place] && side < BESIDE && height > -FASCIA)
+                .then_some((place, height + FASCIA))
         });
         let mut most = vec![0.0_f32; places.len()];
         for (place, height) in short.into_iter().flatten() {
@@ -317,8 +371,8 @@ impl Drape {
         lifts.map(|(lift, place)| place.1 * lift).collect()
     }
 
-    /// Where a point of a vessel or nerve goes that would go to `alone` by
-    /// itself: what lies on the fascia goes with it. `sheet` has where each
+    /// Where a point of a covering, vessel or nerve goes that would go to
+    /// `alone` by itself: what lies on the fascia goes with it. `sheet` has where each
     /// place on the fascia goes, lifted, and how it is turned.
     pub fn along(
         &self,
@@ -341,6 +395,21 @@ impl Drape {
             })
             .sum();
         alone.lerp(carried, taken[point])
+    }
+
+    /// The way out of the body at a point of a covering, by the places on the
+    /// fascia it goes with.
+    pub fn out(&self, (index, point): (usize, usize), sheet: &[(Vec3, Quat)]) -> Vec3 {
+        let Some((shares, _)) = &self.lifted[index] else {
+            return Vec3::ZERO;
+        };
+        let of = shares.run(point).iter();
+        let sum: Vec3 = of
+            .map(|(place, share)| {
+                sheet[*place as usize].1 * self.places[*place as usize].up * *share
+            })
+            .sum();
+        sum.normalize_or_zero()
     }
 
     /// How far a point of structure `index` is lifted.

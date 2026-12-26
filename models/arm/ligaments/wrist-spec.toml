@@ -1,0 +1,389 @@
+# The ligaments of the wrist's bones and the disc beside the ulna: drawings
+# for the dissection view. No calculation reads the result.
+#
+# `tools/meshes/wrist_ligaments.py` reads this file and the atlas's bones and
+# writes `wrist-ligaments.json`. The atlas has none of these structures.
+# Lengths are mm. What no study read gives is marked `chosen`.
+#
+# A place on a bone is `[across, along]`: across from the bone's little-finger
+# edge (0) to its thumb edge (1), and along from its near end (0) to its far
+# end (1), on the side the band is on.
+
+[frame]
+chosen = "Where on each wrist bone a band is fixed is chosen from the descriptions: the studies that mapped the areas on the bones (nagao2005, buijze2011, nanno2007cmc, nanno2006cmc) were read in their abstracts only, which give no places."
+
+[sizes]
+chosen = "Its width and thickness were found in no study that could be read: both are choices."
+
+# ---------------------------------------------------------------- long bands
+
+[[long]]
+id = "radioscaphocapitate"
+name = "Radioscaphocapitate ligament"
+bones = ["radius", "hand"]
+side = "palm"
+from = { bone = "radius", percent = [74, 98], rim_mm = 3.0 }
+to = { bone = "capitate", at = [0.62, 0.42], width = 6.0 }
+over = ["scaphoid", "lunate"]
+above = ["scapholunate_palm"]
+thickness = 1.5
+described = "wang2021wrist"
+text = "The radioscaphocapitate ligament spans over the radial styloid process, scaphoid, and capitate."
+measured = [{ of = "attachment on the radius", source = "zumstein2013", note = "round the styloid from the 86th percentile of the radius's width in front to the 87th behind, 8 wrists (abstract). It is drawn 24 % of the width wide about the 86th percentile, in front only" }]
+
+[[long]]
+id = "long_radiolunate"
+name = "Long radiolunate ligament"
+bones = ["radius", "proximal_row"]
+side = "palm"
+from = { bone = "radius", percent = [59, 85], rim_mm = 3.0 }
+to = { bone = "lunate", at = [0.70, 0.45], width = 6.0 }
+over = ["scaphoid"]
+above = ["scapholunate_palm"]
+thickness = 1.5
+described = "wang2021wrist"
+text = "The long radiolunate ligament runs almost parallel to the radioscaphocapitate ligament, with the proximal attachment of the former ligament at the ulnar aspect of the latter."
+measured = [{ of = "attachment on the radius", source = "zumstein2013", note = "from the 59th to the 85th percentile of the radius's width, 8 wrists (abstract)" }]
+
+[[long]]
+id = "short_radiolunate"
+name = "Short radiolunate ligament"
+bones = ["radius", "proximal_row"]
+side = "palm"
+from = { bone = "radius", percent = [14, 41], rim_mm = 3.0 }
+to = { bone = "lunate", at = [0.40, 0.40], width = 8.0 }
+over = []
+thickness = 1.5
+described = "wang2021wrist"
+text = "Three volar extrinsic carpal ligaments, the long radiolunate, short radiolunate, and ulnolunate ligaments, have attachment over the lunate."
+measured = [{ of = "attachment on the radius", source = "zumstein2013", note = "from the 14th to the 41st percentile of the radius's width, 8 wrists (abstract)" }]
+
+[[long]]
+id = "ulnolunate"
+name = "Ulnolunate ligament"
+bones = ["ulna", "proximal_row"]
+side = "palm"
+from = { bone = "ulna", at = [0.62, 0.90], width = 5.0 }
+to = { bone = "lunate", at = [0.15, 0.40], width = 5.0 }
+over = ["triquetral"]
+thickness = 1.2
+described = "gray1918"
+page = 327
+text = "attached above ... to the front of the lower end of the ulna; its fibers pass downward and medialward to be inserted into the volar surfaces of the navicular, lunate, and triangular bones"
+
+[[long]]
+id = "ulnotriquetral"
+name = "Ulnotriquetral ligament"
+bones = ["ulna", "proximal_row"]
+side = "palm"
+from = { bone = "ulna", at = [0.30, 0.90], width = 5.0 }
+to = { bone = "triquetral", at = [0.70, 0.30], width = 5.0 }
+over = ["lunate"]
+above = ["lunotriquetral_palm"]
+thickness = 1.2
+described = "gray1918"
+page = 327
+text = "a rounded fasciculus, superficial to the rest, which reaches from the base of the styloid process of the ulna to the lunate and triangular bones"
+
+[[long]]
+id = "ulnocapitate"
+name = "Ulnocapitate ligament"
+bones = ["ulna", "hand"]
+side = "palm"
+from = { bone = "ulna", at = [0.48, 0.86], width = 4.0 }
+to = { bone = "capitate", at = [0.30, 0.42], width = 4.0 }
+over = ["lunate", "triquetral", "hamate"]
+above = ["ulnolunate", "ulnotriquetral", "lunotriquetral_palm"]
+thickness = 1.0
+described = "wang2021wrist"
+text = "The ulnocapitate ligament spans over the distal ulna, lunate, and capitate."
+
+[[long]]
+id = "dorsal_radiocarpal"
+name = "Dorsal radiocarpal ligament"
+bones = ["radius", "proximal_row"]
+side = "back"
+from = { bone = "radius", percent = [16, 52], rim_mm = 1.0 }
+to = { bone = "triquetral", at = [0.45, 0.45], width = 6.0 }
+over = ["lunate", "ulna"]
+above = ["scapholunate_back", "lunotriquetral_back"]
+thickness = 1.5
+described = "gray1918"
+page = 328
+text = "attached, above, to the posterior border of the lower end of the radius; its fibers are directed obliquely downward and medialward, and are fixed, below, to the dorsal surfaces of the navicular, lunate, and triangular"
+measured = [
+  { of = "attachment on the radius", source = "zumstein2013", note = "from the 16th to the 52nd percentile of the radius's width, 8 wrists (abstract)" },
+  { of = "width at the radius, not used", source = "adeodato2026", note = "17.90 ± 3.79 mm wide and 2.90 ± 0.73 thick at the radius, 7.2 ± 2.2 wide at the lunate, 27 wrists" },
+]
+
+[[long]]
+id = "dorsal_intercarpal_row"
+name = "Dorsal intercarpal ligament: triquetral to scaphoid"
+bones = ["proximal_row", "proximal_row"]
+side = "back"
+from = { bone = "triquetral", at = [0.50, 0.65], width = 5.0 }
+to = { bone = "scaphoid", at = [0.55, 0.55], width = 6.0 }
+over = ["lunate", "capitate", "hamate"]
+above = ["scapholunate_back", "lunotriquetral_back"]
+thickness = 1.5
+described = "viegas1999"
+text = "The DIC ligament originated from the triquetrum and extended radially and attached onto the lunate, inserted into the dorsal groove of the scaphoid, and then extended to the trapezium."
+measured = [{ of = "attachments, not used", source = "adeodato2026", note = "23.18 ± 3.11 mm along the scaphoid and 8.15 ± 1.85 along the lunate, 4.62 ± 1.27 and 3.57 ± 0.87 mm from near to far edge, 27 wrists. The scaphoid's is longer than the band is wide, because the band lies along the bone" }]
+
+[[long]]
+id = "dorsal_intercarpal_far"
+name = "Dorsal intercarpal ligament: triquetral to trapezium"
+bones = ["proximal_row", "hand"]
+side = "back"
+from = { bone = "triquetral", at = [0.50, 0.85], width = 4.0 }
+to = { bone = "trapezium", at = [0.25, 0.30], width = 5.0 }
+over = ["scaphoid", "lunate", "capitate", "hamate", "trapezoid"]
+above = ["dorsal_intercarpal_row"]
+thickness = 1.2
+described = "viegas1999"
+text = "The DIC ligament originated from the triquetrum and extended radially and attached onto the lunate, inserted into the dorsal groove of the scaphoid, and then extended to the trapezium."
+measured = [{ of = "which bones it reaches", source = "reina2025dic", note = "the back edge of the trapezium in 19 of 20 wrists; its fibres went on to the second metacarpal's base in 18, not drawn (abstract)" }]
+
+[[long]]
+id = "dorsal_intercarpal_trapezoid"
+name = "Dorsal intercarpal ligament: triquetral to trapezoid"
+bones = ["proximal_row", "hand"]
+side = "back"
+from = { bone = "triquetral", at = [0.50, 0.85], width = 4.0 }
+to = { bone = "trapezoid", at = [0.50, 0.35], width = 4.0 }
+over = ["lunate", "capitate", "hamate"]
+above = ["dorsal_intercarpal_row", "dorsal_intercarpal_far", "trapezoidocapitate_back"]
+thickness = 1.2
+described = "wessel2022dlc"
+text = "The superficial component proceeded to the scaphoid ridge, trapezium, and trapezoid"
+
+[[long]]
+id = "radial_collateral_wrist"
+name = "Radial collateral ligament of the wrist"
+bones = ["radius", "proximal_row"]
+side = "thumb"
+from = { bone = "radius", at = [0.50, 0.985], width = 4.0 }
+to = { bone = "scaphoid", at = [0.55, 0.60], width = 4.0 }
+over = []
+thickness = 1.0
+described = "gray1918"
+page = 328
+text = "extends from the tip of the styloid process of the radius to the radial side of the navicular"
+
+[[long]]
+id = "ulnar_collateral_wrist"
+name = "Ulnar collateral ligament of the wrist"
+bones = ["ulna", "proximal_row"]
+side = "little"
+from = { bone = "ulna", at = [0.50, 0.99], width = 3.0 }
+to = { bone = "triquetral", at = [0.45, 0.40], width = 4.0 }
+over = []
+thickness = 1.5
+described = "gray1918"
+page = 328
+text = "a rounded cord, attached above to the end of the styloid process of the ulna, and dividing below into two fasciculi, one of which is attached to the medial side of the triangular bone"
+
+[[long]]
+id = "scaphocapitate"
+name = "Scaphocapitate ligament"
+bones = ["proximal_row", "hand"]
+side = "palm"
+from = { bone = "scaphoid", at = [0.55, 0.80], width = 5.0 }
+to = { bone = "capitate", at = [0.72, 0.62], width = 5.0 }
+over = ["trapezoid"]
+thickness = 1.8
+described = "hagert2007"
+text = "The ligaments analyzed were the dorsal radiocarpal, dorsal intercarpal, scaphotriquetral, dorsal scapholunate interosseous, scaphotrapeziotrapezoid, radioscaphoid, scaphocapitate, radioscaphocapitate, long radiolunate, short radiolunate, ulnolunate, palmar lunotriquetral interosseous, triquetrocapitate, and triquetrohamate ligaments."
+measured = [{ of = "which is thickest", source = "buijze2011", note = "the thickest ligament on the scaphoid in 8 fresh wrists (abstract, no number); drawn thicker than the other long bands on it" }]
+
+[[long]]
+id = "triquetrocapitate"
+name = "Triquetrocapitate ligament"
+bones = ["proximal_row", "hand"]
+side = "palm"
+from = { bone = "triquetral", at = [0.90, 0.55], width = 4.0 }
+to = { bone = "capitate", at = [0.25, 0.55], width = 4.0 }
+over = ["hamate", "lunate"]
+thickness = 1.2
+described = "hagert2007"
+text = "The ligaments analyzed were the dorsal radiocarpal, dorsal intercarpal, scaphotriquetral, dorsal scapholunate interosseous, scaphotrapeziotrapezoid, radioscaphoid, scaphocapitate, radioscaphocapitate, long radiolunate, short radiolunate, ulnolunate, palmar lunotriquetral interosseous, triquetrocapitate, and triquetrohamate ligaments."
+
+[[long]]
+id = "triquetrohamate"
+name = "Triquetrohamate ligament"
+bones = ["proximal_row", "hand"]
+side = "palm"
+from = { bone = "triquetral", at = [0.65, 0.80], width = 5.0 }
+to = { bone = "hamate", at = [0.45, 0.45], width = 5.0 }
+over = []
+thickness = 1.2
+described = "hagert2007"
+text = "The ligaments analyzed were the dorsal radiocarpal, dorsal intercarpal, scaphotriquetral, dorsal scapholunate interosseous, scaphotrapeziotrapezoid, radioscaphoid, scaphocapitate, radioscaphocapitate, long radiolunate, short radiolunate, ulnolunate, palmar lunotriquetral interosseous, triquetrocapitate, and triquetrohamate ligaments."
+
+[[long]]
+id = "scaphotrapezial"
+name = "Scaphotrapezial ligament"
+bones = ["proximal_row", "hand"]
+side = "palm"
+from = { bone = "scaphoid", at = [0.75, 0.86], width = 5.0 }
+to = { bone = "trapezium", at = [0.45, 0.25], width = 6.0 }
+over = ["trapezoid"]
+thickness = 1.2
+described = "hagert2007"
+text = "The ligaments analyzed were the dorsal radiocarpal, dorsal intercarpal, scaphotriquetral, dorsal scapholunate interosseous, scaphotrapeziotrapezoid, radioscaphoid, scaphocapitate, radioscaphocapitate, long radiolunate, short radiolunate, ulnolunate, palmar lunotriquetral interosseous, triquetrocapitate, and triquetrohamate ligaments."
+
+[[long]]
+id = "pisohamate"
+name = "Pisohamate ligament"
+bones = ["pisiform", "hand"]
+side = "palm"
+from = { bone = "pisiform", at = [0.75, 0.85], width = 4.0 }
+to = { bone = "hamate", at = [0.55, 0.80], width = 4.0 }
+over = ["triquetral"]
+thickness = 1.8
+described = "gray1918"
+page = 329
+text = "strong fibrous bands; one, the pisohamate ligament, connects the pisiform to the hamate"
+measured = [{ of = "where on the pisiform", source = "yamaguchi1998pt", note = "with the pisometacarpal ligament on the front of its far end in 52.5 % of wrists, on its thumb side in 41.3 % (abstract); the first is drawn" }]
+
+[[long]]
+id = "pisometacarpal"
+name = "Pisometacarpal ligament"
+bones = ["pisiform", "hand"]
+side = "palm"
+from = { bone = "pisiform", at = [0.40, 0.90], width = 4.0 }
+to = { bone = "fifth metacarpal", at = [0.45, 0.06], width = 5.0 }
+over = ["hamate", "triquetral"]
+thickness = 1.8
+described = "gray1918"
+page = 329
+text = "the pisometacarpal ligament, joins the pisiform to the base of the fifth metacarpal bone"
+measured = [{ of = "where on the pisiform", source = "yamaguchi1998pt", note = "on the front of its far end in every type of wrist described (abstract)" }]
+
+# ---------------------------------------- short bands from bone to next bone
+
+# `length` is from the middle of one attachment to the middle of the other.
+[[short]]
+id = "scapholunate"
+name = "Scapholunate ligament"
+pair = ["scaphoid", "lunate"]
+bones = ["proximal_row", "proximal_row"]
+parts = [
+  { side = "back", length = 5.54, width = 6.67, thickness = 2.9, called = "back part" },
+  { side = "palm", length = 5.48, width = 6.46, thickness = 1.65, called = "front part" },
+  { side = "near", length = 1.10, width = 10.46, thickness = 0.9, called = "near part (membrane)" },
+]
+described = "gray1918"
+page = 328
+text = "The interosseous ligaments are two narrow bundles, one connecting the lunate with the navicular, the other joining it to the triangular. They are on a level with the superior surfaces of these bones"
+measured = [
+  { of = "size", source = "le2025sl", note = "length, width and thickness 5.54 ± 0.52, 6.67 ± 0.23 and 2.9 ± 0.08 mm (back), 5.48 ± 0.47, 6.46 ± 0.23 and 1.65 ± 0.20 (front), 1.1 ± 0.09, 10.46 ± 0.52 and 0.9 ± 0.08 (near). The number of wrists and their sexes are not printed" },
+  { of = "size of the back part, a check", source = "adeodato2026", note = "6.64 ± 1.33 mm wide and 3.61 ± 0.92 thick on the scaphoid, 6.47 ± 1.15 and 3.59 ± 0.75 on the lunate, 27 wrists" },
+]
+
+[[short]]
+id = "lunotriquetral"
+name = "Lunotriquetral ligament"
+pair = ["lunate", "triquetral"]
+bones = ["proximal_row", "proximal_row"]
+parts = [
+  { side = "back", length = 5.0, width = 5.0, thickness = 1.5, called = "back part" },
+  { side = "palm", length = 5.0, width = 6.0, thickness = 2.0, called = "front part" },
+  { side = "near", length = 1.5, width = 7.0, thickness = 0.9, called = "near part (membrane)" },
+]
+described = "gray1918"
+page = 328
+text = "The interosseous ligaments are two narrow bundles, one connecting the lunate with the navicular, the other joining it to the triangular."
+measured = [{ of = "which part is strongest", source = "ritt1998", note = "the front part failed at 301 ± 36 N, the back at 121 ± 42 and the near at 64 ± 14 (abstract); the front is therefore drawn thickest" }]
+
+[[short]]
+id = "trapeziotrapezoid"
+name = "Trapeziotrapezoid ligament"
+pair = ["trapezium", "trapezoid"]
+bones = ["hand", "hand"]
+parts = [{ side = "back", length = 6.0, width = 6.0, thickness = 1.2, called = "back" }, { side = "palm", length = 6.0, width = 5.0, thickness = 1.2, called = "front" }]
+described = "gray1918"
+page = 329
+text = "The dorsal ligaments, three in number, extend transversely from one bone to another on the dorsal surface, connecting the greater with the lesser multangular, the lesser multangular with the capitate, and the capitate with the hamate."
+
+[[short]]
+id = "trapezoidocapitate"
+name = "Trapezoidocapitate ligament"
+pair = ["trapezoid", "capitate"]
+bones = ["hand", "hand"]
+parts = [{ side = "back", length = 6.0, width = 6.0, thickness = 1.2, called = "back" }, { side = "palm", length = 6.0, width = 5.0, thickness = 1.2, called = "front" }]
+described = "gray1918"
+page = 329
+text = "The dorsal ligaments, three in number, extend transversely from one bone to another on the dorsal surface, connecting the greater with the lesser multangular, the lesser multangular with the capitate, and the capitate with the hamate."
+
+[[short]]
+id = "capitohamate"
+name = "Capitohamate ligament"
+pair = ["capitate", "hamate"]
+bones = ["hand", "hand"]
+parts = [{ side = "back", length = 6.0, width = 7.0, thickness = 1.2, called = "back" }, { side = "palm", length = 6.0, width = 6.0, thickness = 1.5, called = "front" }]
+described = "gray1918"
+page = 329
+text = "The dorsal ligaments, three in number, extend transversely from one bone to another on the dorsal surface, connecting the greater with the lesser multangular, the lesser multangular with the capitate, and the capitate with the hamate."
+
+# From the wrist to the metacarpals: bone, metacarpal, sides, width.
+[carpometacarpal]
+page = 331
+text = "The second metacarpal bone receives two fasciculi, one from the greater, the other from the lesser multangular; the third metacarpal receives two, one each from the lesser multangular and capitate; the fourth two, one each from the capitate and hamate; the fifth receives a single fasciculus from the hamate"
+pairs = [
+  ["trapezium", "second", ["back", "palm"], 4.0],
+  ["trapezoid", "second", ["back", "palm"], 5.0],
+  ["trapezoid", "third", ["back"], 3.5],
+  ["capitate", "third", ["back", "palm"], 6.0],
+  ["capitate", "fourth", ["back", "palm"], 3.5],
+  ["hamate", "fourth", ["back", "palm"], 5.0],
+  ["hamate", "fifth", ["back", "palm"], 6.0],
+]
+length = 7.0
+thickness = 1.2
+number = "Of the second to fifth metacarpals nine back and eleven front ligaments were counted in ten wrists (abstract); the seven back ones Gray lists and six front ones are drawn."
+number_source = "nanno2007cmc"
+
+[intermetacarpal]
+page = 331
+text = "The bases of the second, third, fourth and fifth metacarpal bones ... are connected together by dorsal, volar, and interosseous ligaments."
+pairs = [["second", "third"], ["third", "fourth"], ["fourth", "fifth"]]
+width = 4.0
+length = 6.0
+thickness = 1.2
+
+# The thumb's joint with the trapezium. `clock` is degrees round the thumb
+# from its palm side, by the side towards the index finger, to its back.
+[thumb]
+source = "ladd2012"
+text = "Seven principal ligaments of the thumb carpometacarpal joint were identified: three dorsal deltoid-shaped ligaments (dorsal radial, dorsal central, posterior oblique), two volar ligaments (anterior oblique and ulnar collateral), and two ulnar ligaments (dorsal trapeziometacarpal and intermetacarpal)."
+number = "30 hands of 19 people, 8 women and 11 men (abstract). The three at the back were the thickest, which is drawn; their sizes are not in the abstract."
+length = 8.0
+bands = [
+  { id = "anterior_oblique", name = "anterior oblique ligament", clock = 0, width = 6.0, thickness = 0.8 },
+  { id = "ulnar_collateral", name = "ulnar collateral ligament", clock = 50, width = 4.0, thickness = 0.8 },
+  { id = "dorsal_trapeziometacarpal", name = "dorsal trapeziometacarpal ligament", clock = 105, width = 4.0, thickness = 1.2 },
+  { id = "posterior_oblique", name = "posterior oblique ligament", clock = 145, width = 5.0, thickness = 1.6 },
+  { id = "dorsal_central", name = "dorsal central ligament", clock = 185, width = 5.0, thickness = 1.6 },
+  { id = "dorsal_radial", name = "dorsal radial ligament", clock = 235, width = 6.0, thickness = 1.6 },
+]
+between = { id = "first_intermetacarpal", name = "first intermetacarpal ligament", width = 4.0, thickness = 1.2 }
+
+# ------------------------------------------------- the disc beside the ulna
+
+[disc]
+id = "triangular_disc"
+name = "Triangular disc of the wrist (TFCC)"
+bones = ["radius", "ulna"]
+page = 326
+text = "The articular disk is triangular in shape, and is placed transversely beneath the head of the ulna, binding the lower ends of the ulna and radius firmly together."
+# Mean of the left and right means, 34 discs, 17 of each side.
+front_to_back = 18.4
+base_to_tip = 9.8
+thickness = { front = 3.5, back = 2.6, tip = 2.6, base = 1.0, middle = 2.0 }
+tip_width = 5.0
+source = "tiburzi2025"
+note = "18.09 and 18.63 mm from front to back, 9.60 and 9.93 from its base on the radius to its tip, and 3.32 to 3.61 (front), 2.32 to 2.78 (back), 2.40 to 2.70 (tip), 1.03 to 0.89 (base) and 1.97 to 2.00 mm thick (middle), left and right means of 34 discs of women and men, embalmed"
+check_source = "yi2026"
+check = "the middle was 0.60 ± 0.16 mm thick in 11 fresh forearms, far thinner than in the embalmed ones that are drawn"
+chosen = "Its thick front and back edges hold the two radioulnar ligaments, which are not drawn apart from it. Its tip is fixed to the pit at the foot of the ulna's styloid process."

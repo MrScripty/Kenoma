@@ -1,0 +1,75 @@
+# The skin, the fat and the deep fascia of the back, the neck and the side of
+# the chest, and of the armpit between them and the arm: a drawing for the
+# dissection view.
+#
+# `tools/meshes/back_skin.py` reads this file, `arm-voxels.json`, the atlas,
+# the drawn latissimus dorsi and the outline of the trunk
+# (`models/arm/muscles`), and writes `back-voxels.json`: labels, in the
+# volume's own terms, for the voxels round the trunk. The volume itself does
+# not read them, and no calculation does. What no study read gives is marked
+# `chosen`. Lengths are mm.
+
+[fat]
+source = "kruschitz2013"
+note = "Medians of 32 men who do no sport, 26 years old with a body-mass index of 22.4, standing, by the reflection of light from the muscle under the fat. The model's arm is a man's of that build. The medians of 21 such women, 25 years old, are beside them, and sport makes both thinner"
+chosen = "The places are the study's by name; its figure of them could not be read, so where each lies on this body is judged. Between them the thickness runs over evenly, by the square of the distance, and to the arm's own within 40 mm."
+[[fat.site]]
+name = "neck"
+men = 3.7
+women = 5.8
+at = [-15.0, 10.0, 1400.0]
+[[fat.site]]
+name = "upper back"
+men = 3.6
+women = 4.9
+at = [-75.0, 15.0, 1190.0]
+[[fat.site]]
+name = "lower back"
+men = 6.4
+women = 11.4
+at = [-45.0, 0.0, 980.0]
+[[fat.site]]
+name = "side of the chest"
+men = 4.2
+women = 6.3
+at = [-150.0, -100.0, 1150.0]
+[[fat.site]]
+name = "front of the chest"
+men = 3.8
+women = 8.6
+at = [-100.0, -190.0, 1240.0]
+[[fat.site]]
+name = "hip"
+men = 6.3
+women = 8.5
+at = [-130.0, -90.0, 940.0]
+
+[skin]
+source = "wang2023skin"
+back = 3.09
+back_at = [-5.0, 0.0, 1180.0]
+chest = 1.95
+chest_at = [-90.0, -200.0, 1220.0]
+arm = 1.41
+arm_source = "neumann2018"
+note = "Epidermis and dermis together in 85 men, by ultrasound at 22 and 75 MHz: 0.13 and 2.96 mm at the middle of the back, 0.11 and 1.83 on the chest (in 104 women 0.13 and 2.77, 0.12 and 1.81). The paper prints mm where the numbers are micrometres"
+chosen = "Between the back, the chest and the arm (1.41 mm) it runs over evenly, by the square of the distance."
+
+[fascia]
+source = "gray1918"
+thickness = 1.0
+chosen = "One voxel: a mark of where it is, not of how thick."
+
+[armpit]
+source = "gray1918"
+page = 585
+text = "The base, directed downward, is broad at the chest but narrow and pointed at the arm; it is formed by the integument and a thick layer of fascia, the axillary fascia, extending between the lower border of the Pectoralis major in front, and the lower border of the Latissimus dorsi behind."
+dome = 1195.0
+top = 1300.0
+reach = 30.0
+gap = 1.6
+chosen = "The fold between arm and chest runs up to 1195 mm in the atlas's height, where the arm's muscles and latissimus dorsi come so near each other that two skins no longer fit between them. Above it, what lies between the muscles, the ribs and the fascia, up to 1300 mm and within 30 mm of the fat that the arm's volume has there, is the armpit's fat. Below, the skins of arm and chest are kept 3.2 mm apart, since the view would close a narrower gap; where that leaves too little room, their fat is thinner."
+
+[edge]
+beyond = 15.0
+chosen = "The skin ends 15 mm beyond the last muscle that is shown, at the middle of the back and of the chest, and at the crest of the ilium: what lies further forward is not in this atlas of the arm."

@@ -1,0 +1,6270 @@
+{
+ "description": "Courses of the nerves' branches into the muscles for the dissection view, atlas frame, mm. No calculation reads them.",
+ "generated_by": "tools/meshes/muscle_nerves.py",
+ "spec": "models/arm/nerves/muscle-nerve-spec.toml",
+ "courses": "gray1918",
+ "branches": [
+  {
+   "id": "nerve_to_coracobrachialis",
+   "name": "Nerve to coracobrachialis",
+   "parent": "musculocutaneous",
+   "into": [
+    "FJ1488"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 444: “The Coracobrachialis, Biceps brachii and Brachialis are supplied by the musculocutaneous nerve; the Brachialis usually receives an additional filament from the radial. The Coracobrachialis receives its supply primarily from the seventh cervical, the Biceps brachii and Brachialis from the fifth and sixth cervical nerves.”"
+    },
+    {
+     "of": "where it enters",
+     "kind": "measured",
+     "source": "ozturk2005",
+     "note": "The first twig enters 0.13 of the way from the coracoid to the medial epicondyle, 42 arms (abstract)."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it leaves its nerve was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "fat": 0.4,
+    "muscle": 0.6
+   },
+   "length_mm": 2.2,
+   "points_mm": [
+    [
+     -139.3,
+     -87.3,
+     1290.1
+    ],
+    [
+     -141.5,
+     -87.5,
+     1290.5
+    ],
+    [
+     -145.9,
+     -88.4,
+     1288.7
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_biceps_short",
+   "name": "Nerve to biceps, short head",
+   "parent": "musculocutaneous",
+   "into": [
+    "FJ1512"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 444: “The Coracobrachialis, Biceps brachii and Brachialis are supplied by the musculocutaneous nerve; the Brachialis usually receives an additional filament from the radial. The Coracobrachialis receives its supply primarily from the seventh cervical, the Biceps brachii and Brachialis from the fifth and sixth cervical nerves.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "cambonbinder2015",
+     "note": "The first branch to biceps leaves 37.1 % of the way from the coracoid to the lateral epicondyle, 16 arms (abstract)."
+    },
+    {
+     "of": "where it enters",
+     "kind": "derived",
+     "source": "cambonbinder2015",
+     "note": "Half way between that and the last twig's entry at 55.7 %."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.61,
+    "muscle": 0.39
+   },
+   "length_mm": 29.4,
+   "points_mm": [
+    [
+     -170.3,
+     -88.0,
+     1223.2
+    ],
+    [
+     -170.5,
+     -86.0,
+     1222.8
+    ],
+    [
+     -170.7,
+     -84.3,
+     1222.1
+    ],
+    [
+     -170.9,
+     -82.9,
+     1220.7
+    ],
+    [
+     -171.2,
+     -82.1,
+     1218.9
+    ],
+    [
+     -171.5,
+     -81.7,
+     1217.1
+    ],
+    [
+     -171.9,
+     -81.4,
+     1215.1
+    ],
+    [
+     -172.4,
+     -81.1,
+     1213.3
+    ],
+    [
+     -173.3,
+     -80.8,
+     1211.5
+    ],
+    [
+     -174.4,
+     -80.6,
+     1209.9
+    ],
+    [
+     -175.6,
+     -80.3,
+     1208.5
+    ],
+    [
+     -177.0,
+     -80.0,
+     1207.0
+    ],
+    [
+     -178.3,
+     -79.8,
+     1205.7
+    ],
+    [
+     -179.7,
+     -79.7,
+     1204.3
+    ],
+    [
+     -181.1,
+     -79.6,
+     1202.9
+    ],
+    [
+     -182.5,
+     -79.5,
+     1201.5
+    ],
+    [
+     -185.9,
+     -82.5,
+     1199.4
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_biceps_long",
+   "name": "Nerve to biceps, long head",
+   "parent": "nerve_to_biceps_short",
+   "into": [
+    "FJ1478"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 444: “The Coracobrachialis, Biceps brachii and Brachialis are supplied by the musculocutaneous nerve; the Brachialis usually receives an additional filament from the radial. The Coracobrachialis receives its supply primarily from the seventh cervical, the Biceps brachii and Brachialis from the fifth and sixth cervical nerves.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "described",
+     "source": "yang1995",
+     "note": "One branch that forks for the two heads in 20 of 24 arms (abstract); where it forks is chosen, half way."
+    },
+    {
+     "of": "where it enters",
+     "kind": "derived",
+     "source": "cambonbinder2015",
+     "note": "Half way between the first branch's leaving at 37.1 % and the last twig's entry at 55.7 %."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.52,
+    "muscle": 0.48
+   },
+   "length_mm": 17.5,
+   "points_mm": [
+    [
+     -174.1,
+     -80.6,
+     1210.3
+    ],
+    [
+     -175.9,
+     -80.4,
+     1209.4
+    ],
+    [
+     -177.5,
+     -80.1,
+     1208.5
+    ],
+    [
+     -179.2,
+     -79.9,
+     1207.5
+    ],
+    [
+     -180.9,
+     -79.8,
+     1206.6
+    ],
+    [
+     -182.7,
+     -80.0,
+     1205.7
+    ],
+    [
+     -184.3,
+     -80.4,
+     1204.8
+    ],
+    [
+     -185.7,
+     -81.0,
+     1203.6
+    ],
+    [
+     -186.8,
+     -81.7,
+     1202.1
+    ],
+    [
+     -187.5,
+     -82.5,
+     1200.5
+    ],
+    [
+     -185.4,
+     -86.0,
+     1199.4
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_brachialis",
+   "name": "Nerve to brachialis",
+   "parent": "musculocutaneous",
+   "into": [
+    "FJ1486"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 444: “The Coracobrachialis, Biceps brachii and Brachialis are supplied by the musculocutaneous nerve; the Brachialis usually receives an additional filament from the radial. The Coracobrachialis receives its supply primarily from the seventh cervical, the Biceps brachii and Brachialis from the fifth and sixth cervical nerves.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "cambonbinder2015",
+     "note": "The first branch to brachialis leaves 51.7 % of the way from the coracoid to the lateral epicondyle, 16 arms (abstract)."
+    },
+    {
+     "of": "where it enters",
+     "kind": "derived",
+     "source": "cambonbinder2015",
+     "note": "Half way between that and the last twig's entry at 69.3 %."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.69,
+    "muscle": 0.31
+   },
+   "length_mm": 27.1,
+   "points_mm": [
+    [
+     -184.9,
+     -86.4,
+     1183.8
+    ],
+    [
+     -185.0,
+     -84.5,
+     1183.4
+    ],
+    [
+     -185.1,
+     -82.7,
+     1182.8
+    ],
+    [
+     -185.2,
+     -81.0,
+     1181.8
+    ],
+    [
+     -185.1,
+     -79.8,
+     1180.3
+    ],
+    [
+     -184.7,
+     -79.0,
+     1178.6
+    ],
+    [
+     -184.3,
+     -78.4,
+     1176.8
+    ],
+    [
+     -184.0,
+     -78.0,
+     1175.0
+    ],
+    [
+     -183.7,
+     -77.7,
+     1173.0
+    ],
+    [
+     -183.6,
+     -77.6,
+     1171.1
+    ],
+    [
+     -183.5,
+     -77.5,
+     1169.2
+    ],
+    [
+     -183.4,
+     -77.5,
+     1167.2
+    ],
+    [
+     -183.2,
+     -77.5,
+     1165.3
+    ],
+    [
+     -182.9,
+     -77.5,
+     1163.4
+    ],
+    [
+     -182.5,
+     -77.5,
+     1161.5
+    ],
+    [
+     -187.1,
+     -78.0,
+     1159.7
+    ]
+   ]
+  },
+  {
+   "id": "axillary_anterior",
+   "name": "Axillary nerve: front branch, to the deltoid's front part",
+   "parent": "axillary",
+   "into": [
+    "FJ1468"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 440: “The Deltoideus is supplied by the fifth and sixth cervical through the axillary nerve.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "described",
+     "source": "loukas2009",
+     "note": "The axillary nerve splits in two within the quadrangular space in 65 % of 100 shoulders; its front branch supplied the front part in all (abstract)."
+    },
+    {
+     "of": "course",
+     "kind": "measured",
+     "source": "gulihar2008",
+     "note": "It winds round the bone's outer side under the deltoid, 60 (SD 6) mm below the acromion's outer edge, 30 shoulders with the arm hanging."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "fascia": 0.15,
+    "fat": 0.53,
+    "muscle": 0.32
+   },
+   "length_mm": 86.6,
+   "points_mm": [
+    [
+     -160.5,
+     -61.9,
+     1300.7
+    ],
+    [
+     -160.9,
+     -61.5,
+     1298.8
+    ],
+    [
+     -161.6,
+     -61.3,
+     1296.9
+    ],
+    [
+     -162.6,
+     -61.3,
+     1295.2
+    ],
+    [
+     -164.0,
+     -61.4,
+     1293.8
+    ],
+    [
+     -165.7,
+     -61.4,
+     1292.7
+    ],
+    [
+     -167.6,
+     -61.5,
+     1292.0
+    ],
+    [
+     -169.6,
+     -61.5,
+     1291.4
+    ],
+    [
+     -171.5,
+     -61.5,
+     1290.9
+    ],
+    [
+     -173.4,
+     -61.5,
+     1290.1
+    ],
+    [
+     -175.2,
+     -61.5,
+     1289.2
+    ],
+    [
+     -176.9,
+     -61.5,
+     1288.1
+    ],
+    [
+     -178.5,
+     -61.5,
+     1287.0
+    ],
+    [
+     -180.3,
+     -61.5,
+     1286.0
+    ],
+    [
+     -182.0,
+     -61.5,
+     1285.0
+    ],
+    [
+     -183.8,
+     -61.5,
+     1283.9
+    ],
+    [
+     -185.4,
+     -61.6,
+     1282.8
+    ],
+    [
+     -186.8,
+     -61.7,
+     1281.4
+    ],
+    [
+     -188.0,
+     -62.0,
+     1279.7
+    ],
+    [
+     -188.8,
+     -62.4,
+     1277.9
+    ],
+    [
+     -189.3,
+     -63.1,
+     1276.1
+    ],
+    [
+     -189.6,
+     -63.9,
+     1274.3
+    ],
+    [
+     -190.1,
+     -65.0,
+     1272.7
+    ],
+    [
+     -190.8,
+     -66.2,
+     1271.2
+    ],
+    [
+     -191.6,
+     -67.7,
+     1270.1
+    ],
+    [
+     -192.7,
+     -69.3,
+     1269.4
+    ],
+    [
+     -193.6,
+     -71.0,
+     1269.3
+    ],
+    [
+     -194.5,
+     -72.8,
+     1269.8
+    ],
+    [
+     -195.0,
+     -74.3,
+     1271.0
+    ],
+    [
+     -195.3,
+     -75.3,
+     1272.7
+    ],
+    [
+     -195.4,
+     -76.0,
+     1274.6
+    ],
+    [
+     -195.3,
+     -76.5,
+     1276.5
+    ],
+    [
+     -195.0,
+     -77.0,
+     1278.5
+    ],
+    [
+     -194.5,
+     -77.8,
+     1280.2
+    ],
+    [
+     -193.8,
+     -79.0,
+     1281.7
+    ],
+    [
+     -193.1,
+     -80.6,
+     1282.7
+    ],
+    [
+     -192.3,
+     -82.3,
+     1283.4
+    ],
+    [
+     -191.5,
+     -84.1,
+     1283.7
+    ],
+    [
+     -190.8,
+     -86.0,
+     1283.9
+    ],
+    [
+     -190.0,
+     -87.9,
+     1283.9
+    ],
+    [
+     -189.3,
+     -89.7,
+     1283.8
+    ],
+    [
+     -188.7,
+     -91.6,
+     1283.7
+    ],
+    [
+     -188.1,
+     -93.6,
+     1283.6
+    ],
+    [
+     -187.5,
+     -95.5,
+     1283.5
+    ],
+    [
+     -186.5,
+     -97.9,
+     1283.5
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_deltoid_middle",
+   "name": "Nerve to the deltoid's middle part",
+   "parent": "axillary_anterior",
+   "into": [
+    "FJ1467"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 440: “The Deltoideus is supplied by the fifth and sixth cervical through the axillary nerve.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "described",
+     "source": "loukas2009",
+     "note": "The front branch supplied the middle part in all of 100 shoulders (abstract); where it leaves is chosen."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "fascia": 0.22,
+    "fat": 0.62,
+    "muscle": 0.16
+   },
+   "length_mm": 13.6,
+   "points_mm": [
+    [
+     -190.2,
+     -65.1,
+     1272.5
+    ],
+    [
+     -190.9,
+     -66.3,
+     1271.1
+    ],
+    [
+     -191.9,
+     -67.6,
+     1270.1
+    ],
+    [
+     -193.1,
+     -69.0,
+     1269.3
+    ],
+    [
+     -194.4,
+     -70.4,
+     1268.9
+    ],
+    [
+     -195.8,
+     -71.7,
+     1268.6
+    ],
+    [
+     -197.1,
+     -73.1,
+     1268.5
+    ],
+    [
+     -198.5,
+     -74.5,
+     1268.5
+    ],
+    [
+     -195.7,
+     -78.2,
+     1269.6
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_deltoid_back",
+   "name": "Axillary nerve: back branch, to the deltoid's back part",
+   "parent": "axillary",
+   "into": [
+    "FJ1513"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 440: “The Deltoideus is supplied by the fifth and sixth cervical through the axillary nerve.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "described",
+     "source": "loukas2009",
+     "note": "The back branch supplied the back part in 90 % of 100 shoulders (abstract)."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "fat": 0.75,
+    "muscle": 0.25
+   },
+   "length_mm": 26.8,
+   "points_mm": [
+    [
+     -160.5,
+     -61.9,
+     1300.7
+    ],
+    [
+     -160.5,
+     -59.9,
+     1301.3
+    ],
+    [
+     -160.6,
+     -58.0,
+     1302.0
+    ],
+    [
+     -160.8,
+     -56.0,
+     1302.7
+    ],
+    [
+     -161.1,
+     -54.1,
+     1303.4
+    ],
+    [
+     -161.6,
+     -52.2,
+     1304.0
+    ],
+    [
+     -162.3,
+     -50.3,
+     1304.3
+    ],
+    [
+     -163.2,
+     -48.4,
+     1304.4
+    ],
+    [
+     -164.2,
+     -46.7,
+     1304.5
+    ],
+    [
+     -165.4,
+     -45.0,
+     1304.5
+    ],
+    [
+     -166.6,
+     -43.3,
+     1304.5
+    ],
+    [
+     -167.8,
+     -41.6,
+     1304.5
+    ],
+    [
+     -169.1,
+     -40.1,
+     1304.5
+    ],
+    [
+     -170.5,
+     -38.5,
+     1304.5
+    ],
+    [
+     -172.2,
+     -39.5,
+     1306.4
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_teres_minor",
+   "name": "Nerve to teres minor",
+   "parent": "axillary",
+   "into": [
+    "FJ1508"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 442: “The Supraspinatus and Infraspinatus are supplied by the fifth and sixth cervical nerves through the suprascapular nerve; the Teres minor, by the fifth cervical, through the axillary; and the Teres major, by the fifth and sixth cervical, through the lowest subscapular.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "described",
+     "source": "ball2003",
+     "note": "Always from the back branch, which parts below the socket's six o'clock (19 shoulders, abstract)."
+    },
+    {
+     "of": "length",
+     "kind": "derived",
+     "source": "ball2003",
+     "note": "10 mm of the back branch and 18 of its own to the muscle's lower border (abstract)."
+    }
+   ],
+   "runs_in": {
+    "fascia": 0.06,
+    "fat": 0.56,
+    "muscle": 0.37
+   },
+   "length_mm": 27.1,
+   "points_mm": [
+    [
+     -160.5,
+     -61.9,
+     1300.7
+    ],
+    [
+     -160.2,
+     -61.3,
+     1298.9
+    ],
+    [
+     -159.8,
+     -60.8,
+     1297.1
+    ],
+    [
+     -159.3,
+     -60.3,
+     1295.3
+    ],
+    [
+     -158.8,
+     -59.7,
+     1293.5
+    ],
+    [
+     -158.3,
+     -59.0,
+     1291.8
+    ],
+    [
+     -157.9,
+     -58.1,
+     1290.1
+    ],
+    [
+     -157.7,
+     -56.9,
+     1288.6
+    ],
+    [
+     -157.6,
+     -55.5,
+     1287.2
+    ],
+    [
+     -157.5,
+     -54.1,
+     1285.9
+    ],
+    [
+     -157.6,
+     -52.6,
+     1284.7
+    ],
+    [
+     -157.7,
+     -51.0,
+     1283.6
+    ],
+    [
+     -158.0,
+     -49.4,
+     1282.5
+    ],
+    [
+     -158.6,
+     -47.9,
+     1281.5
+    ],
+    [
+     -159.5,
+     -46.5,
+     1280.5
+    ],
+    [
+     -161.3,
+     -43.1,
+     1280.8
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_pectoralis_abdominal",
+   "name": "Medial pectoral nerve: branch to pectoralis major's lowest part",
+   "parent": "medial_pectoral",
+   "into": [
+    "FJ1446"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 439: “The Pectoralis major is supplied by the medial and lateral anterior thoracic nerves; through these nerves the muscle receives filaments from all the spinal nerves entering into the formation of the brachial plexus; the Pectoralis minor receives its fibers from the eighth cervical and first thoracic nerves through the medial anterior thoracic nerve. The Subclavius is supplied by a filament from the fifth and sixth cervical nerves; the Serratus anterior is supplied by the long thoracic, which is derived from the fifth, sixth, and seventh cervical nerves.”"
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it leaves its nerve and enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "fascia": 0.3,
+    "filler": 0.12,
+    "muscle": 0.57
+   },
+   "length_mm": 14.7,
+   "points_mm": [
+    [
+     -121.6,
+     -144.4,
+     1238.6
+    ],
+    [
+     -123.0,
+     -143.7,
+     1237.1
+    ],
+    [
+     -124.3,
+     -143.2,
+     1235.7
+    ],
+    [
+     -125.7,
+     -142.7,
+     1234.2
+    ],
+    [
+     -127.2,
+     -142.3,
+     1232.7
+    ],
+    [
+     -128.6,
+     -141.8,
+     1231.2
+    ],
+    [
+     -130.0,
+     -141.2,
+     1229.8
+    ],
+    [
+     -131.5,
+     -140.5,
+     1228.5
+    ],
+    [
+     -134.6,
+     -139.0,
+     1225.2
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_triceps_long",
+   "name": "Nerve to triceps, long head",
+   "parent": "radial",
+   "into": [
+    "FJ1479"
+   ],
+   "deep": true,
+   "diameter_mm": 2.3,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 445: “The Triceps brachii is supplied by the seventh and eighth cervical nerves through the radial nerve.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "mombellet2026",
+     "note": "0.22 of the way from the acromion's back corner to the line between the epicondyles, 30 arms of 11 women and 4 men."
+    },
+    {
+     "of": "length",
+     "kind": "derived",
+     "source": "mombellet2026",
+     "note": "It forks 18 mm on, and the first of the two enters after another 27."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "mombellet2026",
+     "note": "2.3 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "fascia": 0.08,
+    "filler": 0.62,
+    "muscle": 0.29
+   },
+   "length_mm": 45.1,
+   "points_mm": [
+    [
+     -178.2,
+     -64.5,
+     1271.6
+    ],
+    [
+     -177.5,
+     -63.7,
+     1270.0
+    ],
+    [
+     -176.8,
+     -63.3,
+     1268.2
+    ],
+    [
+     -176.3,
+     -63.3,
+     1266.3
+    ],
+    [
+     -176.2,
+     -63.4,
+     1264.4
+    ],
+    [
+     -176.4,
+     -63.4,
+     1262.4
+    ],
+    [
+     -176.7,
+     -63.5,
+     1260.5
+    ],
+    [
+     -177.1,
+     -63.5,
+     1258.6
+    ],
+    [
+     -177.3,
+     -63.5,
+     1256.6
+    ],
+    [
+     -177.4,
+     -63.5,
+     1254.6
+    ],
+    [
+     -177.5,
+     -63.5,
+     1252.7
+    ],
+    [
+     -177.5,
+     -63.5,
+     1250.7
+    ],
+    [
+     -177.5,
+     -63.5,
+     1248.8
+    ],
+    [
+     -177.5,
+     -63.5,
+     1246.8
+    ],
+    [
+     -177.5,
+     -63.4,
+     1244.8
+    ],
+    [
+     -177.5,
+     -63.2,
+     1242.9
+    ],
+    [
+     -177.5,
+     -62.7,
+     1241.0
+    ],
+    [
+     -177.5,
+     -62.0,
+     1239.2
+    ],
+    [
+     -177.5,
+     -61.0,
+     1237.5
+    ],
+    [
+     -177.4,
+     -59.8,
+     1236.0
+    ],
+    [
+     -177.2,
+     -58.5,
+     1234.5
+    ],
+    [
+     -176.8,
+     -57.1,
+     1233.1
+    ],
+    [
+     -176.2,
+     -55.8,
+     1231.8
+    ],
+    [
+     -175.5,
+     -54.5,
+     1230.5
+    ],
+    [
+     -172.9,
+     -54.4,
+     1229.7
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_triceps_medial_upper",
+   "name": "Nerve to triceps, medial head: upper branch",
+   "parent": "radial",
+   "into": [
+    "FJ1480"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 445: “The Triceps brachii is supplied by the seventh and eighth cervical nerves through the radial nerve.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "mombellet2026",
+     "note": "0.30 of the way from the acromion's back corner to the line between the epicondyles, 30 arms."
+    },
+    {
+     "of": "length",
+     "kind": "measured",
+     "source": "mombellet2026",
+     "note": "75 (SD 15) mm to the head's upper end, by the more direct of its two divisions."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.69,
+    "muscle": 0.31
+   },
+   "length_mm": 77.0,
+   "points_mm": [
+    [
+     -190.5,
+     -65.5,
+     1250.5
+    ],
+    [
+     -191.3,
+     -64.3,
+     1249.2
+    ],
+    [
+     -190.9,
+     -63.1,
+     1247.7
+    ],
+    [
+     -189.7,
+     -62.3,
+     1246.4
+    ],
+    [
+     -188.3,
+     -61.9,
+     1245.1
+    ],
+    [
+     -186.9,
+     -61.6,
+     1243.7
+    ],
+    [
+     -185.5,
+     -61.5,
+     1242.3
+    ],
+    [
+     -184.1,
+     -61.5,
+     1240.9
+    ],
+    [
+     -182.9,
+     -61.5,
+     1239.3
+    ],
+    [
+     -181.9,
+     -61.5,
+     1237.6
+    ],
+    [
+     -181.2,
+     -61.5,
+     1235.8
+    ],
+    [
+     -180.8,
+     -61.5,
+     1233.9
+    ],
+    [
+     -180.6,
+     -61.5,
+     1231.9
+    ],
+    [
+     -180.5,
+     -61.5,
+     1229.9
+    ],
+    [
+     -180.5,
+     -61.4,
+     1228.0
+    ],
+    [
+     -180.5,
+     -61.3,
+     1226.0
+    ],
+    [
+     -180.5,
+     -61.0,
+     1224.0
+    ],
+    [
+     -180.5,
+     -60.8,
+     1222.1
+    ],
+    [
+     -180.5,
+     -60.4,
+     1220.1
+    ],
+    [
+     -180.5,
+     -60.0,
+     1218.2
+    ],
+    [
+     -180.5,
+     -59.7,
+     1216.2
+    ],
+    [
+     -180.5,
+     -59.3,
+     1214.3
+    ],
+    [
+     -180.4,
+     -58.9,
+     1212.4
+    ],
+    [
+     -180.3,
+     -58.6,
+     1210.4
+    ],
+    [
+     -180.1,
+     -58.2,
+     1208.5
+    ],
+    [
+     -179.8,
+     -57.9,
+     1206.6
+    ],
+    [
+     -179.5,
+     -57.5,
+     1204.6
+    ],
+    [
+     -179.2,
+     -57.2,
+     1202.7
+    ],
+    [
+     -178.8,
+     -56.8,
+     1200.8
+    ],
+    [
+     -178.5,
+     -56.5,
+     1198.9
+    ],
+    [
+     -178.2,
+     -56.2,
+     1197.0
+    ],
+    [
+     -177.8,
+     -55.8,
+     1195.0
+    ],
+    [
+     -177.5,
+     -55.5,
+     1193.1
+    ],
+    [
+     -177.2,
+     -55.2,
+     1191.2
+    ],
+    [
+     -177.0,
+     -54.9,
+     1189.3
+    ],
+    [
+     -176.7,
+     -54.6,
+     1187.3
+    ],
+    [
+     -176.6,
+     -54.2,
+     1185.4
+    ],
+    [
+     -176.5,
+     -54.0,
+     1183.4
+    ],
+    [
+     -176.5,
+     -53.7,
+     1181.5
+    ],
+    [
+     -176.5,
+     -53.5,
+     1179.5
+    ],
+    [
+     -172.7,
+     -54.9,
+     1177.9
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_triceps_lateral",
+   "name": "Nerve to triceps, lateral head",
+   "parent": "radial",
+   "into": [
+    "FJ1477"
+   ],
+   "deep": true,
+   "diameter_mm": 1.15,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 445: “The Triceps brachii is supplied by the seventh and eighth cervical nerves through the radial nerve.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "mombellet2026",
+     "note": "0.30 of the way from the acromion's back corner to the line between the epicondyles, 30 arms."
+    },
+    {
+     "of": "length",
+     "kind": "measured",
+     "source": "mombellet2026",
+     "note": "40 (SD 11) mm."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "mombellet2026",
+     "note": "1.15 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.77,
+    "muscle": 0.23
+   },
+   "length_mm": 38.6,
+   "points_mm": [
+    [
+     -190.5,
+     -65.5,
+     1250.5
+    ],
+    [
+     -192.2,
+     -65.1,
+     1249.5
+    ],
+    [
+     -193.8,
+     -64.7,
+     1248.2
+    ],
+    [
+     -195.1,
+     -64.3,
+     1246.8
+    ],
+    [
+     -196.2,
+     -64.0,
+     1245.1
+    ],
+    [
+     -197.1,
+     -63.7,
+     1243.3
+    ],
+    [
+     -197.8,
+     -63.6,
+     1241.4
+    ],
+    [
+     -198.2,
+     -63.5,
+     1239.4
+    ],
+    [
+     -198.5,
+     -63.5,
+     1237.4
+    ],
+    [
+     -198.8,
+     -63.5,
+     1235.4
+    ],
+    [
+     -199.2,
+     -63.5,
+     1233.4
+    ],
+    [
+     -199.6,
+     -63.5,
+     1231.4
+    ],
+    [
+     -200.1,
+     -63.5,
+     1229.4
+    ],
+    [
+     -200.6,
+     -63.5,
+     1227.5
+    ],
+    [
+     -201.1,
+     -63.5,
+     1225.5
+    ],
+    [
+     -201.6,
+     -63.6,
+     1223.5
+    ],
+    [
+     -201.9,
+     -63.7,
+     1221.5
+    ],
+    [
+     -202.2,
+     -64.0,
+     1219.5
+    ],
+    [
+     -202.4,
+     -64.2,
+     1217.5
+    ],
+    [
+     -202.5,
+     -64.5,
+     1215.5
+    ],
+    [
+     -202.6,
+     -63.5,
+     1211.0
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_triceps_medial_lower",
+   "name": "Nerve to triceps, medial head: lower branch",
+   "parent": "radial",
+   "into": [
+    "FJ1480"
+   ],
+   "deep": true,
+   "diameter_mm": 1.9,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 445: “The Triceps brachii is supplied by the seventh and eighth cervical nerves through the radial nerve.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "mombellet2026",
+     "note": "0.36 of the way from the acromion's back corner to the line between the epicondyles, 30 arms."
+    },
+    {
+     "of": "where it enters",
+     "kind": "measured",
+     "source": "mombellet2026",
+     "note": "68 (SD 19) mm above the line between the epicondyles."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "mombellet2026",
+     "note": "1.9 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.83,
+    "muscle": 0.17
+   },
+   "length_mm": 118.4,
+   "points_mm": [
+    [
+     -192.5,
+     -63.5,
+     1234.5
+    ],
+    [
+     -191.3,
+     -62.1,
+     1233.7
+    ],
+    [
+     -190.0,
+     -61.2,
+     1232.5
+    ],
+    [
+     -188.6,
+     -60.8,
+     1231.1
+    ],
+    [
+     -187.3,
+     -60.7,
+     1229.6
+    ],
+    [
+     -186.1,
+     -60.7,
+     1228.0
+    ],
+    [
+     -185.1,
+     -60.9,
+     1226.3
+    ],
+    [
+     -184.3,
+     -61.1,
+     1224.4
+    ],
+    [
+     -183.9,
+     -61.3,
+     1222.5
+    ],
+    [
+     -183.8,
+     -61.3,
+     1220.5
+    ],
+    [
+     -183.9,
+     -61.1,
+     1218.5
+    ],
+    [
+     -184.1,
+     -60.9,
+     1216.5
+    ],
+    [
+     -184.4,
+     -60.6,
+     1214.5
+    ],
+    [
+     -184.6,
+     -60.4,
+     1212.5
+    ],
+    [
+     -184.9,
+     -60.1,
+     1210.6
+    ],
+    [
+     -185.2,
+     -59.8,
+     1208.6
+    ],
+    [
+     -185.5,
+     -59.5,
+     1206.6
+    ],
+    [
+     -185.8,
+     -59.2,
+     1204.7
+    ],
+    [
+     -186.0,
+     -59.0,
+     1202.7
+    ],
+    [
+     -186.3,
+     -58.7,
+     1200.7
+    ],
+    [
+     -186.5,
+     -58.5,
+     1198.8
+    ],
+    [
+     -186.8,
+     -58.2,
+     1196.8
+    ],
+    [
+     -187.0,
+     -58.0,
+     1194.8
+    ],
+    [
+     -187.3,
+     -57.7,
+     1192.8
+    ],
+    [
+     -187.5,
+     -57.5,
+     1190.8
+    ],
+    [
+     -187.8,
+     -57.2,
+     1188.9
+    ],
+    [
+     -188.0,
+     -57.0,
+     1186.9
+    ],
+    [
+     -188.3,
+     -56.7,
+     1184.9
+    ],
+    [
+     -188.5,
+     -56.5,
+     1182.9
+    ],
+    [
+     -188.7,
+     -56.3,
+     1181.0
+    ],
+    [
+     -189.0,
+     -56.0,
+     1179.0
+    ],
+    [
+     -189.3,
+     -55.7,
+     1177.0
+    ],
+    [
+     -189.5,
+     -55.5,
+     1175.0
+    ],
+    [
+     -189.7,
+     -55.3,
+     1173.1
+    ],
+    [
+     -190.0,
+     -55.0,
+     1171.1
+    ],
+    [
+     -190.3,
+     -54.7,
+     1169.1
+    ],
+    [
+     -190.5,
+     -54.5,
+     1167.1
+    ],
+    [
+     -190.8,
+     -54.2,
+     1165.2
+    ],
+    [
+     -191.1,
+     -53.9,
+     1163.2
+    ],
+    [
+     -191.3,
+     -53.7,
+     1161.2
+    ],
+    [
+     -191.6,
+     -53.4,
+     1159.3
+    ],
+    [
+     -191.8,
+     -53.2,
+     1157.3
+    ],
+    [
+     -192.1,
+     -52.9,
+     1155.3
+    ],
+    [
+     -192.3,
+     -52.7,
+     1153.3
+    ],
+    [
+     -192.5,
+     -52.5,
+     1151.3
+    ],
+    [
+     -192.7,
+     -52.3,
+     1149.4
+    ],
+    [
+     -193.0,
+     -52.0,
+     1147.4
+    ],
+    [
+     -193.2,
+     -51.8,
+     1145.4
+    ],
+    [
+     -193.4,
+     -51.6,
+     1143.4
+    ],
+    [
+     -193.7,
+     -51.3,
+     1141.4
+    ],
+    [
+     -193.9,
+     -51.1,
+     1139.5
+    ],
+    [
+     -194.2,
+     -50.8,
+     1137.5
+    ],
+    [
+     -194.3,
+     -50.6,
+     1135.5
+    ],
+    [
+     -194.4,
+     -50.5,
+     1133.5
+    ],
+    [
+     -194.5,
+     -50.3,
+     1131.5
+    ],
+    [
+     -194.5,
+     -50.1,
+     1129.5
+    ],
+    [
+     -194.5,
+     -49.8,
+     1127.5
+    ],
+    [
+     -194.5,
+     -49.7,
+     1125.5
+    ],
+    [
+     -194.5,
+     -49.6,
+     1123.5
+    ],
+    [
+     -194.5,
+     -49.5,
+     1121.5
+    ],
+    [
+     -190.2,
+     -48.7,
+     1119.0
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_anconeus",
+   "name": "Nerve to anconeus",
+   "parent": "nerve_to_triceps_medial_lower",
+   "into": [
+    "FJ1485"
+   ],
+   "deep": true,
+   "diameter_mm": 1.1,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 456: “The Brachioradialis is supplied by the fifth and sixth, the Extensores carpi radialis longus and brevis by the sixth and seventh, and the Anconeus by the seventh and eighth cervical nerves, through the radial nerve; the remaining muscles are innervated through the deep radial nerve, the Supinator being supplied by the sixth, and all the other muscles by the seventh cervical.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "described",
+     "source": "mombellet2026",
+     "note": "The same branch runs on within the medial head, 68 (SD 19) mm of its 194."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "mombellet2026",
+     "note": "1.1 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "fat": 0.27,
+    "filler": 0.6,
+    "ligament": 0.01,
+    "muscle": 0.12
+   },
+   "length_mm": 73.4,
+   "points_mm": [
+    [
+     -190.2,
+     -48.7,
+     1119.0
+    ],
+    [
+     -191.5,
+     -48.6,
+     1117.4
+    ],
+    [
+     -192.6,
+     -48.6,
+     1115.8
+    ],
+    [
+     -193.7,
+     -48.5,
+     1114.1
+    ],
+    [
+     -194.5,
+     -48.5,
+     1112.3
+    ],
+    [
+     -195.1,
+     -48.5,
+     1110.4
+    ],
+    [
+     -195.6,
+     -48.5,
+     1108.4
+    ],
+    [
+     -195.9,
+     -48.5,
+     1106.5
+    ],
+    [
+     -196.2,
+     -48.5,
+     1104.5
+    ],
+    [
+     -196.5,
+     -48.5,
+     1102.5
+    ],
+    [
+     -196.8,
+     -48.5,
+     1100.5
+    ],
+    [
+     -197.1,
+     -48.5,
+     1098.6
+    ],
+    [
+     -197.3,
+     -48.5,
+     1096.6
+    ],
+    [
+     -197.6,
+     -48.5,
+     1094.6
+    ],
+    [
+     -197.9,
+     -48.5,
+     1092.6
+    ],
+    [
+     -198.3,
+     -48.5,
+     1090.6
+    ],
+    [
+     -198.6,
+     -48.5,
+     1088.7
+    ],
+    [
+     -199.0,
+     -48.5,
+     1086.7
+    ],
+    [
+     -199.6,
+     -48.5,
+     1084.8
+    ],
+    [
+     -200.4,
+     -48.5,
+     1083.0
+    ],
+    [
+     -201.4,
+     -48.5,
+     1081.3
+    ],
+    [
+     -202.6,
+     -48.5,
+     1079.7
+    ],
+    [
+     -203.9,
+     -48.6,
+     1078.1
+    ],
+    [
+     -205.2,
+     -48.6,
+     1076.6
+    ],
+    [
+     -206.5,
+     -48.7,
+     1075.1
+    ],
+    [
+     -208.0,
+     -49.1,
+     1073.9
+    ],
+    [
+     -208.5,
+     -49.5,
+     1072.3
+    ],
+    [
+     -209.2,
+     -48.8,
+     1070.8
+    ],
+    [
+     -209.7,
+     -48.6,
+     1068.9
+    ],
+    [
+     -210.7,
+     -48.6,
+     1067.2
+    ],
+    [
+     -211.9,
+     -48.5,
+     1065.6
+    ],
+    [
+     -213.2,
+     -48.5,
+     1064.0
+    ],
+    [
+     -214.5,
+     -48.5,
+     1062.5
+    ],
+    [
+     -215.9,
+     -48.5,
+     1061.1
+    ],
+    [
+     -217.3,
+     -48.6,
+     1059.7
+    ],
+    [
+     -218.7,
+     -48.8,
+     1058.3
+    ],
+    [
+     -220.1,
+     -49.1,
+     1056.9
+    ],
+    [
+     -221.5,
+     -49.5,
+     1055.5
+    ],
+    [
+     -224.0,
+     -48.9,
+     1052.4
+    ]
+   ]
+  },
+  {
+   "id": "radial_twig_to_brachialis",
+   "name": "Radial nerve's twig to brachialis",
+   "parent": "radial",
+   "into": [
+    "FJ1486"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 444: “The Coracobrachialis, Biceps brachii and Brachialis are supplied by the musculocutaneous nerve; the Brachialis usually receives an additional filament from the radial. The Coracobrachialis receives its supply primarily from the seventh cervical, the Biceps brachii and Brachialis from the fifth and sixth cervical nerves.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "caetano2020rb",
+     "note": "Between the septum, which the nerve crosses 92 mm above the elbow's line (30 arms of men), and the branch to brachioradialis; a twig was there in 9 of 16 arms in one study (delepeleere2026) and 4 of 30 in this one."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.29,
+    "muscle": 0.71
+   },
+   "length_mm": 0.0,
+   "points_mm": [
+    [
+     -209.5,
+     -61.5,
+     1140.5
+    ],
+    [
+     -209.5,
+     -61.5,
+     1140.5
+    ],
+    [
+     -212.3,
+     -62.8,
+     1141.4
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_brachioradialis",
+   "name": "Nerve to brachioradialis",
+   "parent": "radial",
+   "into": [
+    "FJ1487"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 456: “The Brachioradialis is supplied by the fifth and sixth, the Extensores carpi radialis longus and brevis by the sixth and seventh, and the Anconeus by the seventh and eighth cervical nerves, through the radial nerve; the remaining muscles are innervated through the deep radial nerve, the Supinator being supplied by the sixth, and all the other muscles by the seventh cervical.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "abrams1997",
+     "note": "Its muscle lies 97.2 mm along the nerve from a point 100 mm above the lateral epicondyle (20 fresh arms, abstract); less the branch's 32 mm."
+    },
+    {
+     "of": "length",
+     "kind": "measured",
+     "source": "caetano2020rb",
+     "note": "32 (SD 8) mm, 30 arms of men."
+    }
+   ],
+   "runs_in": {
+    "fat": 0.31,
+    "filler": 0.29,
+    "muscle": 0.4
+   },
+   "length_mm": 33.4,
+   "points_mm": [
+    [
+     -216.9,
+     -73.0,
+     1086.2
+    ],
+    [
+     -217.8,
+     -71.3,
+     1086.3
+    ],
+    [
+     -218.9,
+     -69.7,
+     1086.2
+    ],
+    [
+     -220.2,
+     -68.3,
+     1085.9
+    ],
+    [
+     -221.6,
+     -67.2,
+     1085.1
+    ],
+    [
+     -223.0,
+     -66.2,
+     1084.0
+    ],
+    [
+     -224.1,
+     -65.5,
+     1082.6
+    ],
+    [
+     -225.1,
+     -64.7,
+     1081.0
+    ],
+    [
+     -225.8,
+     -64.2,
+     1079.3
+    ],
+    [
+     -226.3,
+     -63.9,
+     1077.4
+    ],
+    [
+     -226.6,
+     -63.8,
+     1075.5
+    ],
+    [
+     -226.9,
+     -64.0,
+     1073.5
+    ],
+    [
+     -227.3,
+     -64.5,
+     1071.7
+    ],
+    [
+     -227.8,
+     -65.3,
+     1069.9
+    ],
+    [
+     -228.5,
+     -66.2,
+     1068.4
+    ],
+    [
+     -229.4,
+     -67.2,
+     1067.0
+    ],
+    [
+     -230.4,
+     -68.4,
+     1065.7
+    ],
+    [
+     -231.5,
+     -69.5,
+     1064.5
+    ],
+    [
+     -232.7,
+     -73.1,
+     1065.0
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_ecrl",
+   "name": "Nerve to extensor carpi radialis longus",
+   "parent": "radial",
+   "into": [
+    "FJ1490"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 456: “The Brachioradialis is supplied by the fifth and sixth, the Extensores carpi radialis longus and brevis by the sixth and seventh, and the Anconeus by the seventh and eighth cervical nerves, through the radial nerve; the remaining muscles are innervated through the deep radial nerve, the Supinator being supplied by the sixth, and all the other muscles by the seventh cervical.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "chosen",
+     "source": "caetano2020rb",
+     "note": "It left before the nerve divides, 12 mm above the elbow's line, in 26 of 30 arms, and after the branch to brachioradialis; half way between the two is drawn."
+    },
+    {
+     "of": "length",
+     "kind": "measured",
+     "source": "caetano2020rb",
+     "note": "32 (SD 10) mm."
+    }
+   ],
+   "runs_in": {
+    "fat": 0.61,
+    "muscle": 0.39
+   },
+   "length_mm": 32.3,
+   "points_mm": [
+    [
+     -219.2,
+     -76.6,
+     1071.3
+    ],
+    [
+     -220.7,
+     -75.3,
+     1071.3
+    ],
+    [
+     -222.3,
+     -74.0,
+     1071.2
+    ],
+    [
+     -223.9,
+     -72.9,
+     1070.9
+    ],
+    [
+     -225.6,
+     -72.0,
+     1070.3
+    ],
+    [
+     -227.2,
+     -71.3,
+     1069.3
+    ],
+    [
+     -228.7,
+     -70.6,
+     1068.1
+    ],
+    [
+     -230.1,
+     -70.0,
+     1066.8
+    ],
+    [
+     -231.5,
+     -69.4,
+     1065.5
+    ],
+    [
+     -232.9,
+     -68.9,
+     1064.1
+    ],
+    [
+     -234.3,
+     -68.7,
+     1062.7
+    ],
+    [
+     -235.7,
+     -68.5,
+     1061.3
+    ],
+    [
+     -237.2,
+     -68.2,
+     1059.8
+    ],
+    [
+     -238.6,
+     -67.9,
+     1058.4
+    ],
+    [
+     -239.9,
+     -67.3,
+     1057.1
+    ],
+    [
+     -241.2,
+     -66.4,
+     1055.8
+    ],
+    [
+     -242.5,
+     -65.5,
+     1054.5
+    ],
+    [
+     -245.0,
+     -61.4,
+     1055.9
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_ecrb",
+   "name": "Nerve to extensor carpi radialis brevis",
+   "parent": "posterior_interosseous",
+   "into": [
+    "FJ1489"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 456: “The Brachioradialis is supplied by the fifth and sixth, the Extensores carpi radialis longus and brevis by the sixth and seventh, and the Anconeus by the seventh and eighth cervical nerves, through the radial nerve; the remaining muscles are innervated through the deep radial nerve, the Supinator being supplied by the sixth, and all the other muscles by the seventh cervical.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "described",
+     "source": "caetano2020rb",
+     "note": "From the deep branch in 14 of 30 arms, the superficial one in 12 and the nerve itself in 4: drawn from where the two part."
+    },
+    {
+     "of": "length",
+     "kind": "measured",
+     "source": "caetano2020rb",
+     "note": "45 (SD 25) mm."
+    }
+   ],
+   "runs_in": {
+    "fat": 0.66,
+    "muscle": 0.34
+   },
+   "length_mm": 43.2,
+   "points_mm": [
+    [
+     -220.7,
+     -79.1,
+     1061.2
+    ],
+    [
+     -222.2,
+     -77.7,
+     1061.4
+    ],
+    [
+     -223.7,
+     -76.5,
+     1061.4
+    ],
+    [
+     -225.2,
+     -75.2,
+     1061.5
+    ],
+    [
+     -226.8,
+     -74.1,
+     1061.5
+    ],
+    [
+     -228.4,
+     -73.0,
+     1061.5
+    ],
+    [
+     -230.1,
+     -71.9,
+     1061.4
+    ],
+    [
+     -231.8,
+     -71.0,
+     1061.3
+    ],
+    [
+     -233.5,
+     -70.1,
+     1060.9
+    ],
+    [
+     -235.2,
+     -69.4,
+     1060.3
+    ],
+    [
+     -236.9,
+     -68.8,
+     1059.3
+    ],
+    [
+     -238.3,
+     -68.3,
+     1058.1
+    ],
+    [
+     -239.5,
+     -67.8,
+     1056.6
+    ],
+    [
+     -240.4,
+     -67.3,
+     1055.0
+    ],
+    [
+     -241.0,
+     -66.8,
+     1053.2
+    ],
+    [
+     -241.4,
+     -66.3,
+     1051.3
+    ],
+    [
+     -241.8,
+     -65.7,
+     1049.5
+    ],
+    [
+     -242.1,
+     -64.9,
+     1047.7
+    ],
+    [
+     -242.5,
+     -63.8,
+     1046.1
+    ],
+    [
+     -242.6,
+     -62.5,
+     1044.6
+    ],
+    [
+     -242.4,
+     -61.2,
+     1043.2
+    ],
+    [
+     -242.0,
+     -59.8,
+     1041.8
+    ],
+    [
+     -241.5,
+     -58.5,
+     1040.5
+    ],
+    [
+     -239.2,
+     -55.9,
+     1039.3
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_supinator",
+   "name": "Nerve to supinator",
+   "parent": "posterior_interosseous",
+   "into": [
+    "FJ1505"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 456: “The Brachioradialis is supplied by the fifth and sixth, the Extensores carpi radialis longus and brevis by the sixth and seventh, and the Anconeus by the seventh and eighth cervical nerves, through the radial nerve; the remaining muscles are innervated through the deep radial nerve, the Supinator being supplied by the sixth, and all the other muscles by the seventh cervical.”"
+    },
+    {
+     "of": "length",
+     "kind": "measured",
+     "source": "caetano2020rb",
+     "note": "10 (SD 8) mm; two to five branches, of which one is drawn."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it leaves its nerve and enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "fat": 0.78,
+    "muscle": 0.22
+   },
+   "length_mm": 9.2,
+   "points_mm": [
+    [
+     -222.5,
+     -70.5,
+     1023.5
+    ],
+    [
+     -222.9,
+     -68.8,
+     1023.1
+    ],
+    [
+     -223.2,
+     -67.0,
+     1022.8
+    ],
+    [
+     -223.4,
+     -65.2,
+     1022.6
+    ],
+    [
+     -223.5,
+     -63.3,
+     1022.5
+    ],
+    [
+     -223.5,
+     -61.5,
+     1022.5
+    ],
+    [
+     -227.2,
+     -61.6,
+     1021.1
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_extensor_digitorum",
+   "name": "Nerve to extensor digitorum",
+   "parent": "posterior_interosseous",
+   "into": [
+    "FJ1492"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 456: “The Brachioradialis is supplied by the fifth and sixth, the Extensores carpi radialis longus and brevis by the sixth and seventh, and the Anconeus by the seventh and eighth cervical nerves, through the radial nerve; the remaining muscles are innervated through the deep radial nerve, the Supinator being supplied by the sixth, and all the other muscles by the seventh cervical.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "elgafy2000",
+     "note": "The nerve breaks up 80 (SD 16) mm from the lateral epicondyle, 30 arms (abstract)."
+    },
+    {
+     "of": "length",
+     "kind": "measured",
+     "source": "melamed2022",
+     "note": "A branch 40 mm long in 12 of 14 arms (abstract)."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.64,
+    "muscle": 0.36
+   },
+   "length_mm": 40.7,
+   "points_mm": [
+    [
+     -232.9,
+     -74.3,
+     974.7
+    ],
+    [
+     -233.8,
+     -72.8,
+     973.5
+    ],
+    [
+     -234.7,
+     -71.5,
+     972.2
+    ],
+    [
+     -235.7,
+     -70.4,
+     970.8
+    ],
+    [
+     -236.6,
+     -69.6,
+     969.2
+    ],
+    [
+     -237.4,
+     -69.0,
+     967.5
+    ],
+    [
+     -238.0,
+     -68.7,
+     965.5
+    ],
+    [
+     -238.6,
+     -68.6,
+     963.6
+    ],
+    [
+     -239.0,
+     -68.5,
+     961.6
+    ],
+    [
+     -239.5,
+     -68.5,
+     959.6
+    ],
+    [
+     -239.9,
+     -68.5,
+     957.6
+    ],
+    [
+     -240.3,
+     -68.5,
+     955.6
+    ],
+    [
+     -240.7,
+     -68.5,
+     953.6
+    ],
+    [
+     -241.1,
+     -68.5,
+     951.6
+    ],
+    [
+     -241.4,
+     -68.4,
+     949.6
+    ],
+    [
+     -241.6,
+     -68.3,
+     947.6
+    ],
+    [
+     -241.8,
+     -68.2,
+     945.6
+    ],
+    [
+     -242.0,
+     -68.0,
+     943.6
+    ],
+    [
+     -242.2,
+     -67.8,
+     941.6
+    ],
+    [
+     -242.4,
+     -67.6,
+     939.5
+    ],
+    [
+     -242.5,
+     -67.5,
+     937.5
+    ],
+    [
+     -244.0,
+     -64.2,
+     935.7
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_ecu",
+   "name": "Nerve to extensor carpi ulnaris",
+   "parent": "posterior_interosseous",
+   "into": [
+    "FJ1472"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 456: “The Brachioradialis is supplied by the fifth and sixth, the Extensores carpi radialis longus and brevis by the sixth and seventh, and the Anconeus by the seventh and eighth cervical nerves, through the radial nerve; the remaining muscles are innervated through the deep radial nerve, the Supinator being supplied by the sixth, and all the other muscles by the seventh cervical.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "elgafy2000",
+     "note": "The nerve breaks up 80 (SD 16) mm from the lateral epicondyle, 30 arms (abstract)."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.23,
+    "muscle": 0.77
+   },
+   "length_mm": 6.9,
+   "points_mm": [
+    [
+     -232.9,
+     -74.3,
+     974.7
+    ],
+    [
+     -232.6,
+     -72.0,
+     974.4
+    ],
+    [
+     -232.5,
+     -69.7,
+     974.1
+    ],
+    [
+     -232.5,
+     -67.5,
+     973.5
+    ],
+    [
+     -231.8,
+     -63.7,
+     972.3
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_extensor_digiti_minimi",
+   "name": "Nerve to extensor digiti minimi",
+   "parent": "posterior_interosseous",
+   "into": [
+    "FJ1491"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 456: “The Brachioradialis is supplied by the fifth and sixth, the Extensores carpi radialis longus and brevis by the sixth and seventh, and the Anconeus by the seventh and eighth cervical nerves, through the radial nerve; the remaining muscles are innervated through the deep radial nerve, the Supinator being supplied by the sixth, and all the other muscles by the seventh cervical.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "elgafy2000",
+     "note": "The nerve breaks up 80 (SD 16) mm from the lateral epicondyle, 30 arms (abstract)."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.05,
+    "muscle": 0.95
+   },
+   "length_mm": 6.1,
+   "points_mm": [
+    [
+     -232.9,
+     -74.3,
+     974.7
+    ],
+    [
+     -233.3,
+     -72.3,
+     974.1
+    ],
+    [
+     -233.8,
+     -70.4,
+     973.7
+    ],
+    [
+     -234.5,
+     -68.5,
+     973.5
+    ],
+    [
+     -235.1,
+     -65.7,
+     971.6
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_abductor_pollicis_longus",
+   "name": "Nerve to abductor pollicis longus",
+   "parent": "posterior_interosseous",
+   "into": [
+    "FJ1484"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 456: “The Brachioradialis is supplied by the fifth and sixth, the Extensores carpi radialis longus and brevis by the sixth and seventh, and the Anconeus by the seventh and eighth cervical nerves, through the radial nerve; the remaining muscles are innervated through the deep radial nerve, the Supinator being supplied by the sixth, and all the other muscles by the seventh cervical.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "elgafy2000",
+     "note": "The nerve breaks up 80 (SD 16) mm from the lateral epicondyle; its sixth branch goes to this muscle and extensor pollicis brevis (abstract)."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.19,
+    "muscle": 0.81
+   },
+   "length_mm": 7.2,
+   "points_mm": [
+    [
+     -232.9,
+     -74.3,
+     974.7
+    ],
+    [
+     -232.7,
+     -74.4,
+     972.9
+    ],
+    [
+     -232.6,
+     -74.5,
+     971.1
+    ],
+    [
+     -232.5,
+     -74.5,
+     969.3
+    ],
+    [
+     -232.5,
+     -74.5,
+     967.5
+    ],
+    [
+     -231.6,
+     -73.8,
+     964.5
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_extensor_pollicis_longus",
+   "name": "Nerve to extensor pollicis longus",
+   "parent": "posterior_interosseous_terminal",
+   "into": [
+    "FJ1495"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 456: “The Brachioradialis is supplied by the fifth and sixth, the Extensores carpi radialis longus and brevis by the sixth and seventh, and the Anconeus by the seventh and eighth cervical nerves, through the radial nerve; the remaining muscles are innervated through the deep radial nerve, the Supinator being supplied by the sixth, and all the other muscles by the seventh cervical.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "elgafy2000",
+     "note": "The deep branch forks 101 (SD 32) mm beyond the lateral epicondyle, and both limbs supply it (abstract)."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.59,
+    "muscle": 0.41
+   },
+   "length_mm": 18.2,
+   "points_mm": [
+    [
+     -231.6,
+     -71.4,
+     951.5
+    ],
+    [
+     -231.6,
+     -71.6,
+     949.5
+    ],
+    [
+     -231.5,
+     -71.9,
+     947.5
+    ],
+    [
+     -231.5,
+     -72.4,
+     945.5
+    ],
+    [
+     -231.4,
+     -72.9,
+     943.6
+    ],
+    [
+     -231.3,
+     -73.6,
+     941.7
+    ],
+    [
+     -230.9,
+     -74.3,
+     939.8
+    ],
+    [
+     -230.2,
+     -75.1,
+     938.1
+    ],
+    [
+     -229.0,
+     -75.8,
+     936.7
+    ],
+    [
+     -227.5,
+     -76.5,
+     935.5
+    ],
+    [
+     -226.5,
+     -77.1,
+     931.0
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_extensor_pollicis_brevis",
+   "name": "Nerve to extensor pollicis brevis",
+   "parent": "posterior_interosseous_terminal",
+   "into": [
+    "FJ1494"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 456: “The Brachioradialis is supplied by the fifth and sixth, the Extensores carpi radialis longus and brevis by the sixth and seventh, and the Anconeus by the seventh and eighth cervical nerves, through the radial nerve; the remaining muscles are innervated through the deep radial nerve, the Supinator being supplied by the sixth, and all the other muscles by the seventh cervical.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "elgafy2000",
+     "note": "The deep branch forks 101 (SD 32) mm beyond the lateral epicondyle; its outer limb goes here (abstract)."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.86,
+    "muscle": 0.14
+   },
+   "length_mm": 65.6,
+   "points_mm": [
+    [
+     -231.6,
+     -71.4,
+     951.5
+    ],
+    [
+     -231.6,
+     -71.6,
+     949.5
+    ],
+    [
+     -231.5,
+     -71.9,
+     947.5
+    ],
+    [
+     -231.5,
+     -72.3,
+     945.6
+    ],
+    [
+     -231.5,
+     -72.9,
+     943.7
+    ],
+    [
+     -231.4,
+     -73.5,
+     941.8
+    ],
+    [
+     -231.2,
+     -74.1,
+     939.9
+    ],
+    [
+     -231.0,
+     -74.7,
+     938.0
+    ],
+    [
+     -230.8,
+     -75.2,
+     936.1
+    ],
+    [
+     -230.6,
+     -75.7,
+     934.2
+    ],
+    [
+     -230.6,
+     -76.1,
+     932.2
+    ],
+    [
+     -230.5,
+     -76.4,
+     930.3
+    ],
+    [
+     -230.5,
+     -76.7,
+     928.3
+    ],
+    [
+     -230.5,
+     -77.0,
+     926.3
+    ],
+    [
+     -230.5,
+     -77.2,
+     924.4
+    ],
+    [
+     -230.5,
+     -77.5,
+     922.4
+    ],
+    [
+     -230.5,
+     -77.8,
+     920.4
+    ],
+    [
+     -230.5,
+     -78.2,
+     918.5
+    ],
+    [
+     -230.5,
+     -78.5,
+     916.5
+    ],
+    [
+     -230.6,
+     -78.9,
+     914.6
+    ],
+    [
+     -230.7,
+     -79.4,
+     912.6
+    ],
+    [
+     -231.0,
+     -79.8,
+     910.7
+    ],
+    [
+     -231.3,
+     -80.2,
+     908.8
+    ],
+    [
+     -231.6,
+     -80.6,
+     906.9
+    ],
+    [
+     -231.9,
+     -81.0,
+     904.9
+    ],
+    [
+     -232.2,
+     -81.5,
+     903.0
+    ],
+    [
+     -232.5,
+     -82.0,
+     901.1
+    ],
+    [
+     -232.7,
+     -82.7,
+     899.3
+    ],
+    [
+     -233.1,
+     -83.6,
+     897.5
+    ],
+    [
+     -233.6,
+     -84.7,
+     896.0
+    ],
+    [
+     -234.3,
+     -85.9,
+     894.6
+    ],
+    [
+     -235.1,
+     -87.3,
+     893.4
+    ],
+    [
+     -235.8,
+     -88.8,
+     892.4
+    ],
+    [
+     -236.5,
+     -90.5,
+     891.5
+    ],
+    [
+     -237.5,
+     -93.6,
+     889.2
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_extensor_indicis",
+   "name": "Nerve to extensor indicis",
+   "parent": "posterior_interosseous_terminal",
+   "into": [
+    "FJ1493"
+   ],
+   "deep": true,
+   "diameter_mm": 1.16,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 456: “The Brachioradialis is supplied by the fifth and sixth, the Extensores carpi radialis longus and brevis by the sixth and seventh, and the Anconeus by the seventh and eighth cervical nerves, through the radial nerve; the remaining muscles are innervated through the deep radial nerve, the Supinator being supplied by the sixth, and all the other muscles by the seventh cervical.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "wangpj2017",
+     "note": "109.0 (SD 14.7) mm beyond the lateral epicondyle."
+    },
+    {
+     "of": "where it enters",
+     "kind": "measured",
+     "source": "wangpj2017",
+     "note": "95 (SD 23) mm above the radial styloid; the atlas's muscle begins lower, at 72, and it is drawn there."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "wangpj2017",
+     "note": "1.16 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.79,
+    "muscle": 0.21
+   },
+   "length_mm": 86.3,
+   "points_mm": [
+    [
+     -231.5,
+     -72.5,
+     943.6
+    ],
+    [
+     -231.5,
+     -73.3,
+     941.7
+    ],
+    [
+     -231.5,
+     -74.0,
+     939.8
+    ],
+    [
+     -231.5,
+     -74.6,
+     937.9
+    ],
+    [
+     -231.4,
+     -75.1,
+     936.0
+    ],
+    [
+     -231.3,
+     -75.5,
+     934.0
+    ],
+    [
+     -231.1,
+     -75.9,
+     932.0
+    ],
+    [
+     -230.9,
+     -76.2,
+     930.1
+    ],
+    [
+     -230.7,
+     -76.6,
+     928.1
+    ],
+    [
+     -230.6,
+     -76.9,
+     926.1
+    ],
+    [
+     -230.5,
+     -77.2,
+     924.2
+    ],
+    [
+     -230.5,
+     -77.6,
+     922.2
+    ],
+    [
+     -230.5,
+     -77.9,
+     920.2
+    ],
+    [
+     -230.5,
+     -78.2,
+     918.2
+    ],
+    [
+     -230.5,
+     -78.6,
+     916.2
+    ],
+    [
+     -230.6,
+     -79.0,
+     914.3
+    ],
+    [
+     -230.8,
+     -79.4,
+     912.3
+    ],
+    [
+     -231.0,
+     -79.9,
+     910.4
+    ],
+    [
+     -231.3,
+     -80.3,
+     908.4
+    ],
+    [
+     -231.7,
+     -80.7,
+     906.5
+    ],
+    [
+     -232.1,
+     -81.1,
+     904.6
+    ],
+    [
+     -232.5,
+     -81.5,
+     902.7
+    ],
+    [
+     -232.8,
+     -82.0,
+     900.7
+    ],
+    [
+     -233.2,
+     -82.5,
+     898.8
+    ],
+    [
+     -233.5,
+     -83.0,
+     896.9
+    ],
+    [
+     -233.9,
+     -83.6,
+     895.0
+    ],
+    [
+     -234.4,
+     -84.3,
+     893.2
+    ],
+    [
+     -235.0,
+     -84.9,
+     891.4
+    ],
+    [
+     -235.7,
+     -85.7,
+     889.7
+    ],
+    [
+     -236.3,
+     -86.3,
+     887.9
+    ],
+    [
+     -236.9,
+     -86.9,
+     886.1
+    ],
+    [
+     -237.2,
+     -87.2,
+     884.1
+    ],
+    [
+     -237.4,
+     -87.4,
+     882.1
+    ],
+    [
+     -237.5,
+     -87.5,
+     880.1
+    ],
+    [
+     -237.6,
+     -87.5,
+     878.1
+    ],
+    [
+     -237.7,
+     -87.6,
+     876.1
+    ],
+    [
+     -237.9,
+     -87.9,
+     874.1
+    ],
+    [
+     -237.9,
+     -88.3,
+     872.2
+    ],
+    [
+     -237.4,
+     -89.1,
+     870.4
+    ],
+    [
+     -236.4,
+     -90.3,
+     869.1
+    ],
+    [
+     -235.3,
+     -91.5,
+     868.0
+    ],
+    [
+     -234.0,
+     -92.9,
+     867.1
+    ],
+    [
+     -232.8,
+     -94.2,
+     866.3
+    ],
+    [
+     -231.5,
+     -95.5,
+     865.5
+    ],
+    [
+     -230.6,
+     -95.7,
+     867.2
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_pronator_teres",
+   "name": "Nerve to pronator teres",
+   "parent": "median",
+   "into": [
+    "FJ1474"
+   ],
+   "deep": true,
+   "diameter_mm": 1.5,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 450: “All the muscles of the superficial layer are supplied by the median nerve, excepting the Flexor carpi ulnaris, which is supplied by the ulnar. The Pronator teres, the Flexor carpi radialis, and the Palmaris longus derive their supply primarily from the sixth cervical nerve; the Flexor digitorum sublimis from the seventh and eighth cervical and first thoracic nerves, and the Flexor carpi ulnaris from the eighth cervical and first thoracic. Of the deep layer, the Flexor digitorum profundus is supplied by the eighth cervical and first thoracic through the ulnar, and the volar interosseous branch of the median. The Flexor pollicis longus and Pronator quadratus are supplied by the eighth cervical and first thoracic through the volar interosseous branch of the median.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "caetano2020median",
+     "note": "From 68 mm above the elbow's line to 28 below it, 20 arms of men: the middle of that."
+    },
+    {
+     "of": "length",
+     "kind": "measured",
+     "source": "tubbs2011pt",
+     "note": "36 mm on average, 20 arms (abstract); caetano2020median has 40."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "tubbs2011pt",
+     "note": "1.5 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "fat": 0.82,
+    "muscle": 0.18
+   },
+   "length_mm": 37.5,
+   "points_mm": [
+    [
+     -203.4,
+     -84.4,
+     1070.5
+    ],
+    [
+     -203.6,
+     -84.9,
+     1068.6
+    ],
+    [
+     -203.9,
+     -85.2,
+     1066.7
+    ],
+    [
+     -204.1,
+     -85.4,
+     1064.7
+    ],
+    [
+     -204.4,
+     -85.6,
+     1062.8
+    ],
+    [
+     -204.6,
+     -85.7,
+     1060.8
+    ],
+    [
+     -204.9,
+     -85.9,
+     1058.9
+    ],
+    [
+     -205.1,
+     -86.1,
+     1056.9
+    ],
+    [
+     -205.3,
+     -86.3,
+     1055.0
+    ],
+    [
+     -205.5,
+     -86.4,
+     1053.0
+    ],
+    [
+     -205.7,
+     -86.5,
+     1051.1
+    ],
+    [
+     -206.1,
+     -86.5,
+     1049.1
+    ],
+    [
+     -206.6,
+     -86.5,
+     1047.2
+    ],
+    [
+     -207.2,
+     -86.5,
+     1045.4
+    ],
+    [
+     -208.0,
+     -86.5,
+     1043.5
+    ],
+    [
+     -208.9,
+     -86.5,
+     1041.8
+    ],
+    [
+     -209.8,
+     -86.6,
+     1040.0
+    ],
+    [
+     -211.0,
+     -86.8,
+     1038.4
+    ],
+    [
+     -212.2,
+     -87.1,
+     1036.9
+    ],
+    [
+     -213.5,
+     -87.5,
+     1035.5
+    ],
+    [
+     -209.0,
+     -89.5,
+     1035.8
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_pronator_teres_deep",
+   "name": "Nerve to pronator teres, deep head",
+   "parent": "median",
+   "into": [
+    "FJ1516"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 450: “All the muscles of the superficial layer are supplied by the median nerve, excepting the Flexor carpi ulnaris, which is supplied by the ulnar. The Pronator teres, the Flexor carpi radialis, and the Palmaris longus derive their supply primarily from the sixth cervical nerve; the Flexor digitorum sublimis from the seventh and eighth cervical and first thoracic nerves, and the Flexor carpi ulnaris from the eighth cervical and first thoracic. Of the deep layer, the Flexor digitorum profundus is supplied by the eighth cervical and first thoracic through the ulnar, and the volar interosseous branch of the median. The Flexor pollicis longus and Pronator quadratus are supplied by the eighth cervical and first thoracic through the volar interosseous branch of the median.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "described",
+     "source": "bertelli2021median",
+     "note": "A second, further branch supplies the deep head (20 arms, abstract); it is drawn from where the nerve passes between the heads."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.5,
+    "muscle": 0.5
+   },
+   "length_mm": 1.9,
+   "points_mm": [
+    [
+     -211.6,
+     -82.9,
+     1018.8
+    ],
+    [
+     -211.5,
+     -81.5,
+     1017.5
+    ],
+    [
+     -210.2,
+     -78.7,
+     1017.5
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_flexor_carpi_radialis",
+   "name": "Nerve to flexor carpi radialis",
+   "parent": "median",
+   "into": [
+    "FJ1496"
+   ],
+   "deep": true,
+   "diameter_mm": 1.5,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 450: “All the muscles of the superficial layer are supplied by the median nerve, excepting the Flexor carpi ulnaris, which is supplied by the ulnar. The Pronator teres, the Flexor carpi radialis, and the Palmaris longus derive their supply primarily from the sixth cervical nerve; the Flexor digitorum sublimis from the seventh and eighth cervical and first thoracic nerves, and the Flexor carpi ulnaris from the eighth cervical and first thoracic. Of the deep layer, the Flexor digitorum profundus is supplied by the eighth cervical and first thoracic through the ulnar, and the volar interosseous branch of the median. The Flexor pollicis longus and Pronator quadratus are supplied by the eighth cervical and first thoracic through the volar interosseous branch of the median.”"
+    },
+    {
+     "of": "where it enters",
+     "kind": "measured",
+     "source": "won2010",
+     "note": "In the third tenth of the forearm, 23 bodies (abstract)."
+    },
+    {
+     "of": "length",
+     "kind": "derived",
+     "source": "utrapat2025",
+     "note": "32.8 (SD 7.4) mm here and 38 in caetano2020median: their mean."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it leaves its nerve was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "caetano2020median",
+     "note": "1.5 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "fat": 0.11,
+    "filler": 0.54,
+    "muscle": 0.35
+   },
+   "length_mm": 35.9,
+   "points_mm": [
+    [
+     -210.5,
+     -83.1,
+     1026.1
+    ],
+    [
+     -210.9,
+     -83.8,
+     1024.3
+    ],
+    [
+     -211.3,
+     -84.2,
+     1022.4
+    ],
+    [
+     -211.5,
+     -84.5,
+     1020.4
+    ],
+    [
+     -211.8,
+     -84.7,
+     1018.4
+    ],
+    [
+     -212.0,
+     -85.0,
+     1016.5
+    ],
+    [
+     -212.3,
+     -85.3,
+     1014.5
+    ],
+    [
+     -212.7,
+     -85.7,
+     1012.6
+    ],
+    [
+     -213.1,
+     -86.1,
+     1010.7
+    ],
+    [
+     -213.5,
+     -86.6,
+     1008.8
+    ],
+    [
+     -214.0,
+     -87.0,
+     1006.9
+    ],
+    [
+     -214.4,
+     -87.4,
+     1005.0
+    ],
+    [
+     -214.7,
+     -87.9,
+     1003.1
+    ],
+    [
+     -214.9,
+     -88.5,
+     1001.1
+    ],
+    [
+     -214.8,
+     -89.3,
+     999.3
+    ],
+    [
+     -214.4,
+     -90.4,
+     997.7
+    ],
+    [
+     -213.8,
+     -91.9,
+     996.6
+    ],
+    [
+     -213.1,
+     -93.6,
+     995.9
+    ],
+    [
+     -212.5,
+     -95.5,
+     995.5
+    ],
+    [
+     -210.6,
+     -99.6,
+     993.3
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_palmaris_longus",
+   "name": "Nerve to palmaris longus",
+   "parent": "median",
+   "into": [
+    "FJ1502"
+   ],
+   "deep": true,
+   "diameter_mm": 1.4,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 450: “All the muscles of the superficial layer are supplied by the median nerve, excepting the Flexor carpi ulnaris, which is supplied by the ulnar. The Pronator teres, the Flexor carpi radialis, and the Palmaris longus derive their supply primarily from the sixth cervical nerve; the Flexor digitorum sublimis from the seventh and eighth cervical and first thoracic nerves, and the Flexor carpi ulnaris from the eighth cervical and first thoracic. Of the deep layer, the Flexor digitorum profundus is supplied by the eighth cervical and first thoracic through the ulnar, and the volar interosseous branch of the median. The Flexor pollicis longus and Pronator quadratus are supplied by the eighth cervical and first thoracic through the volar interosseous branch of the median.”"
+    },
+    {
+     "of": "where it enters",
+     "kind": "measured",
+     "source": "won2010",
+     "note": "In the third tenth of the forearm, 23 bodies (abstract)."
+    },
+    {
+     "of": "length",
+     "kind": "derived",
+     "source": "utrapat2025",
+     "note": "23.2 (SD 7.5) mm here and 37 in caetano2020median: their mean."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it leaves its nerve was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "caetano2020median",
+     "note": "1.4 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.2,
+    "muscle": 0.8
+   },
+   "length_mm": 24.4,
+   "points_mm": [
+    [
+     -214.5,
+     -86.1,
+     1004.3
+    ],
+    [
+     -214.9,
+     -87.2,
+     1002.6
+    ],
+    [
+     -215.1,
+     -88.2,
+     1000.9
+    ],
+    [
+     -214.9,
+     -89.2,
+     999.1
+    ],
+    [
+     -214.3,
+     -90.3,
+     997.5
+    ],
+    [
+     -213.3,
+     -91.5,
+     996.2
+    ],
+    [
+     -212.0,
+     -92.9,
+     995.4
+    ],
+    [
+     -210.7,
+     -94.3,
+     994.9
+    ],
+    [
+     -209.3,
+     -95.7,
+     994.6
+    ],
+    [
+     -207.8,
+     -97.2,
+     994.5
+    ],
+    [
+     -206.4,
+     -98.6,
+     994.5
+    ],
+    [
+     -204.9,
+     -100.1,
+     994.5
+    ],
+    [
+     -203.5,
+     -101.5,
+     994.5
+    ],
+    [
+     -199.7,
+     -103.2,
+     991.9
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_fds_upper",
+   "name": "Nerve to flexor digitorum superficialis: upper branch",
+   "parent": "median",
+   "into": [
+    "FJ1475"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 450: “All the muscles of the superficial layer are supplied by the median nerve, excepting the Flexor carpi ulnaris, which is supplied by the ulnar. The Pronator teres, the Flexor carpi radialis, and the Palmaris longus derive their supply primarily from the sixth cervical nerve; the Flexor digitorum sublimis from the seventh and eighth cervical and first thoracic nerves, and the Flexor carpi ulnaris from the eighth cervical and first thoracic. Of the deep layer, the Flexor digitorum profundus is supplied by the eighth cervical and first thoracic through the ulnar, and the volar interosseous branch of the median. The Flexor pollicis longus and Pronator quadratus are supplied by the eighth cervical and first thoracic through the volar interosseous branch of the median.”"
+    },
+    {
+     "of": "where it enters",
+     "kind": "measured",
+     "source": "ye2011",
+     "note": "19.7 % of the way down the forearm, 46 arms (abstract)."
+    },
+    {
+     "of": "length",
+     "kind": "measured",
+     "source": "utrapat2025",
+     "note": "23.9 (SD 7.7) mm."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it leaves its nerve was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "fat": 0.25,
+    "filler": 0.49,
+    "muscle": 0.26
+   },
+   "length_mm": 23.5,
+   "points_mm": [
+    [
+     -210.1,
+     -83.2,
+     1028.6
+    ],
+    [
+     -210.7,
+     -83.3,
+     1026.7
+    ],
+    [
+     -211.1,
+     -83.4,
+     1024.8
+    ],
+    [
+     -211.3,
+     -83.5,
+     1022.9
+    ],
+    [
+     -211.4,
+     -83.5,
+     1020.9
+    ],
+    [
+     -211.5,
+     -83.5,
+     1018.9
+    ],
+    [
+     -211.5,
+     -83.5,
+     1017.0
+    ],
+    [
+     -211.5,
+     -83.4,
+     1015.0
+    ],
+    [
+     -211.4,
+     -83.2,
+     1013.1
+    ],
+    [
+     -211.3,
+     -82.9,
+     1011.1
+    ],
+    [
+     -211.1,
+     -82.5,
+     1009.2
+    ],
+    [
+     -210.8,
+     -82.0,
+     1007.4
+    ],
+    [
+     -210.5,
+     -81.5,
+     1005.5
+    ],
+    [
+     -206.5,
+     -81.3,
+     1002.7
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_fds_lower",
+   "name": "Nerve to flexor digitorum superficialis: lower branch",
+   "parent": "median",
+   "into": [
+    "FJ1499"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 450: “All the muscles of the superficial layer are supplied by the median nerve, excepting the Flexor carpi ulnaris, which is supplied by the ulnar. The Pronator teres, the Flexor carpi radialis, and the Palmaris longus derive their supply primarily from the sixth cervical nerve; the Flexor digitorum sublimis from the seventh and eighth cervical and first thoracic nerves, and the Flexor carpi ulnaris from the eighth cervical and first thoracic. Of the deep layer, the Flexor digitorum profundus is supplied by the eighth cervical and first thoracic through the ulnar, and the volar interosseous branch of the median. The Flexor pollicis longus and Pronator quadratus are supplied by the eighth cervical and first thoracic through the volar interosseous branch of the median.”"
+    },
+    {
+     "of": "where it enters",
+     "kind": "measured",
+     "source": "ye2011",
+     "note": "31.6 % of the way down the forearm, 46 arms (abstract); that this one is the outer head's is chosen."
+    },
+    {
+     "of": "length",
+     "kind": "measured",
+     "source": "utrapat2025",
+     "note": "21.0 (SD 7.5) mm."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it leaves its nerve was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.44,
+    "muscle": 0.56
+   },
+   "length_mm": 22.3,
+   "points_mm": [
+    [
+     -216.1,
+     -87.9,
+     996.2
+    ],
+    [
+     -217.2,
+     -88.2,
+     994.4
+    ],
+    [
+     -218.0,
+     -88.5,
+     992.6
+    ],
+    [
+     -218.6,
+     -88.8,
+     990.7
+    ],
+    [
+     -219.0,
+     -89.1,
+     988.7
+    ],
+    [
+     -219.5,
+     -89.5,
+     986.8
+    ],
+    [
+     -219.9,
+     -89.8,
+     984.8
+    ],
+    [
+     -220.4,
+     -90.2,
+     982.9
+    ],
+    [
+     -221.3,
+     -90.7,
+     981.1
+    ],
+    [
+     -222.7,
+     -91.0,
+     979.7
+    ],
+    [
+     -224.5,
+     -91.3,
+     978.9
+    ],
+    [
+     -226.5,
+     -91.5,
+     978.5
+    ],
+    [
+     -230.6,
+     -91.0,
+     977.3
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_fdp_median",
+   "name": "Nerve to flexor digitorum profundus, thumb's half",
+   "parent": "anterior_interosseous",
+   "into": [
+    "FJ1497"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 450: “All the muscles of the superficial layer are supplied by the median nerve, excepting the Flexor carpi ulnaris, which is supplied by the ulnar. The Pronator teres, the Flexor carpi radialis, and the Palmaris longus derive their supply primarily from the sixth cervical nerve; the Flexor digitorum sublimis from the seventh and eighth cervical and first thoracic nerves, and the Flexor carpi ulnaris from the eighth cervical and first thoracic. Of the deep layer, the Flexor digitorum profundus is supplied by the eighth cervical and first thoracic through the ulnar, and the volar interosseous branch of the median. The Flexor pollicis longus and Pronator quadratus are supplied by the eighth cervical and first thoracic through the volar interosseous branch of the median.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "walch2025",
+     "note": "73 (SD 17) mm beyond the line between the epicondyles."
+    },
+    {
+     "of": "where it enters",
+     "kind": "derived",
+     "source": "hwang2007",
+     "note": "At a third and at two fifths of the forearm, 21 forearms (abstract): half way between."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.48,
+    "muscle": 0.52
+   },
+   "length_mm": 18.9,
+   "points_mm": [
+    [
+     -220.4,
+     -87.3,
+     982.9
+    ],
+    [
+     -220.0,
+     -87.7,
+     980.9
+    ],
+    [
+     -219.7,
+     -88.5,
+     979.0
+    ],
+    [
+     -219.8,
+     -89.6,
+     977.2
+    ],
+    [
+     -220.0,
+     -90.8,
+     975.4
+    ],
+    [
+     -220.4,
+     -91.9,
+     973.8
+    ],
+    [
+     -220.9,
+     -93.0,
+     972.1
+    ],
+    [
+     -221.5,
+     -94.0,
+     970.3
+    ],
+    [
+     -222.0,
+     -94.8,
+     968.4
+    ],
+    [
+     -222.5,
+     -95.5,
+     966.5
+    ],
+    [
+     -224.1,
+     -91.5,
+     963.9
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_flexor_pollicis_longus",
+   "name": "Nerve to flexor pollicis longus",
+   "parent": "anterior_interosseous",
+   "into": [
+    "FJ1498"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 450: “All the muscles of the superficial layer are supplied by the median nerve, excepting the Flexor carpi ulnaris, which is supplied by the ulnar. The Pronator teres, the Flexor carpi radialis, and the Palmaris longus derive their supply primarily from the sixth cervical nerve; the Flexor digitorum sublimis from the seventh and eighth cervical and first thoracic nerves, and the Flexor carpi ulnaris from the eighth cervical and first thoracic. Of the deep layer, the Flexor digitorum profundus is supplied by the eighth cervical and first thoracic through the ulnar, and the volar interosseous branch of the median. The Flexor pollicis longus and Pronator quadratus are supplied by the eighth cervical and first thoracic through the volar interosseous branch of the median.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "walch2025",
+     "note": "83 (SD 9) mm beyond the line between the epicondyles."
+    },
+    {
+     "of": "where it enters",
+     "kind": "measured",
+     "source": "jeon2022",
+     "note": "Most between 30 and 40 % of the way down the forearm, 30 bodies (abstract)."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.37,
+    "muscle": 0.63
+   },
+   "length_mm": 22.4,
+   "points_mm": [
+    [
+     -222.9,
+     -88.1,
+     973.2
+    ],
+    [
+     -223.1,
+     -87.8,
+     971.2
+    ],
+    [
+     -223.5,
+     -87.7,
+     969.2
+    ],
+    [
+     -224.3,
+     -87.7,
+     967.4
+    ],
+    [
+     -225.3,
+     -87.8,
+     965.6
+    ],
+    [
+     -226.8,
+     -88.2,
+     964.3
+    ],
+    [
+     -228.5,
+     -88.7,
+     963.3
+    ],
+    [
+     -230.4,
+     -89.2,
+     962.8
+    ],
+    [
+     -232.4,
+     -89.6,
+     962.6
+    ],
+    [
+     -234.4,
+     -89.7,
+     962.5
+    ],
+    [
+     -236.5,
+     -89.7,
+     962.5
+    ],
+    [
+     -238.5,
+     -89.5,
+     962.5
+    ],
+    [
+     -241.0,
+     -89.0,
+     960.3
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_fcu_upper",
+   "name": "Nerve to flexor carpi ulnaris: upper branch",
+   "parent": "ulnar",
+   "into": [
+    "FJ1473"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 450: “All the muscles of the superficial layer are supplied by the median nerve, excepting the Flexor carpi ulnaris, which is supplied by the ulnar. The Pronator teres, the Flexor carpi radialis, and the Palmaris longus derive their supply primarily from the sixth cervical nerve; the Flexor digitorum sublimis from the seventh and eighth cervical and first thoracic nerves, and the Flexor carpi ulnaris from the eighth cervical and first thoracic. Of the deep layer, the Flexor digitorum profundus is supplied by the eighth cervical and first thoracic through the ulnar, and the volar interosseous branch of the median. The Flexor pollicis longus and Pronator quadratus are supplied by the eighth cervical and first thoracic through the volar interosseous branch of the median.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "paulos2015",
+     "note": "The first branch leaves 14 mm beyond the medial epicondyle, 20 arms (abstract)."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "fascia": 0.25,
+    "fat": 0.5,
+    "muscle": 0.18,
+    "subcutaneous_fat": 0.07
+   },
+   "length_mm": 8.6,
+   "points_mm": [
+    [
+     -193.1,
+     -65.7,
+     1036.2
+    ],
+    [
+     -191.5,
+     -67.0,
+     1035.8
+    ],
+    [
+     -189.4,
+     -67.2,
+     1035.5
+    ],
+    [
+     -187.3,
+     -66.6,
+     1035.1
+    ],
+    [
+     -185.5,
+     -65.5,
+     1034.5
+    ],
+    [
+     -181.9,
+     -68.2,
+     1036.7
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_fcu_lower",
+   "name": "Nerve to flexor carpi ulnaris: lower branch",
+   "parent": "ulnar",
+   "into": [
+    "FJ1518"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 450: “All the muscles of the superficial layer are supplied by the median nerve, excepting the Flexor carpi ulnaris, which is supplied by the ulnar. The Pronator teres, the Flexor carpi radialis, and the Palmaris longus derive their supply primarily from the sixth cervical nerve; the Flexor digitorum sublimis from the seventh and eighth cervical and first thoracic nerves, and the Flexor carpi ulnaris from the eighth cervical and first thoracic. Of the deep layer, the Flexor digitorum profundus is supplied by the eighth cervical and first thoracic through the ulnar, and the volar interosseous branch of the median. The Flexor pollicis longus and Pronator quadratus are supplied by the eighth cervical and first thoracic through the volar interosseous branch of the median.”"
+    },
+    {
+     "of": "where it enters",
+     "kind": "measured",
+     "source": "won2010",
+     "note": "In the third tenth of the forearm, 23 bodies (abstract); that this one is the ulnar head's is chosen."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it leaves its nerve was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.38,
+    "muscle": 0.62
+   },
+   "length_mm": 7.7,
+   "points_mm": [
+    [
+     -200.4,
+     -77.0,
+     988.6
+    ],
+    [
+     -199.2,
+     -75.5,
+     988.2
+    ],
+    [
+     -198.0,
+     -74.1,
+     987.7
+    ],
+    [
+     -196.8,
+     -72.8,
+     987.1
+    ],
+    [
+     -195.5,
+     -71.5,
+     986.5
+    ],
+    [
+     -191.8,
+     -69.7,
+     983.7
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_fdp_ulnar",
+   "name": "Nerve to flexor digitorum profundus, little finger's half",
+   "parent": "ulnar",
+   "into": [
+    "FJ1497"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 450: “All the muscles of the superficial layer are supplied by the median nerve, excepting the Flexor carpi ulnaris, which is supplied by the ulnar. The Pronator teres, the Flexor carpi radialis, and the Palmaris longus derive their supply primarily from the sixth cervical nerve; the Flexor digitorum sublimis from the seventh and eighth cervical and first thoracic nerves, and the Flexor carpi ulnaris from the eighth cervical and first thoracic. Of the deep layer, the Flexor digitorum profundus is supplied by the eighth cervical and first thoracic through the ulnar, and the volar interosseous branch of the median. The Flexor pollicis longus and Pronator quadratus are supplied by the eighth cervical and first thoracic through the volar interosseous branch of the median.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "measured",
+     "source": "paulos2015",
+     "note": "50 mm beyond the medial epicondyle, 20 arms (abstract)."
+    },
+    {
+     "of": "where it enters",
+     "kind": "measured",
+     "source": "hwang2007",
+     "note": "26.5 % of the way down the forearm, 21 forearms (abstract)."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.32,
+    "muscle": 0.68
+   },
+   "length_mm": 20.2,
+   "points_mm": [
+    [
+     -197.8,
+     -73.8,
+     1001.4
+    ],
+    [
+     -199.6,
+     -72.8,
+     1001.0
+    ],
+    [
+     -201.3,
+     -72.1,
+     1000.2
+    ],
+    [
+     -202.7,
+     -71.7,
+     998.8
+    ],
+    [
+     -203.6,
+     -71.6,
+     997.0
+    ],
+    [
+     -204.2,
+     -71.5,
+     995.1
+    ],
+    [
+     -204.6,
+     -71.6,
+     993.1
+    ],
+    [
+     -205.2,
+     -71.7,
+     991.1
+    ],
+    [
+     -206.0,
+     -72.0,
+     989.3
+    ],
+    [
+     -207.2,
+     -72.7,
+     987.8
+    ],
+    [
+     -208.5,
+     -73.5,
+     986.5
+    ],
+    [
+     -212.4,
+     -74.9,
+     984.9
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_abductor_pollicis_brevis",
+   "name": "Nerve to abductor pollicis brevis",
+   "parent": "median_recurrent",
+   "into": [
+    "FJ1483"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 462: “The Abductor brevis, Opponens, and lateral head of the Flexor pollicis brevis are supplied by the sixth and seventh cervical nerves through the median nerve; the medial head of the Flexor brevis, and the Adductor, by the eighth cervical through the ulnar nerve.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "described",
+     "source": "mumford1987",
+     "note": "One trunk with a branch to each of the three muscles in 9 of 20 hands, and to this one and opponens alone in 6 (abstract)."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "muscle": 1.0
+   },
+   "length_mm": 2.2,
+   "points_mm": [
+    [
+     -281.5,
+     -140.5,
+     788.5
+    ],
+    [
+     -281.5,
+     -142.5,
+     789.5
+    ],
+    [
+     -282.7,
+     -145.1,
+     789.7
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_opponens_pollicis",
+   "name": "Nerve to opponens pollicis",
+   "parent": "median_recurrent",
+   "into": [
+    "FJ1501"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 462: “The Abductor brevis, Opponens, and lateral head of the Flexor pollicis brevis are supplied by the sixth and seventh cervical nerves through the median nerve; the medial head of the Flexor brevis, and the Adductor, by the eighth cervical through the ulnar nerve.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "described",
+     "source": "mumford1987",
+     "note": "One trunk with a branch to each of the three muscles in 9 of 20 hands, and to this one and the abductor alone in 6 (abstract)."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "muscle": 1.0
+   },
+   "length_mm": 1.0,
+   "points_mm": [
+    [
+     -281.5,
+     -140.5,
+     788.5
+    ],
+    [
+     -282.5,
+     -140.5,
+     788.5
+    ],
+    [
+     -283.1,
+     -139.7,
+     790.8
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_flexor_pollicis_brevis",
+   "name": "Nerve to flexor pollicis brevis, superficial head",
+   "parent": "median_recurrent",
+   "into": [
+    "FJ1514"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 462: “The Abductor brevis, Opponens, and lateral head of the Flexor pollicis brevis are supplied by the sixth and seventh cervical nerves through the median nerve; the medial head of the Flexor brevis, and the Adductor, by the eighth cervical through the ulnar nerve.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "described",
+     "source": "mumford1987",
+     "note": "One trunk with a branch to each of the three muscles in 9 of 20 hands (abstract)."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.15,
+    "muscle": 0.85
+   },
+   "length_mm": 5.1,
+   "points_mm": [
+    [
+     -281.5,
+     -140.5,
+     788.5
+    ],
+    [
+     -280.4,
+     -141.8,
+     788.5
+    ],
+    [
+     -279.1,
+     -142.8,
+     788.5
+    ],
+    [
+     -277.5,
+     -143.5,
+     788.5
+    ],
+    [
+     -275.9,
+     -145.3,
+     784.3
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_lumbrical_1",
+   "name": "Nerve to the first lumbrical",
+   "parent": "digital_index_radial",
+   "into": [
+    "FJ1510"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 465: “The two lateral Lumbricales are supplied by the sixth and seventh cervical nerves, through the third and fourth digital branches of the median nerve; the two medial Lumbricales and all the Interossei are supplied by the eighth cervical nerve, through the deep palmar branch of the ulnar nerve. The third Lumbricalis frequently receives a twig from the median.”"
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it leaves its nerve and enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "fascia": 0.09,
+    "filler": 0.68,
+    "muscle": 0.23
+   },
+   "length_mm": 5.5,
+   "points_mm": [
+    [
+     -280.5,
+     -145.0,
+     734.7
+    ],
+    [
+     -281.3,
+     -144.1,
+     736.1
+    ],
+    [
+     -282.5,
+     -143.0,
+     737.1
+    ],
+    [
+     -283.5,
+     -141.5,
+     737.5
+    ],
+    [
+     -286.3,
+     -138.5,
+     740.4
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_lumbrical_2",
+   "name": "Nerve to the second lumbrical",
+   "parent": "common_digital_index_middle",
+   "into": [
+    "FJ1510"
+   ],
+   "deep": true,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 465: “The two lateral Lumbricales are supplied by the sixth and seventh cervical nerves, through the third and fourth digital branches of the median nerve; the two medial Lumbricales and all the Interossei are supplied by the eighth cervical nerve, through the deep palmar branch of the ulnar nerve. The third Lumbricalis frequently receives a twig from the median.”"
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it leaves its nerve and enters the muscle was not found measured: it is drawn where the way is easiest."
+    }
+   ],
+   "runs_in": {
+    "filler": 1.0
+   },
+   "length_mm": 0.5,
+   "points_mm": [
+    [
+     -267.9,
+     -136.5,
+     748.2
+    ],
+    [
+     -267.5,
+     -136.5,
+     748.5
+    ],
+    [
+     -267.4,
+     -135.8,
+     749.8
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_abductor_digiti_minimi",
+   "name": "Nerve to abductor digiti minimi",
+   "parent": "ulnar_deep",
+   "into": [
+    "FJ1466"
+   ],
+   "deep": true,
+   "diameter_mm": 1.0,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 464: “All the muscles of this group are supplied by the eighth cervical nerve through the ulnar nerve.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "garnier2026",
+     "note": "2 (SD 4) mm from that line, 19 hands; the branch is 16 (SD 4) mm long there."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "garnier2026",
+     "note": "1.0 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.82,
+    "muscle": 0.18
+   },
+   "length_mm": 11.3,
+   "points_mm": [
+    [
+     -245.3,
+     -138.0,
+     775.3
+    ],
+    [
+     -243.6,
+     -137.9,
+     776.1
+    ],
+    [
+     -242.0,
+     -137.5,
+     776.9
+    ],
+    [
+     -240.3,
+     -137.1,
+     777.8
+    ],
+    [
+     -238.7,
+     -136.9,
+     778.6
+    ],
+    [
+     -237.0,
+     -137.3,
+     779.3
+    ],
+    [
+     -235.5,
+     -138.5,
+     779.5
+    ],
+    [
+     -232.5,
+     -136.4,
+     782.9
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_flexor_digiti_minimi",
+   "name": "Nerve to flexor digiti minimi brevis",
+   "parent": "ulnar_deep",
+   "into": [
+    "FJ1470"
+   ],
+   "deep": true,
+   "diameter_mm": 0.9,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 464: “All the muscles of this group are supplied by the eighth cervical nerve through the ulnar nerve.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "garnier2026",
+     "note": "10 (SD 6) mm from that line, 19 hands; the branch is 12 (SD 5) mm long there."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "garnier2026",
+     "note": "0.9 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.69,
+    "muscle": 0.31
+   },
+   "length_mm": 10.8,
+   "points_mm": [
+    [
+     -249.6,
+     -135.2,
+     772.3
+    ],
+    [
+     -247.5,
+     -135.5,
+     772.4
+    ],
+    [
+     -245.4,
+     -136.0,
+     772.5
+    ],
+    [
+     -243.3,
+     -136.6,
+     772.7
+    ],
+    [
+     -241.4,
+     -137.5,
+     773.0
+    ],
+    [
+     -239.5,
+     -138.5,
+     773.5
+    ],
+    [
+     -236.2,
+     -138.1,
+     772.9
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_opponens_digiti_minimi",
+   "name": "Nerve to opponens digiti minimi",
+   "parent": "ulnar_deep",
+   "into": [
+    "FJ1482"
+   ],
+   "deep": true,
+   "diameter_mm": 0.9,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 464: “All the muscles of this group are supplied by the eighth cervical nerve through the ulnar nerve.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "garnier2026",
+     "note": "18 (SD 9) mm from that line, 19 hands; the branch is 14 (SD 6) mm long there."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "garnier2026",
+     "note": "0.9 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.76,
+    "muscle": 0.24
+   },
+   "length_mm": 13.5,
+   "points_mm": [
+    [
+     -253.2,
+     -132.3,
+     769.3
+    ],
+    [
+     -251.3,
+     -132.5,
+     769.5
+    ],
+    [
+     -249.5,
+     -132.9,
+     769.9
+    ],
+    [
+     -247.7,
+     -133.5,
+     770.5
+    ],
+    [
+     -246.2,
+     -134.4,
+     771.4
+    ],
+    [
+     -244.9,
+     -135.3,
+     772.3
+    ],
+    [
+     -243.6,
+     -136.4,
+     773.4
+    ],
+    [
+     -242.5,
+     -137.5,
+     774.5
+    ],
+    [
+     -239.9,
+     -134.8,
+     777.8
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_palmar_interosseus_3",
+   "name": "Nerve to the third palmar interosseus",
+   "parent": "ulnar_deep",
+   "into": [
+    "FJ1511"
+   ],
+   "deep": true,
+   "diameter_mm": 0.9,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 465: “The two lateral Lumbricales are supplied by the sixth and seventh cervical nerves, through the third and fourth digital branches of the median nerve; the two medial Lumbricales and all the Interossei are supplied by the eighth cervical nerve, through the deep palmar branch of the ulnar nerve. The third Lumbricalis frequently receives a twig from the median.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "garnier2026",
+     "note": "24 (SD 6) mm from that line, 19 hands; it shares a trunk with the fourth lumbrical's in 18 hands; the branch is 19 (SD 7) mm long there."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "garnier2026",
+     "note": "0.9 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.88,
+    "muscle": 0.12
+   },
+   "length_mm": 17.9,
+   "points_mm": [
+    [
+     -256.9,
+     -130.5,
+     767.5
+    ],
+    [
+     -255.0,
+     -130.7,
+     767.5
+    ],
+    [
+     -253.0,
+     -131.0,
+     767.5
+    ],
+    [
+     -251.0,
+     -131.4,
+     767.5
+    ],
+    [
+     -249.1,
+     -131.8,
+     767.5
+    ],
+    [
+     -247.1,
+     -132.1,
+     767.4
+    ],
+    [
+     -245.1,
+     -132.1,
+     767.4
+    ],
+    [
+     -243.2,
+     -131.8,
+     767.2
+    ],
+    [
+     -241.3,
+     -131.3,
+     766.9
+    ],
+    [
+     -239.5,
+     -130.5,
+     766.5
+    ],
+    [
+     -238.5,
+     -130.5,
+     763.4
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_lumbrical_4",
+   "name": "Nerve to the fourth lumbrical",
+   "parent": "ulnar_deep",
+   "into": [
+    "FJ1510"
+   ],
+   "deep": true,
+   "diameter_mm": 0.5,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 465: “The two lateral Lumbricales are supplied by the sixth and seventh cervical nerves, through the third and fourth digital branches of the median nerve; the two medial Lumbricales and all the Interossei are supplied by the eighth cervical nerve, through the deep palmar branch of the ulnar nerve. The third Lumbricalis frequently receives a twig from the median.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "garnier2026",
+     "note": "25 (SD 7) mm from that line, 19 hands; it shares a trunk with the third palmar interosseus's in 18 hands; the branch is 27 (SD 10) mm long there."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "garnier2026",
+     "note": "0.5 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "fascia": 0.02,
+    "filler": 0.91,
+    "muscle": 0.07
+   },
+   "length_mm": 17.5,
+   "points_mm": [
+    [
+     -257.4,
+     -130.4,
+     767.4
+    ],
+    [
+     -255.5,
+     -130.6,
+     767.4
+    ],
+    [
+     -253.5,
+     -130.9,
+     767.5
+    ],
+    [
+     -251.6,
+     -131.2,
+     767.5
+    ],
+    [
+     -249.8,
+     -131.7,
+     767.5
+    ],
+    [
+     -247.9,
+     -132.1,
+     767.5
+    ],
+    [
+     -246.0,
+     -132.6,
+     767.5
+    ],
+    [
+     -244.1,
+     -133.1,
+     767.5
+    ],
+    [
+     -242.3,
+     -133.7,
+     767.5
+    ],
+    [
+     -240.5,
+     -134.5,
+     767.5
+    ],
+    [
+     -238.6,
+     -135.6,
+     764.1
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_dorsal_interosseus_4",
+   "name": "Nerve to the fourth dorsal interosseus",
+   "parent": "ulnar_deep",
+   "into": [
+    "FJ1509"
+   ],
+   "deep": true,
+   "diameter_mm": 1.1,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 465: “The two lateral Lumbricales are supplied by the sixth and seventh cervical nerves, through the third and fourth digital branches of the median nerve; the two medial Lumbricales and all the Interossei are supplied by the eighth cervical nerve, through the deep palmar branch of the ulnar nerve. The third Lumbricalis frequently receives a twig from the median.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "garnier2026",
+     "note": "29 (SD 4) mm from that line, 19 hands; the branch is 16 (SD 4) mm long there."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "garnier2026",
+     "note": "1.1 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.98,
+    "muscle": 0.02
+   },
+   "length_mm": 20.5,
+   "points_mm": [
+    [
+     -260.2,
+     -129.8,
+     766.6
+    ],
+    [
+     -258.2,
+     -129.6,
+     766.6
+    ],
+    [
+     -256.1,
+     -129.5,
+     766.5
+    ],
+    [
+     -254.1,
+     -129.4,
+     766.5
+    ],
+    [
+     -252.0,
+     -129.2,
+     766.4
+    ],
+    [
+     -250.0,
+     -129.0,
+     766.2
+    ],
+    [
+     -248.0,
+     -128.7,
+     765.8
+    ],
+    [
+     -246.1,
+     -128.4,
+     765.0
+    ],
+    [
+     -244.4,
+     -127.9,
+     764.0
+    ],
+    [
+     -242.9,
+     -127.3,
+     762.8
+    ],
+    [
+     -241.5,
+     -126.5,
+     761.5
+    ],
+    [
+     -240.9,
+     -125.4,
+     756.7
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_palmar_interosseus_2",
+   "name": "Nerve to the second palmar interosseus",
+   "parent": "ulnar_deep",
+   "into": [
+    "FJ1511"
+   ],
+   "deep": true,
+   "diameter_mm": 0.9,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 465: “The two lateral Lumbricales are supplied by the sixth and seventh cervical nerves, through the third and fourth digital branches of the median nerve; the two medial Lumbricales and all the Interossei are supplied by the eighth cervical nerve, through the deep palmar branch of the ulnar nerve. The third Lumbricalis frequently receives a twig from the median.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "garnier2026",
+     "note": "32 (SD 4) mm from that line, 19 hands; it shares a trunk with the third lumbrical's in 18 hands; the branch is 16 (SD 7) mm long there."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "garnier2026",
+     "note": "0.9 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "filler": 1.0
+   },
+   "length_mm": 12.5,
+   "points_mm": [
+    [
+     -262.6,
+     -129.4,
+     766.0
+    ],
+    [
+     -260.6,
+     -129.3,
+     765.4
+    ],
+    [
+     -258.7,
+     -129.0,
+     764.8
+    ],
+    [
+     -256.8,
+     -128.5,
+     764.0
+    ],
+    [
+     -255.0,
+     -128.0,
+     763.2
+    ],
+    [
+     -253.2,
+     -127.3,
+     762.3
+    ],
+    [
+     -251.5,
+     -126.5,
+     761.5
+    ],
+    [
+     -250.7,
+     -127.0,
+     757.9
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_lumbrical_3",
+   "name": "Nerve to the third lumbrical",
+   "parent": "ulnar_deep",
+   "into": [
+    "FJ1510"
+   ],
+   "deep": true,
+   "diameter_mm": 0.5,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 465: “The two lateral Lumbricales are supplied by the sixth and seventh cervical nerves, through the third and fourth digital branches of the median nerve; the two medial Lumbricales and all the Interossei are supplied by the eighth cervical nerve, through the deep palmar branch of the ulnar nerve. The third Lumbricalis frequently receives a twig from the median.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "garnier2026",
+     "note": "33 (SD 6) mm from that line, 19 hands; it shares a trunk with the second palmar interosseus's in 18 hands; the branch is 30 (SD 10) mm long there."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "garnier2026",
+     "note": "0.5 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.75,
+    "muscle": 0.25
+   },
+   "length_mm": 11.7,
+   "points_mm": [
+    [
+     -263.1,
+     -129.4,
+     765.9
+    ],
+    [
+     -261.2,
+     -129.5,
+     765.6
+    ],
+    [
+     -259.2,
+     -129.5,
+     765.6
+    ],
+    [
+     -257.3,
+     -129.4,
+     765.5
+    ],
+    [
+     -255.3,
+     -129.3,
+     765.5
+    ],
+    [
+     -253.4,
+     -129.0,
+     765.5
+    ],
+    [
+     -251.5,
+     -128.5,
+     765.5
+    ],
+    [
+     -250.6,
+     -128.7,
+     761.4
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_dorsal_interosseus_3",
+   "name": "Nerve to the third dorsal interosseus",
+   "parent": "ulnar_deep",
+   "into": [
+    "FJ1509"
+   ],
+   "deep": true,
+   "diameter_mm": 0.7,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 465: “The two lateral Lumbricales are supplied by the sixth and seventh cervical nerves, through the third and fourth digital branches of the median nerve; the two medial Lumbricales and all the Interossei are supplied by the eighth cervical nerve, through the deep palmar branch of the ulnar nerve. The third Lumbricalis frequently receives a twig from the median.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "garnier2026",
+     "note": "34 (SD 4) mm from that line, 19 hands; the branch is 15 (SD 4) mm long there."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "garnier2026",
+     "note": "0.7 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "fascia": 0.08,
+    "filler": 0.76,
+    "subcutaneous_fat": 0.16
+   },
+   "length_mm": 13.7,
+   "points_mm": [
+    [
+     -263.6,
+     -129.4,
+     765.7
+    ],
+    [
+     -261.7,
+     -129.2,
+     765.3
+    ],
+    [
+     -260.0,
+     -128.6,
+     764.7
+    ],
+    [
+     -258.4,
+     -127.8,
+     763.8
+    ],
+    [
+     -257.0,
+     -126.8,
+     762.8
+    ],
+    [
+     -255.8,
+     -125.7,
+     761.7
+    ],
+    [
+     -254.6,
+     -124.6,
+     760.6
+    ],
+    [
+     -253.5,
+     -123.5,
+     759.5
+    ],
+    [
+     -255.5,
+     -122.4,
+     755.1
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_dorsal_interosseus_2",
+   "name": "Nerve to the second dorsal interosseus",
+   "parent": "ulnar_deep",
+   "into": [
+    "FJ1509"
+   ],
+   "deep": true,
+   "diameter_mm": 0.8,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 465: “The two lateral Lumbricales are supplied by the sixth and seventh cervical nerves, through the third and fourth digital branches of the median nerve; the two medial Lumbricales and all the Interossei are supplied by the eighth cervical nerve, through the deep palmar branch of the ulnar nerve. The third Lumbricalis frequently receives a twig from the median.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "garnier2026",
+     "note": "42 (SD 8) mm from that line, 19 hands; the branch is 15 (SD 4) mm long there."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "garnier2026",
+     "note": "0.8 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "fascia": 0.11,
+    "filler": 0.67,
+    "muscle": 0.22
+   },
+   "length_mm": 9.7,
+   "points_mm": [
+    [
+     -269.0,
+     -130.3,
+     763.3
+    ],
+    [
+     -268.8,
+     -128.8,
+     762.2
+    ],
+    [
+     -269.0,
+     -127.4,
+     760.8
+    ],
+    [
+     -269.3,
+     -126.1,
+     759.4
+    ],
+    [
+     -269.4,
+     -124.8,
+     757.9
+    ],
+    [
+     -269.5,
+     -123.5,
+     756.5
+    ],
+    [
+     -269.8,
+     -122.7,
+     753.0
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_palmar_interosseus_1",
+   "name": "Nerve to the first palmar interosseus",
+   "parent": "ulnar_deep",
+   "into": [
+    "FJ1511"
+   ],
+   "deep": true,
+   "diameter_mm": 0.8,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 465: “The two lateral Lumbricales are supplied by the sixth and seventh cervical nerves, through the third and fourth digital branches of the median nerve; the two medial Lumbricales and all the Interossei are supplied by the eighth cervical nerve, through the deep palmar branch of the ulnar nerve. The third Lumbricalis frequently receives a twig from the median.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "garnier2026",
+     "note": "45 (SD 6) mm from that line, 19 hands; the branch is 13 (SD 4) mm long there."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "garnier2026",
+     "note": "0.8 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.35,
+    "muscle": 0.65
+   },
+   "length_mm": 5.2,
+   "points_mm": [
+    [
+     -270.5,
+     -131.0,
+     762.2
+    ],
+    [
+     -272.2,
+     -131.2,
+     762.2
+    ],
+    [
+     -273.9,
+     -131.0,
+     762.0
+    ],
+    [
+     -275.5,
+     -130.5,
+     761.5
+    ],
+    [
+     -276.1,
+     -130.4,
+     757.0
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_adductor_pollicis_oblique",
+   "name": "Nerve to adductor pollicis, oblique head",
+   "parent": "ulnar_deep",
+   "into": [
+    "FJ1481"
+   ],
+   "deep": true,
+   "diameter_mm": 1.1,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 462: “The Abductor brevis, Opponens, and lateral head of the Flexor pollicis brevis are supplied by the sixth and seventh cervical nerves through the median nerve; the medial head of the Flexor brevis, and the Adductor, by the eighth cervical through the ulnar nerve.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "garnier2026",
+     "note": "53 (SD 7) mm from that line, 19 hands; the branch is 10 (SD 5) mm long there."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "garnier2026",
+     "note": "1.1 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.76,
+    "muscle": 0.24
+   },
+   "length_mm": 13.2,
+   "points_mm": [
+    [
+     -274.5,
+     -133.5,
+     758.5
+    ],
+    [
+     -274.7,
+     -133.7,
+     760.4
+    ],
+    [
+     -275.1,
+     -133.9,
+     762.2
+    ],
+    [
+     -275.6,
+     -134.1,
+     764.0
+    ],
+    [
+     -276.0,
+     -134.3,
+     765.9
+    ],
+    [
+     -276.3,
+     -134.4,
+     767.7
+    ],
+    [
+     -276.4,
+     -134.5,
+     769.6
+    ],
+    [
+     -276.5,
+     -134.5,
+     771.5
+    ],
+    [
+     -277.9,
+     -134.6,
+     776.1
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_adductor_pollicis_transverse",
+   "name": "Nerve to adductor pollicis, transverse head",
+   "parent": "ulnar_deep",
+   "into": [
+    "FJ1515"
+   ],
+   "deep": true,
+   "diameter_mm": 0.8,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 462: “The Abductor brevis, Opponens, and lateral head of the Flexor pollicis brevis are supplied by the sixth and seventh cervical nerves through the median nerve; the medial head of the Flexor brevis, and the Adductor, by the eighth cervical through the ulnar nerve.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "garnier2026",
+     "note": "54 (SD 8) mm from that line, 19 hands; the branch is 9 (SD 4) mm long there."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "garnier2026",
+     "note": "0.8 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.46,
+    "muscle": 0.54
+   },
+   "length_mm": 1.4,
+   "points_mm": [
+    [
+     -274.5,
+     -133.5,
+     758.5
+    ],
+    [
+     -273.5,
+     -133.5,
+     757.5
+    ],
+    [
+     -272.2,
+     -130.5,
+     761.1
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_flexor_pollicis_brevis_deep",
+   "name": "Nerve to flexor pollicis brevis, deep head",
+   "parent": "ulnar_deep",
+   "into": [
+    "FJ1469"
+   ],
+   "deep": true,
+   "diameter_mm": 0.8,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 462: “The Abductor brevis, Opponens, and lateral head of the Flexor pollicis brevis are supplied by the sixth and seventh cervical nerves through the median nerve; the medial head of the Flexor brevis, and the Adductor, by the eighth cervical through the ulnar nerve.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "garnier2026",
+     "note": "58 (SD 7) mm from that line, 19 hands; it was there in 15 of the 19; the branch is 16 (SD 4) mm long there."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "garnier2026",
+     "note": "0.8 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.75,
+    "muscle": 0.25
+   },
+   "length_mm": 20.5,
+   "points_mm": [
+    [
+     -274.5,
+     -133.5,
+     758.5
+    ],
+    [
+     -274.5,
+     -133.7,
+     760.5
+    ],
+    [
+     -274.5,
+     -133.9,
+     762.6
+    ],
+    [
+     -274.5,
+     -134.3,
+     764.6
+    ],
+    [
+     -274.5,
+     -134.8,
+     766.6
+    ],
+    [
+     -274.5,
+     -135.3,
+     768.6
+    ],
+    [
+     -274.5,
+     -135.7,
+     770.6
+    ],
+    [
+     -274.6,
+     -136.2,
+     772.6
+    ],
+    [
+     -274.8,
+     -136.6,
+     774.6
+    ],
+    [
+     -275.1,
+     -137.1,
+     776.5
+    ],
+    [
+     -275.5,
+     -137.5,
+     778.5
+    ],
+    [
+     -275.9,
+     -136.3,
+     783.2
+    ]
+   ]
+  },
+  {
+   "id": "nerve_to_dorsal_interosseus_1",
+   "name": "Nerve to the first dorsal interosseus",
+   "parent": "ulnar_deep",
+   "into": [
+    "FJ1509"
+   ],
+   "deep": true,
+   "diameter_mm": 1.0,
+   "provenance": [
+    {
+     "of": "what it supplies",
+     "kind": "described",
+     "source": "gray1918",
+     "note": "Page 465: “The two lateral Lumbricales are supplied by the sixth and seventh cervical nerves, through the third and fourth digital branches of the median nerve; the two medial Lumbricales and all the Interossei are supplied by the eighth cervical nerve, through the deep palmar branch of the ulnar nerve. The third Lumbricalis frequently receives a twig from the median.”"
+    },
+    {
+     "of": "where it leaves",
+     "kind": "derived",
+     "source": "garnier2026",
+     "note": "62 (SD 7) mm from that line, 19 hands; the branch is 14 (SD 5) mm long there."
+    },
+    {
+     "of": "course",
+     "kind": "judged",
+     "source": "",
+     "note": "Where it enters the muscle was not found measured: it is drawn where the way is easiest."
+    },
+    {
+     "of": "thickness",
+     "kind": "measured",
+     "source": "garnier2026",
+     "note": "1.0 mm across, on average."
+    }
+   ],
+   "runs_in": {
+    "filler": 0.54,
+    "muscle": 0.46
+   },
+   "length_mm": 8.9,
+   "points_mm": [
+    [
+     -274.5,
+     -133.5,
+     758.5
+    ],
+    [
+     -276.7,
+     -133.0,
+     758.5
+    ],
+    [
+     -278.6,
+     -131.9,
+     758.5
+    ],
+    [
+     -280.3,
+     -130.4,
+     758.5
+    ],
+    [
+     -281.5,
+     -128.5,
+     758.5
+    ],
+    [
+     -284.8,
+     -126.8,
+     759.1
+    ]
+   ]
+  }
+ ]
+}

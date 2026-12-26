@@ -28,7 +28,7 @@ const SPREAD: f32 = 1.0;
 /// How far the average reaches, cells; the rest of the Gaussian is 0.3 %.
 const REACH: usize = 3;
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct VoxelFile {
     pub schema: u32,
@@ -45,9 +45,16 @@ pub struct VoxelFile {
     /// The voxels, x fastest, then y, then z, as runs: a label, then how many
     /// voxels in a row carry it.
     pub runs: Vec<usize>,
+    /// Patches in smaller voxels, laid over the places that carry the label
+    /// [`FINER`]. A file on disk has none.
+    #[serde(skip)]
+    pub finer: Vec<Self>,
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+/// The label of the places that a patch in smaller voxels tells of.
+const FINER: &str = "told by a finer patch";
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct VoxelLabel {
     pub name: String,
@@ -85,6 +92,7 @@ pub fn write(built: &Built) -> Result<String, VolumeError> {
             .chunk_by(|a, b| a == b)
             .flat_map(|run| [usize::from(run[0]), run.len()])
             .collect(),
+        finer: Vec::new(),
     };
     let mut text = serde_json::to_string(&file)
         .map_err(|error| VolumeError::Input(format!("the voxel file: {error}")))?;
@@ -111,28 +119,25 @@ impl Shares {
         }
         let sum = weights[0] + 2.0 * weights[1..].iter().sum::<f32>();
         let step = [1, self.size[0], self.size[0] * self.size[1]][axis];
-        let length = self.size[axis];
-        let mut line = vec![0.0_f32; length + 2 * REACH];
-        for start in 0..self.values.len() {
-            if !(start / step).is_multiple_of(length) {
+        // Whole rows, or whole levels, at a time: a walk along y or z by
+        // itself touches memory far apart at every step.
+        for block in self.values.chunks_exact_mut(step * self.size[axis]) {
+            if block.iter().all(|v| *v == 0.0) {
                 continue;
             }
-            let mut any = false;
-            for k in 0..length {
-                line[k + REACH] = self.values[start + k * step];
-                any |= line[k + REACH] > 0.0;
+            let room = REACH * step;
+            let mut old = vec![0.0_f32; block.len() + 2 * room];
+            old[room..room + block.len()].copy_from_slice(block);
+            for (value, was) in block.iter_mut().zip(&old[room..]) {
+                *value = weights[0] * was;
             }
-            if !any {
-                continue;
-            }
-            for k in 0..length {
-                let at = k + REACH;
-                let mut total = weights[0] * line[at];
-                for (d, weight) in weights.iter().enumerate().skip(1) {
-                    total += weight * (line[at - d] + line[at + d]);
+            for (d, weight) in weights.iter().enumerate().skip(1) {
+                let (before, after) = (&old[room - d * step..], &old[room + d * step..]);
+                for ((value, a), b) in block.iter_mut().zip(before).zip(after) {
+                    *value += weight * (a + b);
                 }
-                self.values[start + k * step] = total / sum;
             }
+            block.iter_mut().for_each(|value| *value /= sum);
         }
     }
 }
@@ -288,21 +293,30 @@ fn part((vertices, triangles): &mut Surface) {
             }
         }
         along.sort_unstable();
-        let shared = along
-            .chunk_by(|p, q| p.0 == q.0)
-            .find(|uses| uses.len() > 2);
-        let Some(uses) = shared else {
+        let mut cut = vec![false; triangles.len()];
+        let mut any = false;
+        for uses in along.chunk_by(|p, q| p.0 == q.0) {
+            // Sorted, so the first runs forwards and the last backwards.
+            let pair = [uses[0].2, uses[uses.len() - 1].2];
+            if uses.len() <= 2 || pair.iter().any(|index| cut[*index]) {
+                // A triangle already cut waits for the next round.
+                any |= uses.len() > 2;
+                continue;
+            }
+            any = true;
+            let [low, high] = uses[0].0;
+            let middle = vertices.len() as u32;
+            let ends = [low, high].map(|end| vertices[end as usize]);
+            vertices.push(std::array::from_fn(|k| (ends[0][k] + ends[1][k]) * 0.5));
+            for index in pair {
+                cut[index] = true;
+                let whole = triangles[index];
+                triangles[index] = whole.map(|v| if v == low { middle } else { v });
+                triangles.push(whole.map(|v| if v == high { middle } else { v }));
+            }
+        }
+        if !any {
             return;
-        };
-        let [low, high] = uses[0].0;
-        let middle = vertices.len() as u32;
-        let ends = [low, high].map(|end| vertices[end as usize]);
-        vertices.push(std::array::from_fn(|k| (ends[0][k] + ends[1][k]) * 0.5));
-        // Sorted, so the first runs forwards and the last backwards.
-        for index in [uses[0].2, uses[uses.len() - 1].2] {
-            let whole = triangles[index];
-            triangles[index] = whole.map(|v| if v == low { middle } else { v });
-            triangles.push(whole.map(|v| if v == high { middle } else { v }));
         }
     }
 }
@@ -325,6 +339,157 @@ impl VoxelFile {
         Ok(file)
     }
 
+    /// The volume with another laid over it: every voxel of `patch` whose
+    /// label is not `unchanged` takes that label, and the grid grows to hold
+    /// them all. What neither holds is `outside`.
+    ///
+    /// The patch's voxels may be a whole number of times smaller. It must then
+    /// change whole voxels of the volume, and is kept beside it as it is: the
+    /// surfaces are drawn on the same cells, but averaged there over as much
+    /// less of the space round them. No other patch may lie over such a one.
+    pub fn overlaid(&self, patch: &Self) -> Result<Self, VolumeError> {
+        let wrong = |what: &str| Err(VolumeError::Input(format!("the voxel patch: {what}")));
+        if patch.voxel_mm != self.voxel_mm {
+            let times = (self.voxel_mm / patch.voxel_mm).round() as usize;
+            if times < 2 || patch.voxel_mm * times as f64 != self.voxel_mm {
+                return wrong("its voxels are of another size");
+            }
+            let mut whole = self.overlaid(&patch.places(times)?)?;
+            whole.rules = format!("{} and {}", self.rules, patch.rules);
+            whole.finer.push(patch.clone());
+            return Ok(whole);
+        }
+        let apart: [f64; 3] =
+            std::array::from_fn(|k| (patch.origin_mm[k] - self.origin_mm[k]) / self.voxel_mm);
+        // Whole cells apart, or the surfaces would be drawn on other cells.
+        if apart.iter().any(|n| n % FACTOR as f64 != 0.0) {
+            return wrong("it does not lie on the volume's cells");
+        }
+        let mut labels: Vec<VoxelLabel> = Vec::new();
+        let mut number = |label: &VoxelLabel| {
+            let known = labels.iter().position(|l| l.name == label.name);
+            known.unwrap_or_else(|| {
+                labels.push(label.clone());
+                labels.len() - 1
+            })
+        };
+        let own: Vec<usize> = self.labels.iter().map(&mut number).collect();
+        let laid: Vec<Option<usize>> = patch
+            .labels
+            .iter()
+            .map(|label| (label.name != "unchanged").then(|| number(label)))
+            .collect();
+        // Tens of millions of voxels: a label's number takes two bytes.
+        if labels.len() > usize::from(u16::MAX) {
+            return wrong("the two have too many labels");
+        }
+        let Some(outside) = labels.iter().position(|l| l.name == "outside") else {
+            return wrong("the volume has no label `outside`");
+        };
+        // Where each of the two starts in the grid that holds both.
+        let starts = [
+            apart.map(|n| (-n).max(0.0) as usize),
+            apart.map(|n| n.max(0.0) as usize),
+        ];
+        let size: [usize; 3] = std::array::from_fn(|k| {
+            (starts[0][k] + self.size[k]).max(starts[1][k] + patch.size[k])
+        });
+        let mut voxels = vec![outside as u16; size.iter().product()];
+        let mut lay = |file: &Self, start: [usize; 3], to: &dyn Fn(usize) -> Option<usize>| {
+            let [nx, ny, _] = file.size;
+            let mut voxel = 0;
+            for &[label, count] in file.runs.as_chunks::<2>().0 {
+                if let Some(label) = to(label) {
+                    // Row by row, as far as the run goes along each.
+                    let mut n = voxel;
+                    while n < voxel + count {
+                        let at = [n % nx, n / nx % ny, n / (nx * ny)];
+                        let length = (voxel + count - n).min(nx - at[0]);
+                        let [x, y, z] = std::array::from_fn(|k| at[k] + start[k]);
+                        let first = x + size[0] * (y + size[1] * z);
+                        voxels[first..first + length].fill(label as u16);
+                        n += length;
+                    }
+                }
+                voxel += count;
+            }
+        };
+        lay(self, starts[0], &|label| Some(own[label]));
+        lay(patch, starts[1], &|label| laid[label]);
+        let finer = labels.iter().position(|l| l.name == FINER);
+        let count = |file: &Self| -> usize {
+            let runs = file.runs.as_chunks::<2>().0.iter();
+            let theirs = runs.filter(|run| file.labels[run[0]].name == FINER);
+            theirs.map(|run| run[1]).sum()
+        };
+        let held = finer.map_or(0, |finer| {
+            voxels.iter().filter(|v| usize::from(**v) == finer).count()
+        });
+        if held != count(self) + count(patch) {
+            return wrong("it lies over a patch in smaller voxels");
+        }
+        Ok(Self {
+            schema: SCHEMA,
+            frame: self.frame.clone(),
+            licence: self.licence.clone(),
+            rules: format!("{} and {}", self.rules, patch.rules),
+            origin_mm: std::array::from_fn(|k| self.origin_mm[k].min(patch.origin_mm[k])),
+            voxel_mm: self.voxel_mm,
+            size,
+            labels,
+            runs: voxels
+                .chunk_by(|a, b| a == b)
+                .flat_map(|run| [usize::from(run[0]), run.len()])
+                .collect(),
+            finer: self.finer.clone(),
+        })
+    }
+
+    /// Which places the patch changes, in voxels so many times larger.
+    fn places(&self, times: usize) -> Result<Self, VolumeError> {
+        let wrong = |what: &str| Err(VolumeError::Input(format!("the voxel patch: {what}")));
+        if self.size.iter().any(|n| n % times != 0) {
+            return wrong("it does not fill whole voxels of the volume");
+        }
+        let size = self.size.map(|n| n / times);
+        let mut changed = vec![0_usize; size.iter().product()];
+        let [nx, ny, _] = self.size;
+        let mut voxel = 0;
+        for &[label, count] in self.runs.as_chunks::<2>().0 {
+            if self.labels[label].name != "unchanged" {
+                for n in voxel..voxel + count {
+                    let at = [n % nx, n / nx % ny, n / (nx * ny)].map(|i| i / times);
+                    changed[at[0] + size[0] * (at[1] + size[1] * at[2])] += 1;
+                }
+            }
+            voxel += count;
+        }
+        if changed.iter().any(|n| ![0, times.pow(3)].contains(n)) {
+            return wrong("it changes a part of a voxel of the volume");
+        }
+        let label = |name: &str| VoxelLabel {
+            name: name.into(),
+            kind: "none".into(),
+            tissue: name.into(),
+            source: String::new(),
+        };
+        Ok(Self {
+            schema: SCHEMA,
+            frame: self.frame.clone(),
+            licence: self.licence.clone(),
+            rules: self.rules.clone(),
+            origin_mm: self.origin_mm,
+            voxel_mm: self.voxel_mm * times as f64,
+            size,
+            labels: vec![label("unchanged"), label(FINER)],
+            runs: changed
+                .chunk_by(|a, b| a == b)
+                .flat_map(|run| [usize::from(run[0] > 0), run.len()])
+                .collect(),
+            finer: Vec::new(),
+        })
+    }
+
     pub fn label(&self, name: &str) -> Option<&VoxelLabel> {
         self.labels.iter().find(|label| label.name == name)
     }
@@ -337,20 +502,105 @@ impl VoxelFile {
             .filter(|run| self.labels[run[0]].name == name)
             .map(|run| run[1])
             .sum();
-        voxels as f64 * self.voxel_mm.powi(3) * 1e-3
+        let finer: f64 = self.finer.iter().map(|patch| patch.volume_cm3(name)).sum();
+        voxels as f64 * self.voxel_mm.powi(3) * 1e-3 + finer
     }
 
     /// The shares of the region whose labels `belongs` picks, with room for
     /// the average to fade out on every side.
     fn shares(&self, belongs: impl Fn(&VoxelLabel) -> bool) -> Shares {
-        let belongs: Vec<bool> = self.labels.iter().map(belongs).collect();
-        let room = REACH + 1;
-        let size = self.size.map(|n| n.div_ceil(FACTOR) + 2 * room);
+        let size = self.size.map(|n| n.div_ceil(FACTOR) + 2 * (REACH + 1));
         let mut shares = Shares {
             size,
             values: vec![0.0; size.iter().product()],
         };
-        let one = 1.0 / (FACTOR * FACTOR * FACTOR) as f32;
+        self.count(&mut shares, &belongs, [0; 3], FACTOR);
+        for patch in &self.finer {
+            // `overlaid` has seen to it that these are whole numbers, and that
+            // the patch lies within the volume.
+            let start = std::array::from_fn(|k| {
+                ((patch.origin_mm[k] - self.origin_mm[k]) / patch.voxel_mm).round() as usize
+            });
+            let factor = FACTOR * (self.voxel_mm / patch.voxel_mm).round() as usize;
+            patch.count(&mut shares, &belongs, start, factor);
+        }
+        (0..3).for_each(|axis| shares.blur(axis));
+        for patch in &self.finer {
+            self.sharpen(&mut shares, patch, &belongs);
+        }
+        shares
+    }
+
+    /// Where a patch in smaller voxels tells of a cell and its neighbourhood,
+    /// the cell takes its share from an average over as many of the patch's
+    /// own, smaller cells, so over less of the space round it: less of a
+    /// tendon's ridge or a narrow finger tip is rounded off.
+    fn sharpen(&self, shares: &mut Shares, patch: &Self, belongs: &impl Fn(&VoxelLabel) -> bool) {
+        let average = |belongs: &dyn Fn(&VoxelLabel) -> bool| {
+            let size = patch.size.map(|n| n.div_ceil(FACTOR) + 2 * (REACH + 1));
+            let mut fine = Shares {
+                size,
+                values: vec![0.0; size.iter().product()],
+            };
+            patch.count(&mut fine, &belongs, [0; 3], FACTOR);
+            (0..3).for_each(|axis| fine.blur(axis));
+            fine
+        };
+        let (told, fine) = (average(&|_| true), average(&|label| belongs(label)));
+        let times = (self.voxel_mm / patch.voxel_mm).round() as usize;
+        let cell = self.voxel_mm * FACTOR as f64;
+        let start: [usize; 3] = std::array::from_fn(|k| {
+            ((patch.origin_mm[k] - self.origin_mm[k]) / cell).round() as usize
+        });
+        let cells = patch.size.map(|n| n.div_ceil(FACTOR * times));
+        let room = REACH + 1;
+        for n in 0..cells.iter().product() {
+            let at = [
+                n % cells[0],
+                n / cells[0] % cells[1],
+                n / (cells[0] * cells[1]),
+            ];
+            let mean = |of: &Shares| {
+                let each = (0..times.pow(3)).map(|m| {
+                    let within = [m % times, m / times % times, m / (times * times)];
+                    of.values[of.index(std::array::from_fn(|k| at[k] * times + within[k] + room))]
+                });
+                each.sum::<f32>() / times.pow(3) as f32
+            };
+            let known = mean(&told);
+            // At the patch's edge the two run into each other.
+            let weight = (2.0 * known - 1.0).clamp(0.0, 1.0);
+            if weight == 0.0 {
+                continue;
+            }
+            // Near a flat surface a share tells how far off it is, in widths
+            // of the average. Those are `times` smaller here; the logistic
+            // curve, which is close to the Gaussian's, brings them to the
+            // cells'.
+            let share = (mean(&fine) / known).clamp(0.0, 1.0);
+            let [inside, outside] = [share, 1.0 - share].map(|v| v.powf(1.0 / times as f32));
+            let share = inside / (inside + outside);
+            let index = shares.index(std::array::from_fn(|k| start[k] + at[k] + room));
+            let value = &mut shares.values[index];
+            *value += weight * (share - *value);
+        }
+    }
+
+    /// Adds to each cell the shares of this file's own voxels, of which
+    /// `factor` go to a cell's side and the first lies `from` voxels from the
+    /// cells' corner.
+    fn count(
+        &self,
+        shares: &mut Shares,
+        belongs: &impl Fn(&VoxelLabel) -> bool,
+        from: [usize; 3],
+        factor: usize,
+    ) {
+        let told = |label: &VoxelLabel| label.name != FINER && label.name != "unchanged";
+        let labels = self.labels.iter();
+        let belongs: Vec<bool> = labels.map(|label| told(label) && belongs(label)).collect();
+        let room = REACH + 1;
+        let one = 1.0 / (factor * factor * factor) as f32;
         let mut start = 0;
         let (runs, _) = self.runs.as_chunks::<2>();
         for &[label, count] in runs {
@@ -361,18 +611,16 @@ impl VoxelFile {
                     // As far as the run goes along this row.
                     let x = voxel % nx;
                     let length = (start + count - voxel).min(nx - x);
-                    let row = [0, voxel / nx % ny, voxel / (nx * ny)];
-                    let first = shares.index(row.map(|n| n / FACTOR + room));
-                    for step in x..x + length {
-                        shares.values[first + step / FACTOR] += one;
+                    let row = [0, voxel / nx % ny + from[1], voxel / (nx * ny) + from[2]];
+                    let first = shares.index(row.map(|n| n / factor + room));
+                    for step in x + from[0]..x + from[0] + length {
+                        shares.values[first + step / factor] += one;
                     }
                     voxel += length;
                 }
             }
             start += count;
         }
-        (0..3).for_each(|axis| shares.blur(axis));
-        shares
     }
 
     /// The closed surface of what lies in the region `outer` and not in the

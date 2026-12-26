@@ -608,7 +608,9 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
     // wrap's upper end; it now passes over the end's rim (own-mesh stage 6).
     // Own-mesh stage 9: on the deposit's twisted insertion it brings the arm
     // down, as the textbook says (7.724 mm before).
-    quoted(&sideways, "latissimus dorsi superior: moment arm", "−17.67")?;
+    // Issue I23 (2026-12-25; model-own, re-pinned): −17.67 mm before the
+    // muscle's lines lay on the chest.
+    quoted(&sideways, "latissimus dorsi superior: moment arm", "−22.84")?;
     quoted(&sideways, "deltoid clavicular: moment arm", "−25.95")?; // −30.44 before own-mesh stage 9; re-measured in the cleanup pass of 2026-11-19 (−30.52 before carpus round 2); −10.94 before shoulder round 2 freed the front deltoid from the humeral neck
     quoted(&sideways, "deltoid spinal: moment arm", "−8.804")?;
     // The two that raise it hardest are listed first.

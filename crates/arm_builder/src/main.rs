@@ -343,7 +343,7 @@ fn run() -> Result<(), BuildError> {
     // The repository root is two levels above this crate.
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
     let arm_directory = root.join("models").join("arm");
-    let mut spec: spec::Spec = toml::from_str(&read(&arm_directory.join("spec.toml"))?)?;
+    let mut spec: spec::Spec = spec::Spec::read(&arm_directory)?;
     // Staged muscles are built only by the variants that name them.
     spec.stage(&[]).map_err(BuildError::Spec)?;
     let atlas = prepared_atlas(&root, &spec)?;

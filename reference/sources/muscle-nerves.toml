@@ -1,0 +1,233 @@
+# Sources for where the nerves' branches leave them and enter the muscles
+# (models/arm/nerves/muscle-nerve-spec.toml), read and registered on
+# 2026-12-26. Format: see reference/sources/README.md.
+
+[ozturk2005]
+citation = "Ozturk A, Bayraktar B, Taskara N, Kale AC, Kutlu C, Cecen A (2005). Morphometric study of the nerves entering into the coracobrachialis muscle. Surgical and Radiologic Anatomy 27(4):308–311."
+doi = "10.1007/s00276-005-0326-7"
+url = "https://doi.org/10.1007/s00276-005-0326-7"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 42 arms. The first twig enters coracobrachialis 41.5 mm from the coracoid and the nerve itself 62 mm, 0.13 and 0.20 of the length to the medial epicondyle (304.5 mm); one to four twigs, two in 45 %. Used for the drawn branches into the muscles only."
+
+[cambonbinder2015]
+citation = "Cambon-Binder A, Leclercq C (2015). Anatomical study of the musculocutaneous nerve branching pattern: application for selective neurectomy in the treatment of elbow flexors spasticity. Surgical and Radiologic Anatomy 37(4):341–348."
+doi = "10.1007/s00276-014-1371-x"
+url = "https://doi.org/10.1007/s00276-014-1371-x"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 16 fresh arms. As shares of the way from the coracoid to the lateral epicondyle: the first branch to biceps leaves at 37.1 % and its last twig enters at 55.7; to brachialis 51.7 and 69.3. Used for the drawn branches into the muscles only."
+
+[yang1995]
+citation = "Yang ZX, Pho RWH, Kour AK, Pereira BP (1995). The musculocutaneous nerve and its branches to the biceps and brachialis muscles. The Journal of Hand Surgery 20(4):671–675."
+doi = "10.1016/S0363-5023(05)80289-8"
+url = "https://doi.org/10.1016/S0363-5023(05)80289-8"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 24 fresh arms. One branch that forks for the two heads of biceps in 20, two separate ones in 2, an extra one in 2; it leaves 119 mm from the coracoid and brachialis's 170 mm. Used for the drawn branches into the muscles only."
+
+[loukas2009]
+citation = "Loukas M, Grabska J, Tubbs RS, Apaydin N, Jordan R (2009). Mapping the axillary nerve within the deltoid muscle. Surgical and Radiologic Anatomy 31(1):43–47."
+doi = "10.1007/s00276-008-0409-3"
+url = "https://doi.org/10.1007/s00276-008-0409-3"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 100 shoulders of 50 bodies. The nerve splits in two within the quadrangular space in 65 %; the front branch supplies the deltoid's front and middle parts in all, the back branch its back part in 90 % and teres minor in all. Used for the drawn branches into the muscles only."
+
+[ball2003]
+citation = "Ball CM, Steger T, Galatz LM, Yamaguchi K (2003). The posterior branch of the axillary nerve: an anatomic study. The Journal of Bone and Joint Surgery. American Volume 85(8):1497–1501."
+doi = "10.2106/00004623-200308000-00010"
+url = "https://doi.org/10.2106/00004623-200308000-00010"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 19 fresh shoulders. The back branch parts below the socket, runs 10 mm (2–17) and divides; the nerve to teres minor runs 18 mm (11–25) more to the muscle's lower border. Used for the drawn branches into the muscles only."
+
+[mombellet2026]
+citation = "Mombellet M, Destrieux C, Samargandi R, Bacle G (2026). Radial nerve branches to the triceps brachii: cadaveric analysis and surgical implications for neurotization. Surgical and Radiologic Anatomy 48(1):98."
+doi = "10.1007/s00276-026-03855-5"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13013146/"
+read = "full"
+verified = "2026-12-26"
+licence = "CC BY"
+licence_class = "open"
+notes = "30 arms of 11 women and 4 men, mean age 87. Where the four constant branches leave the radial nerve, as shares of the way from the acromion's back corner to the line between the epicondyles (30.9 cm): long head 0.22, upper medial 0.30, lateral 0.30, lower medial 0.36; their lengths and thicknesses, and the lower medial branch's run through the medial head to anconeus. Used for the drawn branches into the muscles only."
+
+[abrams1997]
+citation = "Abrams RA, Ziets RJ, Lieber RL, Botte MJ (1997). Anatomy of the radial nerve motor branches in the forearm. The Journal of Hand Surgery 22(2):232–237."
+doi = "10.1016/S0363-5023(97)80157-8"
+url = "https://doi.org/10.1016/S0363-5023(97)80157-8"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 20 fresh arms. Along the nerve from a point 100 mm above the lateral epicondyle, brachioradialis lies 97.2 mm off and extensor indicis 299.8; the order of the eleven muscles. A branch to brachialis in 10. The table of the other nine was not seen. Used for the drawn branches into the muscles only."
+
+[elgafy2000]
+citation = "Elgafy H, Ebraheim NA, Rezcallah AT, Yeasting RA (2000). Posterior interosseous nerve terminal branches. Clinical Orthopaedics and Related Research 376:242–251."
+doi = "10.1097/00003086-200007000-00033"
+url = "https://doi.org/10.1097/00003086-200007000-00033"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 30 embalmed arms. The nerve breaks into six branches 80 (SD 16) mm from the lateral epicondyle, 4.3 mm beyond supinator's edge; the fifth forks 101 (SD 32) mm beyond the epicondyle for extensor pollicis longus and indicis and extensor pollicis longus and brevis. Used for the drawn branches into the muscles only."
+
+[melamed2022]
+citation = "Melamed E, Patel N, Duarte ECW, Nascimento ASCQ, Bertelli JA (2022). Selective transfer of nerve to supinator to restore digital extension in central cord syndrome: An anatomical study and a case report. Microsurgery 42(4):352–359."
+doi = "10.1002/micr.30877"
+url = "https://doi.org/10.1002/micr.30877"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 14 fresh bodies. Extensor digitorum gets a branch 40 mm long in 12 of 14, entering its deep face on the thumb's side. Used for the drawn branches into the muscles only."
+
+[wangpj2017]
+citation = "Wang PJ, Zhang Y, Zhao JJ, Zhou JP, Zuo ZC, Wu BB (2017). Transfer of the extensor indicis proprius branch of posterior interosseous nerve to reconstruct ulnar nerve and median nerve injured proximally: an anatomical study. Neural Regeneration Research 12(1):143–148."
+doi = "10.4103/1673-5374.199007"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5319220/"
+read = "full"
+verified = "2026-12-26"
+licence = "CC BY-NC-SA"
+licence_class = "share-alike"
+notes = "18 fresh arms of 8 men and 1 woman. The branch to extensor indicis leaves 109.0 (SD 14.7) mm beyond the lateral epicondyle, runs 54.7 (4.6) mm and enters 95 (23) mm above the radial styloid; 1.16 mm across where it leaves. Used for the drawn branches into the muscles only."
+
+[caetano2020median]
+citation = "Caetano EB, Toledo JPN, Amaral SAD, Vieira LA, Pigossi BD, Andrade RA (2020). Innervation of the median nerve motor branches in the forearm and its clinical significance. Acta Ortopédica Brasileira 28(5):251–255."
+doi = "10.1590/1413-785220202805235028"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7580294/"
+read = "full"
+verified = "2026-12-26"
+licence = "CC BY-NC"
+licence_class = "non-commercial"
+notes = "20 arms of 10 men. Number, thickness and length of each branch (its Table 1, whose lengths are headed mm but are plainly cm: 4.0, 3.7, 3.8 and 4.2 for pronator teres, palmaris longus, flexor carpi radialis and flexor digitorum superficialis). The branches to pronator teres leave from 6.8 cm above the elbow's line to 2.8 below it. Used for the drawn branches into the muscles only."
+
+[tubbs2011pt]
+citation = "Tubbs RS, Beckman JM, Loukas M, Shoja MM, Cohen-Gadol AA (2011). Median nerve branches to the pronator teres: cadaveric study with potential use in neurotization procedures to the radial nerve at the elbow. Journal of Neurosurgery 114(1):253–255."
+doi = "10.3171/2010.3.JNS091301"
+url = "https://doi.org/10.3171/2010.3.JNS091301"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 20 arms. The branches are 36 mm long and 1.5 mm across on average. Used for the drawn branches into the muscles only."
+
+[bertelli2021median]
+citation = "Bertelli JA, Patel N, Soldado F, Duarte ECW (2021). Patterns of median nerve branching in the cubital fossa: implications for nerve transfers to restore motor function in a paralyzed upper limb. Journal of Neurosurgery 135(5):1524–1533."
+doi = "10.3171/2020.9.JNS202742"
+url = "https://doi.org/10.3171/2020.9.JNS202742"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 20 arms of 10 fresh bodies. The first branch is always pronator teres's; a second, further one supplies its deep head; the order of the rest. Used for the drawn branches into the muscles only."
+
+[won2010]
+citation = "Won SY, Hur MS, Rha DW, Park HD, Hu KS, Fontaine C, Kim HJ (2010). Extra- and intramuscular nerve distribution patterns of the muscles of the ventral compartment of the forearm. American Journal of Physical Medicine & Rehabilitation 89(8):644–652."
+doi = "10.1097/PHM.0b013e3181d8a116"
+url = "https://doi.org/10.1097/PHM.0b013e3181d8a116"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 23 Korean and French bodies. The forearm in tenths: nerves enter the first layer of its front muscles in the third, flexor digitorum superficialis in the second, flexor digitorum profundus in the fourth (median) and third (ulnar). Used for the drawn branches into the muscles only."
+
+[utrapat2025]
+citation = "Utrapat K, Khusritheppratan N, Vilai P, Kerdput V, Pradidarcheep W (2025). An anatomical study of median nerve branches for distal nerve transfer in isolated anterior interosseous nerve syndrome. Journal of Hand Surgery Global Online 7(4):100739."
+doi = "10.1016/j.jhsg.2025.100739"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12150032/"
+read = "full"
+verified = "2026-12-26"
+licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
+notes = "20 arms of 5 women and 5 men, 57 to 69 years old. Lengths of the median nerve's branches (its Table 1): flexor carpi radialis 32.8 (SD 7.4) mm, flexor digitorum superficialis 23.9 (7.7) and 21.0 (7.5), palmaris longus 23.2 (7.5). Used for the drawn branches into the muscles only."
+
+[ye2011]
+citation = "Ye JF, Lee JH, An XC, Lin CH, Yue B, Han SH (2011). Anatomic localization of motor entry points and accurate regions for botulinum toxin injection in the flexor digitorum superficialis. Surgical and Radiologic Anatomy 33(7):601–607."
+doi = "10.1007/s00276-011-0779-9"
+url = "https://doi.org/10.1007/s00276-011-0779-9"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 46 fresh arms. The upper branch enters flexor digitorum superficialis 19.7 % of the way down the forearm, the lower at 31.6 %. Used for the drawn branches into the muscles only."
+
+[walch2025]
+citation = "Walch A, Despert H, Jubelin C, Mathieu L, Brenac C, Druel T (2025). Risk of anterior interosseous nerve injury during forearm surgery: a cadaveric study. European Journal of Trauma and Emergency Surgery 51(1):197."
+doi = "10.1007/s00068-025-02869-9"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12055948/"
+read = "full"
+verified = "2026-12-26"
+licence = "CC BY"
+licence_class = "open"
+notes = "10 fresh forearms. Beyond the line between the epicondyles the anterior interosseous nerve leaves at 44 (SD 10) mm, its first branch to flexor digitorum profundus at 73 (17) and to flexor pollicis longus at 83 (9). Used for the drawn branches into the muscles only."
+
+[hwang2007]
+citation = "Hwang K, Jin S, Hwang SH, Lee KM, Han SH (2007). Location of nerve entry points of flexor digitorum profundus. Surgical and Radiologic Anatomy 29(8):617–621."
+doi = "10.1007/s00276-007-0260-y"
+url = "https://doi.org/10.1007/s00276-007-0260-y"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 21 forearms of 11 fresh bodies. The median nerve's branches enter at a third and two fifths of the forearm, the ulnar nerve's round 26.5 %. Used for the drawn branches into the muscles only."
+
+[jeon2022]
+citation = "Jeon A, Lee M, Kim DW, Kwon OY, Lee JH (2022). Anatomical study of the anterior interosseous nerve. Folia Morphologica 81(3):574–578."
+doi = "10.5603/FM.a2021.0078"
+url = "https://doi.org/10.5603/FM.a2021.0078"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 30 bodies of 17 men and 13 women. Nerves enter flexor digitorum profundus and flexor pollicis longus mostly between 30 and 40 % of the way down the forearm (241 mm). Used for the drawn branches into the muscles only."
+
+[paulos2015]
+citation = "Paulos R, Leclercq C (2015). Motor branches of the ulnar nerve to the forearm: an anatomical study and guidelines for selective neurectomy. Surgical and Radiologic Anatomy 37(9):1043–1048."
+doi = "10.1007/s00276-015-1448-1"
+url = "https://doi.org/10.1007/s00276-015-1448-1"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 20 fresh arms. The first branch to flexor carpi ulnaris leaves 14 mm beyond the medial epicondyle, the first to flexor digitorum profundus 50 mm. Used for the drawn branches into the muscles only."
+
+[mumford1987]
+citation = "Mumford J, Morecraft R, Blair WF (1987). Anatomy of the thenar branch of the median nerve. The Journal of Hand Surgery 12(3):361–365."
+doi = "10.1016/S0363-5023(87)80004-7"
+url = "https://doi.org/10.1016/S0363-5023(87)80004-7"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 20 fresh hands. One trunk with three end branches in 9, with two in 6 (none to the flexor); an extra nerve from a digital one to the flexor in 15. Used for the drawn branches into the muscles only."
+
+[garnier2026]
+citation = "Garnier E, Sivakumar B, Bellier A, Perruisseau-Carrier A (2026). Innervation of the intrinsic musculature of the hand and its application to selective and hyperselective neurectomy: an anatomical study. Research Square, preprint."
+doi = "10.21203/rs.3.rs-11867695/v1"
+url = "https://www.researchsquare.com/article/rs-11867695/v1"
+read = "full"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "A preprint, not yet reviewed. 19 hands of 11 embalmed bodies, 9 hands of women. For each muscle that the ulnar nerve's deep branch supplies (its Table 2): the number of branches, how far from the line between the pisiform and the hamate's hook they leave, their length and thickness. Used for the drawn branches into the muscles only."
+
+[delepeleere2026]
+citation = "De Lepeleere B, Frank P, Bram C, Caroline L (2026). Targeting the radial nerve in upper limb spasticity: a surgical anatomy guide. Surgical and Radiologic Anatomy 48(1):159."
+doi = "10.1007/s00276-026-03926-7"
+url = "https://doi.org/10.1007/s00276-026-03926-7"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 16 fresh arms. A branch from the radial nerve to brachialis in 9; the order of the branches at the elbow. Used for the drawn branches into the muscles only."

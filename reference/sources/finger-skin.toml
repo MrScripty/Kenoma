@@ -1,0 +1,51 @@
+# Sources read for the skin and fat of the fingers.
+
+[hoigne2014]
+citation = "Hoigné D, Hug U, Schürch M, Meoli M, von Wartburg U (2014). Semi-occlusive dressing for the treatment of fingertip amputations with exposed bone: quantity and quality of soft-tissue regeneration. Journal of Hand Surgery (European Volume) 39(5):505-509."
+doi = "10.1177/1753193413489639"
+url = "https://doi.org/10.1177/1753193413489639"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Nineteen healthy fingers beside the injured, by X-ray: soft tissue over the last bone 7.0 (SD 0.8) mm on the palm side and 4.5 (0.8) mm beyond its end. Sexes not in the abstract. Sizes the finger tips of models/arm/volume/finger-spec.toml."
+
+[pejovic2002]
+citation = "Pejović-Milić A, Brito JA, Gyorffy J, Chettle DR (2002). Ultrasound measurements of overlying soft tissue thickness at four skeletal sites suitable for in vivo x-ray fluorescence. Medical Physics 29(11):2687-2691."
+doi = "10.1118/1.1513569"
+url = "https://doi.org/10.1118/1.1513569"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Ten people; soft tissue over a finger's bone 2.9 (SD 0.7) mm. The abstract does not say on which side of the finger, nor the sexes; the model takes it to be the back."
+
+[smith2025us]
+citation = "Smith V, Berghen N, Hysa E, Vanhaecke A, Wallaert S, Gotelli E, Cutolo M (2025). Ultrasound for day-to-day clinical use: construction of a simple discriminator between healthy skin and thickened systemic sclerosis skin. Clinical and Experimental Rheumatology 43(8):1386-1390."
+doi = "10.55563/clinexprheumatol/1c8ikh"
+url = "https://doi.org/10.55563/clinexprheumatol/1c8ikh"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Dermis at the left index finger, 18 MHz ultrasound: 1.06 (SD 0.19) mm in 48 healthy people (mean age 36, 62 % women, so the mean is not weighted equally). The site on the finger is not in the abstract; the skin score it is compared with is taken on the back."
+
+[jones2027oct]
+citation = "Jones E, Mughal HN, Moscalu R, Columb M, Duff C, Dickinson M, Reid AJ, Murphy RNA (2027). Quantification of palmar and digital epidermal thickness and sweat duct density. Clinical Anatomy 40(1):148-154."
+doi = "10.1002/ca.24292"
+url = "https://doi.org/10.1002/ca.24292"
+read = "abstract"
+verified = "2026-12-25"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Epidermis on the palm side of the digits by optical coherence tomography, 53 people: 0.58 (SD 0.11) mm; men 0.62 (0.10), women 0.56 (0.12). The dermis was not measured. Only the abstract and the sentences with these values were read, not the whole paper. Published online in 2025."
+
+[kruschitz2013]
+citation = "Kruschitz R, Wallner-Liebmann SJ, Hamlin MJ, Moser M, Ludvik B, Schnedl WJ, Tafeit E (2013). Detecting body fat: a weighty problem. BMI versus subcutaneous fat patterns in athletes and non-athletes. PLoS ONE 8(8):e72002."
+doi = "10.1371/journal.pone.0072002"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3753354/fullTextXML"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Fat under the skin at 15 places by the Lipometer (light reflected from the muscle under it), standing, right side; medians and quartiles in Tables 1 and 2. Non-athletes, 32 men (25.8 y, BMI 22.4) and 21 women (24.8 y, 19.9), mm, men then women: neck 3.7, 5.8; upper back 3.6, 4.9; lateral chest 4.2, 6.3; front chest 3.8, 8.6; lower back 6.4, 11.4; hip 6.3, 8.5. The figure that shows where the places are (S1) was not read."

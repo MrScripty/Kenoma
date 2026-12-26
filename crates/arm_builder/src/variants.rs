@@ -167,7 +167,7 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
                 variant.name
             )));
         }
-        let mut spec: spec::Spec = toml::from_str(&read(&arm_directory.join("spec.toml"))?)?;
+        let mut spec: spec::Spec = spec::Spec::read(arm_directory)?;
         spec.stage(&variant.muscles)
             .map_err(|error| BuildError::Spec(format!("variant `{}`: {error}", variant.name)))?;
         for change in &variant.fibres {
@@ -384,8 +384,7 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
         crate::emit(&out.join("arm.json"), &json, false)?;
         let report = if carried {
             // The committed atlas's frames, for what is carried from its fit.
-            let mut committed: spec::Spec =
-                toml::from_str(&read(&arm_directory.join("spec.toml"))?)?;
+            let mut committed: spec::Spec = spec::Spec::read(arm_directory)?;
             committed.stage(&[]).map_err(BuildError::Spec)?;
             let committed_frames = crate::skeleton::build(committed_atlas, &committed)?.frames;
             let notes = crate::mean_bones::write_variant_files(

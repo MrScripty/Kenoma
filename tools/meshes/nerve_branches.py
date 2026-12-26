@@ -332,9 +332,14 @@ class Places:
 
     def finger(self, name, side):
         """The knuckle's point and the points beyond it along one side of a finger: at the corner between each bone's palm side and its side, where
-        the tendon's sheath ends. Constructed: no measurement of the nerve's distance from the bone was found."""
+        the tendon's sheath ends, and clear of that sheath, its pulleys and the retinacular ligaments as they are drawn. Constructed: no measurement of the nerve's distance from the bone was found."""
         tendon = obj_vertices(self.files[FINGERS[name]])
         bones = ["knuckle", "proximal"] + (["distal"] if name == "thumb" else ["middle", "distal"])
+        drawn = []
+        for file in ("hand-ligaments", "finger-retinacula"):
+            with open(os.path.join(ROOT, f"models/arm/ligaments/{file}.json"), encoding="utf-8") as fh:
+                drawn += [b for b in json.load(fh)["bodies"] if b["id"].split("_")[-1] == name.split()[0] and any(part in b["id"] for part in ("pulley", "sheath", "retinacular"))]
+        sheath = np.concatenate([np.array(b["points_mm"]) for b in drawn])
         points, palm = [], None
         previous = None
         for bone in bones:
@@ -364,8 +369,10 @@ class Places:
                 level = along.min() + share * (along.max() - along.min())
                 near = np.sort(np.abs(along - level))[8]  # the mesh is coarse near the joints
                 ring = vertices[np.abs(along - level) <= max(2.0, near)] - middle
+                off = sheath - middle
+                beside = off[(np.abs(off @ axis - level) < 1.5) & (np.linalg.norm(off - (off @ axis)[:, None] * axis, axis=1) < 18.0)] @ across
                 points.append(middle + level * axis + (np.max(ring @ palm)) * palm
-                              + (np.max(ring @ across) + SIDE_CLEARANCE_MM) * across)
+                              + (max(np.max(ring @ across), beside.max(initial=-np.inf)) + SIDE_CLEARANCE_MM) * across)
         return np.array(points)
 
 

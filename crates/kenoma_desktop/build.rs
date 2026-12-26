@@ -14,7 +14,8 @@
 //!   many vertices and triangles it has, in the same order; the mesh of each
 //!   muscle of the model; the nerves that drive each muscle
 //!   (`models/arm/nerves/muscle-supply.toml`) and the
-//!   courses of their branches (`branches.json` and `shoulder-nerves.json` beside it); and the citation of every registered source the
+//!   courses of their branches (`branches.json`, `shoulder-nerves.json` and `muscle-nerves.json` beside it); the muscle
+//!   the atlas lacks (`models/arm/muscles/latissimus.json`); and the citation of every registered source the
 //!   model's files name (`reference/sources`).
 
 use std::collections::{BTreeSet, HashMap};
@@ -31,6 +32,62 @@ const RELEASE: &str = "release4.0_isa_obj99";
 struct Surface {
     vertices: Vec<[f32; 3]>,
     triangles: Vec<[u32; 3]>,
+    /// Which vertex each vertex of the file became.
+    remap: Vec<u32>,
+}
+
+impl Surface {
+    /// Puts vertices, by their numbers in the file, in new places, joins to
+    /// the surface what the change adds, and makes one vertex of all that now
+    /// lie in one place, so that a closed surface stays closed.
+    fn reshape(&mut self, change: &Value) -> Built<()> {
+        let numbers: Vec<usize> = serde_json::from_value(json!(list(change, "vertices")?))?;
+        let points: Vec<[f32; 3]> = serde_json::from_value(json!(list(change, "points_mm")?))?;
+        if numbers.len() != points.len() {
+            return Err("a reshaped surface has not one point for each vertex".into());
+        }
+        for (number, point) in numbers.into_iter().zip(points) {
+            let vertex = *self.remap.get(number).ok_or("no such vertex to move")?;
+            *self
+                .vertices
+                .get_mut(usize::try_from(vertex)?)
+                .ok_or("no such vertex to move")? = point;
+        }
+        if let Some(added) = change.get("added") {
+            let first = u32::try_from(self.vertices.len())?;
+            let points: Vec<[f32; 3]> = serde_json::from_value(json!(list(added, "points_mm")?))?;
+            let faces: Vec<[u32; 3]> = serde_json::from_value(json!(list(added, "triangles")?))?;
+            self.vertices.extend(points);
+            self.triangles
+                .extend(faces.into_iter().map(|t| t.map(|i| i + first)));
+        }
+        let mut merged: HashMap<[u32; 3], u32> = HashMap::new();
+        let (mut kept, mut now) = (Vec::new(), Vec::new());
+        for &vertex in &self.vertices {
+            let next = u32::try_from(kept.len())?;
+            let index = *merged.entry(vertex.map(f32::to_bits)).or_insert(next);
+            if index == next {
+                kept.push(vertex);
+            }
+            now.push(index);
+        }
+        let mut triangles = Vec::with_capacity(self.triangles.len());
+        for triangle in &self.triangles {
+            let mut corners = [0; 3];
+            for (corner, &old) in corners.iter_mut().zip(triangle) {
+                *corner = *now
+                    .get(usize::try_from(old)?)
+                    .ok_or("no such vertex in a reshaped surface")?;
+            }
+            let [a, b, c] = corners;
+            if a != b && b != c && c != a {
+                triangles.push(corners);
+            }
+        }
+        (self.vertices, self.triangles) = (kept, triangles);
+        self.remap.clear();
+        Ok(())
+    }
 }
 
 fn read_obj(path: &Path) -> Built<Surface> {
@@ -81,6 +138,7 @@ fn read_obj(path: &Path) -> Built<Surface> {
     Ok(Surface {
         vertices,
         triangles,
+        remap,
     })
 }
 
@@ -181,12 +239,31 @@ fn main() -> Built<()> {
     let vessels = atlas.join("vessels_interim");
     let registry = models.join("../reference/sources");
     let supply = models.join("arm/nerves/muscle-supply.toml");
-    let branches =
-        ["branches", "shoulder-nerves"].map(|n| models.join(format!("arm/nerves/{n}.json")));
-    let cited = ["arm", "ligaments", "cartilage", "volume/arm-voxels"]
-        .map(|n| models.join(format!("arm/{n}.json")));
-    let joined = ["shoulder", "hand"]
-        .map(|part| models.join(format!("arm/ligaments/{part}-ligaments.json")));
+    let branches = ["branches", "shoulder-nerves", "muscle-nerves"]
+        .map(|n| models.join(format!("arm/nerves/{n}.json")));
+    let cited = [
+        "arm",
+        "ligaments",
+        "cartilage",
+        "volume/arm-voxels",
+        "volume/finger-voxels",
+        "volume/back-voxels",
+    ]
+    .map(|n| models.join(format!("arm/{n}.json")));
+    let joined = [
+        "shoulder-ligaments",
+        "hand-ligaments",
+        "wrist-ligaments",
+        "collarbone-ligaments",
+        "joint-cartilage",
+        "bursae",
+        "extensor-hoods",
+        "finger-flexors",
+        "finger-retinacula",
+        "../volume/finger-nails",
+    ]
+    .map(|part| models.join(format!("arm/ligaments/{part}.json")));
+    let built = models.join("arm/muscles/latissimus.json");
     println!("cargo:rerun-if-changed=build.rs");
     for path in [
         &atlas.join("manifest.json"),
@@ -194,21 +271,38 @@ fn main() -> Built<()> {
         &vessels,
         &spec,
         &supply,
-        &joined[0],
-        &joined[1],
         &registry,
+        &built,
     ]
     .into_iter()
     .chain(&cited)
     .chain(&branches)
+    .chain(&joined)
     {
         println!("cargo:rerun-if-changed={}", path.display());
+    }
+
+    // The atlas's surfaces that the joined files give new ends.
+    let mut reshaped: HashMap<String, Value> = HashMap::new();
+    for file in &joined {
+        for change in read_json(file)?
+            .get("reshaped")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            reshaped.insert(text(change, "id")?.to_owned(), change.clone());
+        }
     }
 
     let mut packed: Vec<u8> = Vec::new();
     let mut entries = Vec::new();
     let mut add = |path: &Path, mut entry: Value| -> Built<()> {
-        let surface = read_obj(path)?;
+        let mut surface = read_obj(path)?;
+        let change = reshaped.get(text(&entry, "id")?);
+        if let Some(change) = change {
+            surface.reshape(change)?;
+        }
         for vertex in &surface.vertices {
             vertex
                 .iter()
@@ -222,6 +316,9 @@ fn main() -> Built<()> {
         if let Some(fields) = entry.as_object_mut() {
             fields.insert("vertices".into(), json!(surface.vertices.len()));
             fields.insert("triangles".into(), json!(surface.triangles.len()));
+            if let Some(why) = change.and_then(|c| c.get("provenance")) {
+                fields.insert("reshaped".into(), why.clone());
+            }
         }
         entries.push(entry);
         Ok(())
@@ -277,6 +374,14 @@ fn main() -> Built<()> {
         source_ids(&file, &mut wanted);
         bodies.extend(list(&file, "bodies")?.iter().cloned());
     }
+    let built = read_json(&built)?;
+    source_ids(&built, &mut wanted);
+    let built = list(&built, "bodies")?;
+    for body in built {
+        for unit in list(body, "units")? {
+            muscles.push(json!({ "muscle": unit, "mesh": text(body, "id")? }));
+        }
+    }
     let supply: Value = toml::from_str(&fs::read_to_string(&supply)?)?;
     source_ids(&supply, &mut wanted);
     let sources = citations(&registry, &wanted)?;
@@ -293,6 +398,7 @@ fn main() -> Built<()> {
             "supply": supply,
             "branches": drawn,
             "joined": bodies,
+            "built": built,
         }))?,
     )?;
     Ok(())

@@ -1,0 +1,151 @@
+# Sources read for the ligaments of the wrist's bones and the disc beside the ulna.
+
+[zumstein2013]
+citation = "Zumstein M, Hasan A, McGuire D, Eng K, Bain G (2013). Distal radius attachments of the radiocarpal ligaments: an anatomical study. Journal of Wrist Surgery 2(4):346-350."
+doi = "10.1055/s-0033-1358614"
+url = "https://doi.org/10.1055/s-0033-1358614"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Eight cadaver wrists (sexes not in the abstract). Attachments as percentiles of the radius's width from the ulnar corner of the sigmoid notch: dorsal radiocarpal 16-52, radioscaphocapitate round the styloid from 86 in front to 87 behind, long radiolunate 59-85, short radiolunate 14-41. Places the four bands on the radius in models/arm/ligaments/wrist-spec.toml."
+
+[adeodato2026]
+citation = "Adeodato SC, Palmeira de Oliveira NS, Luiz de Campos Pessoa A, de Sant'Anna MMS, Neto BC, Palmeira de Oliveira L (2026). The dorsal scapholunate ligament complex: anatomical description and correlation with lunate morphology. Journal of Hand Surgery Global Online 8(2):100921."
+doi = "10.1016/j.jhsg.2025.100921"
+url = "https://doi.org/10.1016/j.jhsg.2025.100921"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "27 wrists, 23 in formalin and 4 fresh. Dorsal radiocarpal at the radius 17.90 (SD 3.79) wide and 2.90 (0.73) mm thick; dorsal intercarpal on the scaphoid 23.18 (3.11) x 4.62 (1.27) and on the lunate 8.15 (1.85) x 3.57 (0.87) mm; dorsal scapholunate on the scaphoid 6.64 (1.33) x 3.61 (0.92) and on the lunate 6.47 (1.15) x 3.59 (0.75) mm. Checks, not used to draw."
+
+[le2025sl]
+citation = "Le TN, Do HP, Nguyen PD (2025). Anatomy and biomechanics of the scapholunate ligament in Vietnamese cadavers. JPRAS Open 44:18-21."
+doi = "10.1016/j.jpra.2025.02.005"
+url = "https://doi.org/10.1016/j.jpra.2025.02.005"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Table 1: length, width, thickness of the back part 5.54 (SD 0.52), 6.67 (0.23), 2.9 (0.08) mm; front 5.48 (0.47), 6.46 (0.23), 1.65 (0.20); near 1.1 (0.09), 10.46 (0.52), 0.9 (0.08). Failure at 188 (46) N. The number of wrists and their sexes were not found in the text. Sizes the scapholunate ligament that is drawn."
+
+[wessel2022dlc]
+citation = "Wessel LE, Kim J, Morse KW, Loisel F, Koff MF, Breighner RE, Doty SB, Wolfe SW (2022). The dorsal ligament complex: a cadaveric, histology, and imaging study. Journal of Hand Surgery (American) 47(5):480.e1-480.e9."
+doi = "10.1016/j.jhsa.2021.06.003"
+url = "https://doi.org/10.1016/j.jhsa.2021.06.003"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "17 wrists, 7 M and 10 F. Joint attachment of the dorsal bands on the triquetrum 88.5 (SD 6.4) mm2; deep dorsal intercarpal on the lunate 59.0 (5.0) mm2; dorsal radiocarpal on the lunate 23.9 (5.4) mm2, nearer the forearm than the other. Not used to draw."
+
+[reina2025dic]
+citation = "Reina M, Cannella A, Sassara GM, Atzei A (2025). Spectrum of insertion patterns of the dorsal intercarpal ligament: findings from a cadaveric study. European Journal of Orthopaedic Surgery & Traumatology 35:434."
+doi = "10.1007/s00590-025-04543-7"
+url = "https://doi.org/10.1007/s00590-025-04543-7"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "20 wrists. The dorsal intercarpal ligament reached the back edge of the trapezium in 95 %, the base of the second metacarpal in 90 % and of the third in 50 %. Says which bones the drawn band reaches."
+
+[tiburzi2025]
+citation = "Tiburzi H, Machado CAG, D'Antoni MS, Tubbs RS (2025). Triangular fibrocartilage complex: an anatomical and medical illustration study. Clinical Anatomy 38(3):362-369."
+doi = "10.1002/ca.24261"
+url = "https://doi.org/10.1002/ca.24261"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "34 embalmed articular discs of women and men, also given apart. Left and right means: 18.09 and 18.63 mm from front to back, 9.60 and 9.93 from base to tip; thickness front 3.32 and 3.61, back 2.32 and 2.78, tip 2.40 and 2.70, base 1.03 and 0.89, middle 1.97 and 2.00 mm. Sizes the disc that is drawn. Twice to three times as thick as the fresh discs of yi2026."
+
+[wang2021wrist]
+citation = "Wang JC, Wu WT, Chang KV, Chen LR, Nakashima Y, Ozcakar L (2021). Sonoanatomy and stepwise/systematic ultrasound examination of the extrinsic/intrinsic wrist ligaments. Diagnostics 11(10):1834."
+doi = "10.3390/diagnostics11101834"
+url = "https://doi.org/10.3390/diagnostics11101834"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Review. Says which bones the radioscaphocapitate, ulnocapitate, long and short radiolunate, ulnolunate, ulnotriquetral and dorsal ligaments join and pass over. No sizes."
+
+[hagert2007]
+citation = "Hagert E, Garcia-Elias M, Forsgren S, Ljung BO (2007). Immunohistochemical analysis of wrist ligament innervation in relation to their structural composition. Journal of Hand Surgery (American) 32(1):30-36."
+doi = "10.1016/j.jhsa.2006.10.005"
+url = "https://doi.org/10.1016/j.jhsa.2006.10.005"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Names the fourteen ligaments taken from five fresh wrists. The dorsal ones hold the most nerve endings. Used for which midcarpal ligaments there are."
+
+[nanno2007cmc]
+citation = "Nanno M, Buford WL, Patterson RM, Andersen CR, Viegas SF (2007). Three-dimensional analysis of the ligamentous attachments of the second through fifth carpometacarpal joints. Clinical Anatomy 20(5):530-544."
+doi = "10.1002/ca.20426"
+url = "https://doi.org/10.1002/ca.20426"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Ten wrists. Nine back and eleven front carpometacarpal ligaments and five and five between the metacarpals. The areas are not in the abstract."
+
+[nanno2006cmc]
+citation = "Nanno M, Buford WL, Patterson RM, Andersen CR, Viegas SF (2006). Three-dimensional analysis of the ligamentous attachments of the first carpometacarpal joint. Journal of Hand Surgery (American) 31(7):1160-1170."
+doi = "10.1016/j.jhsa.2006.05.007"
+url = "https://doi.org/10.1016/j.jhsa.2006.05.007"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Seven ligaments at the thumb's joint with the trapezium, their areas mapped in three dimensions. The areas are not in the abstract."
+
+[ladd2012]
+citation = "Ladd AL, Lee J, Hagert E (2012). Macroscopic and microscopic analysis of the thumb carpometacarpal ligaments: a cadaveric study of ligament anatomy and histology. Journal of Bone and Joint Surgery (American) 94(16):1468-1477."
+doi = "10.2106/jbjs.k.00329"
+url = "https://doi.org/10.2106/jbjs.k.00329"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "30 hands of 19 people, 8 women and 11 men. Seven ligaments: three at the back (dorsal radial, dorsal central, posterior oblique), two in front (anterior oblique, ulnar collateral) and two towards the index finger (dorsal trapeziometacarpal, intermetacarpal). Those at the back were the thickest. Names and arranges the thumb's bands that are drawn."
+
+[nagao2005]
+citation = "Nagao S, Patterson RM, Buford WL, Andersen CR, Shah MA, Viegas SF (2005). Three-dimensional description of ligamentous attachments around the lunate. Journal of Hand Surgery (American) 30(4):685-692."
+doi = "10.1016/j.jhsa.2005.03.002"
+url = "https://doi.org/10.1016/j.jhsa.2005.03.002"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Mapped the attachments on the lunate and its neighbours in three dimensions. The abstract gives no numbers; the full text gives each ligament's length, width, thickness and area, and would replace choices of models/arm/ligaments/wrist-spec.toml."
+
+[buijze2011]
+citation = "Buijze GA, Dvinskikh NA, Strackee SD, Streekstra GJ, Blankevoort L (2011). Osseous and ligamentous scaphoid anatomy: part II. Evaluation of ligament morphology using three-dimensional anatomical imaging. Journal of Hand Surgery (American) 36(12):1936-1943."
+doi = "10.1016/j.jhsa.2011.09.016"
+url = "https://doi.org/10.1016/j.jhsa.2011.09.016"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Ligaments hold 131 (SD 14) of the scaphoid's 1503 mm2 of surface (8 fresh wrists). The scaphocapitate was the thickest ligament on the scaphoid. The abstract gives no places or thicknesses for each ligament."
+
+[tan2014]
+citation = "Tan J, Chen J, Tang JB (2014). In vivo length changes of wrist ligaments at full wrist extension. Journal of Hand Surgery (European) 39(4):384-390."
+doi = "10.1177/1753193413484626"
+url = "https://doi.org/10.1177/1753193413484626"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Six living right wrists by CT, neutral and 75 degrees back. The radioscaphocapitate, long radiolunate and ulnolunate ligaments lengthened most; the dorsal radiocarpal and the dorsal intercarpal to the trapezoid shortened. Directions only, no millimetres in the abstract. Compared with the drawn ligaments (issue I65)."
+
+[xu2009]
+citation = "Xu J, Tang JB (2009). In vivo length changes of selected carpal ligaments during wrist radioulnar deviation. Journal of Hand Surgery (American) 34(3):401-408."
+doi = "10.1016/j.jhsa.2008.11.013"
+url = "https://doi.org/10.1016/j.jhsa.2008.11.013"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Six living wrists by CT, from 40 degrees to the little finger to 20 degrees to the thumb. To the little finger the radioscaphocapitate, long radiolunate and dorsal intercarpal lengthened; to the thumb the ulnocapitate and dorsal radiocarpal. Directions only, no millimetres in the abstract. Compared with the drawn ligaments (issue I65)."

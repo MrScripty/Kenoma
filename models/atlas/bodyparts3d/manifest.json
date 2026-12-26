@@ -7,7 +7,7 @@
   "release4.0_isa_obj99": "CC-BY-4.0 (archive licence page updated 2025-02-27 and the release-4.0 README)",
   "release3.0_obj95": "Treated as CC-BY-SA-2.1-JP (the README in the release-3.0 directory states it; the archive licence page says CC-BY-4.0). Not used by the model and never distributed: kept only locally, git-ignored, for comparison (issue I48)"
  },
- "attribution": "BodyParts3D, \u00a9 The Database Center for Life Science licensed under CC Attribution 4.0 International",
+ "attribution": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
  "coordinate_system": {
   "unit_in_files": "mm",
   "x": "towards the subject's left (right limb has negative x)",
@@ -55,8 +55,8 @@
    "total_bytes": 210870938
   }
  },
- "element_count": 278,
- "total_bytes": 239260687,
+ "element_count": 285,
+ "total_bytes": 241167397,
  "elements": [
   {
    "release": "release4.0_isa_obj99",
@@ -13678,6 +13678,349 @@
    "archive_member": "BodyParts3D_3.0_obj_95\\FMA40120.obj",
    "downloaded_utc": "2026-11-14T01:15:06.625861+00:00",
    "in_partof_tree": null
+  },
+  {
+   "release": "release4.0_isa_obj99",
+   "file_id": "FJ3157",
+   "path": "original/release4.0_isa_obj99/FJ3157.obj",
+   "concept_id": "FMA13072",
+   "concept_name": "First lumbar vertebra",
+   "structure": "lumbar vertebra 1",
+   "group": "bone",
+   "requirement": "optional",
+   "subgroup": "axial origins",
+   "bytes": 193560,
+   "sha256": "050c6b5e0430ec913a9688319b7f2db26c96d54a4b05117e3a2d4600a3e0bb93",
+   "zip_crc32": "93890fec",
+   "vertex_count": 1682,
+   "triangle_count": 2972,
+   "bounding_box_source_units": {
+    "unit": "mm",
+    "min": [
+     -35.7798,
+     -109.48,
+     1015.2
+    ],
+    "max": [
+     34.4614,
+     -29.2224,
+     1071.98
+    ]
+   },
+   "bounding_box_m": {
+    "min": [
+     -0.0357798,
+     -0.10948000000000001,
+     1.0152
+    ],
+    "max": [
+     0.034461399999999996,
+     -0.0292224,
+     1.07198
+    ]
+   },
+   "atlas_header": {
+    "Compatibility version": "4.0",
+    "Representation ID": "BP8948",
+    "Build-up logic": "FMA 3.0 is_a",
+    "Bounds(mm)": "(-35.779800,-109.480000,1015.200000)-(34.461400,-29.222400,1071.980000)",
+    "Volume(cm3)": "41.158200"
+   },
+   "archive": "audit/isa_archive_republished_2026-11.json"
+  },
+  {
+   "release": "release4.0_isa_obj99",
+   "file_id": "FJ3159",
+   "path": "original/release4.0_isa_obj99/FJ3159.obj",
+   "concept_id": "FMA13073",
+   "concept_name": "Second lumbar vertebra",
+   "structure": "lumbar vertebra 2",
+   "group": "bone",
+   "requirement": "optional",
+   "subgroup": "axial origins",
+   "bytes": 213778,
+   "sha256": "cd43668c49f441caa674d2ae0f0c830389e404bd7fc8731e443e367ed75f5536",
+   "zip_crc32": "9213e951",
+   "vertex_count": 1875,
+   "triangle_count": 3214,
+   "bounding_box_source_units": {
+    "unit": "mm",
+    "min": [
+     -40.3509,
+     -114.72,
+     992.316
+    ],
+    "max": [
+     39.0608,
+     -34.3488,
+     1039.76
+    ]
+   },
+   "bounding_box_m": {
+    "min": [
+     -0.0403509,
+     -0.11472,
+     0.992316
+    ],
+    "max": [
+     0.0390608,
+     -0.0343488,
+     1.03976
+    ]
+   },
+   "atlas_header": {
+    "Compatibility version": "4.0",
+    "Representation ID": "BP8995",
+    "Build-up logic": "FMA 3.0 is_a",
+    "Bounds(mm)": "(-40.350900,-114.720000,992.316000)-(39.060800,-34.348800,1039.760000)",
+    "Volume(cm3)": "43.496800"
+   },
+   "archive": "audit/isa_archive_republished_2026-11.json"
+  },
+  {
+   "release": "release4.0_isa_obj99",
+   "file_id": "FJ3162",
+   "path": "original/release4.0_isa_obj99/FJ3162.obj",
+   "concept_id": "FMA13074",
+   "concept_name": "Third lumbar vertebra",
+   "structure": "lumbar vertebra 3",
+   "group": "bone",
+   "requirement": "optional",
+   "subgroup": "axial origins",
+   "bytes": 214122,
+   "sha256": "b7c4cd93b0b6a17d941df8500cc600182a27f50042adf73c769d8347e1258943",
+   "zip_crc32": "51041bf9",
+   "vertex_count": 1849,
+   "triangle_count": 3272,
+   "bounding_box_source_units": {
+    "unit": "mm",
+    "min": [
+     -40.2029,
+     -115.353,
+     967.693
+    ],
+    "max": [
+     38.841,
+     -29.514,
+     1009.73
+    ]
+   },
+   "bounding_box_m": {
+    "min": [
+     -0.0402029,
+     -0.115353,
+     0.967693
+    ],
+    "max": [
+     0.038841,
+     -0.029514,
+     1.00973
+    ]
+   },
+   "atlas_header": {
+    "Compatibility version": "4.0",
+    "Representation ID": "BP8227",
+    "Build-up logic": "FMA 3.0 is_a",
+    "Bounds(mm)": "(-40.202900,-115.353000,967.693000)-(38.841000,-29.514000,1009.730000)",
+    "Volume(cm3)": "47.306900"
+   },
+   "archive": "audit/isa_archive_republished_2026-11.json"
+  },
+  {
+   "release": "release4.0_isa_obj99",
+   "file_id": "FJ3165",
+   "path": "original/release4.0_isa_obj99/FJ3165.obj",
+   "concept_id": "FMA13075",
+   "concept_name": "Fourth lumbar vertebra",
+   "structure": "lumbar vertebra 4",
+   "group": "bone",
+   "requirement": "optional",
+   "subgroup": "axial origins",
+   "bytes": 229565,
+   "sha256": "7c1627d83f8af5e25bbe6becfb7bc9086b0eb595e892667f14dec809af3bf0c6",
+   "zip_crc32": "cdba3924",
+   "vertex_count": 1968,
+   "triangle_count": 3512,
+   "bounding_box_source_units": {
+    "unit": "mm",
+    "min": [
+     -42.7661,
+     -110.405,
+     938.664
+    ],
+    "max": [
+     41.4154,
+     -26.1562,
+     983.402
+    ]
+   },
+   "bounding_box_m": {
+    "min": [
+     -0.0427661,
+     -0.110405,
+     0.9386639999999999
+    ],
+    "max": [
+     0.0414154,
+     -0.026156199999999998,
+     0.983402
+    ]
+   },
+   "atlas_header": {
+    "Compatibility version": "4.0",
+    "Representation ID": "BP8133",
+    "Build-up logic": "FMA 3.0 is_a",
+    "Bounds(mm)": "(-42.766100,-110.405000,938.664000)-(41.415400,-26.156200,983.402000)",
+    "Volume(cm3)": "46.278900"
+   },
+   "archive": "audit/isa_archive_republished_2026-11.json"
+  },
+  {
+   "release": "release4.0_isa_obj99",
+   "file_id": "FJ3168",
+   "path": "original/release4.0_isa_obj99/FJ3168.obj",
+   "concept_id": "FMA13076",
+   "concept_name": "Fifth lumbar vertebra",
+   "structure": "lumbar vertebra 5",
+   "group": "bone",
+   "requirement": "optional",
+   "subgroup": "axial origins",
+   "bytes": 251896,
+   "sha256": "b0d7ed14a39b4d43deab03e6d2276cef0d442ea407975f31ac8f999d6acb9f6a",
+   "zip_crc32": "0278eb3b",
+   "vertex_count": 2115,
+   "triangle_count": 3892,
+   "bounding_box_source_units": {
+    "unit": "mm",
+    "min": [
+     -51.0007,
+     -99.0765,
+     904.595
+    ],
+    "max": [
+     49.5736,
+     -18.245,
+     954.833
+    ]
+   },
+   "bounding_box_m": {
+    "min": [
+     -0.0510007,
+     -0.0990765,
+     0.904595
+    ],
+    "max": [
+     0.0495736,
+     -0.018245,
+     0.9548329999999999
+    ]
+   },
+   "atlas_header": {
+    "Compatibility version": "4.0",
+    "Representation ID": "BP8280",
+    "Build-up logic": "FMA 3.0 is_a",
+    "Bounds(mm)": "(-51.000700,-99.076500,904.595000)-(49.573600,-18.245000,954.833000)",
+    "Volume(cm3)": "52.019400"
+   },
+   "archive": "audit/isa_archive_republished_2026-11.json"
+  },
+  {
+   "release": "release4.0_isa_obj99",
+   "file_id": "FJ3393",
+   "path": "original/release4.0_isa_obj99/FJ3393.obj",
+   "concept_id": "FMA16202",
+   "concept_name": "Sacrum",
+   "structure": "sacrum",
+   "group": "bone",
+   "requirement": "optional",
+   "subgroup": "axial origins",
+   "bytes": 654640,
+   "sha256": "5390914955b434b01c0328929479926c45ef65b7cf251ba71b200d7c3322a47d",
+   "zip_crc32": "2dc4334e",
+   "vertex_count": 5293,
+   "triangle_count": 9922,
+   "bounding_box_source_units": {
+    "unit": "mm",
+    "min": [
+     -59.5912,
+     -81.3964,
+     782.837
+    ],
+    "max": [
+     58.2029,
+     7.25375,
+     927.2
+    ]
+   },
+   "bounding_box_m": {
+    "min": [
+     -0.059591200000000004,
+     -0.0813964,
+     0.782837
+    ],
+    "max": [
+     0.0582029,
+     0.00725375,
+     0.9272
+    ]
+   },
+   "atlas_header": {
+    "Compatibility version": "4.0",
+    "Representation ID": "BP9174",
+    "Build-up logic": "FMA 3.0 is_a",
+    "Bounds(mm)": "(-59.591200,-81.396400,782.837000)-(58.202900,7.253800,927.200000)",
+    "Volume(cm3)": "179.221000"
+   },
+   "archive": "audit/isa_archive_republished_2026-11.json"
+  },
+  {
+   "release": "release4.0_isa_obj99",
+   "file_id": "FJ3152",
+   "path": "original/release4.0_isa_obj99/FJ3152.obj",
+   "concept_id": "FMA16586",
+   "concept_name": "Right hip bone",
+   "structure": "hip bone",
+   "group": "bone",
+   "requirement": "optional",
+   "subgroup": "axial origins",
+   "bytes": 149149,
+   "sha256": "00d8a475c88eb095eae690abaf09afada3b40c2350e20596b7b9ed438df12fcb",
+   "zip_crc32": "2f76db08",
+   "vertex_count": 1282,
+   "triangle_count": 2374,
+   "bounding_box_source_units": {
+    "unit": "mm",
+    "min": [
+     -144.872,
+     -139.019,
+     752.153
+    ],
+    "max": [
+     -2.7903,
+     -1.11878,
+     957.869
+    ]
+   },
+   "bounding_box_m": {
+    "min": [
+     -0.144872,
+     -0.139019,
+     0.7521530000000001
+    ],
+    "max": [
+     -0.0027903,
+     -0.0011187800000000002,
+     0.9578690000000001
+    ]
+   },
+   "atlas_header": {
+    "Compatibility version": "4.0",
+    "Representation ID": "BP8768",
+    "Build-up logic": "FMA 3.0 is_a",
+    "Bounds(mm)": "(-144.872000,-139.019000,752.153000)-(-2.790300,-1.118800,957.869000)",
+    "Volume(cm3)": "315.024500"
+   },
+   "archive": "audit/isa_archive_republished_2026-11.json"
   }
  ],
  "problems": []

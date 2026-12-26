@@ -1,0 +1,71 @@
+# Latissimus dorsi, the broad muscle of the back. BodyParts3D 4.0 has none
+# (issue I23); this one is built from measurements. The dissection view shows
+# its surface, and the model's three lines of the muscle follow it on the
+# trunk (`trunk` in `models/arm/spec.toml`).
+#
+# `tools/meshes/latissimus.py` reads this file, the atlas and `trunk-wall.json`
+# (the outline of the chest, the loin and the muscles on them, written by
+# `tools/meshes/trunk_wall.py`), and writes `latissimus.json`. What no study
+# read gives is marked `chosen`. Lengths are mm, volumes cm3.
+
+name = "latissimus dorsi"
+units = ["latissimus_dorsi_superior", "latissimus_dorsi_middle", "latissimus_dorsi_inferior"]
+
+[origin]
+page = 432
+text = "It arises by tendinous fibers from the spinous processes of the lower six thoracic vertebrae and from the posterior layer of the lumbodorsal fascia (see page 397), by which it is attached to the spines of the lumbar and sacral vertebrae, to the supraspinal ligament, and to the posterior part of the crest of the ilium. It also arises by muscular fibers from the external lip of the crest of the ilium lateral to the margin of the Sacrospinalis, and from the three or four lower ribs by fleshy digitations"
+source = "gray1918"
+# The share of the muscle's fibres, counted from the top, that starts above each boundary.
+thoracic = 0.36
+thoracic_source = "gerling2013"
+thoracic_note = "2.0 of 5.6 cm² of the fibres' cross-section start from the thoracic spine, the rest below it: 8 embalmed donors, 7 men and 1 woman, 68 years old"
+spine = 0.6
+crest = 0.8
+order_source = "veeger2024-4tu"
+order_note = "The dissectors gave the muscle five equal parts, spread over its origin. In the five shoulders so divided (3 men, 2 women, 74 to 90 years old) three start from the spine and the fascia beside it, one from the crest of the ilium and one from the lower ribs; a sixth shoulder, a man's, was given three parts, all from the spine"
+crest_from_midline = [55.0, 113.0]
+crest_note = "The middle of the crest's part lies at 0.52 to 0.84 of the acromioclavicular joint's distance from the midline in those five shoulders, 0.70 on average; here at 84 of 141 mm, 0.60. Its two ends are chosen"
+ribs = ["right rib 11", "right rib 10", "right rib 9"]
+ribs_chosen = "Three of the “three or four lower ribs”: the 11th near its tip and the 10th and 9th at the side of the chest. The five shoulders' rib part starts at 0.72 to 1.15 of the joint's distance from the midline, as far out as these ribs reach. The slips are drawn as one edge, without the gaps in which the external oblique's lie."
+
+[insertion]
+page = 434
+text = "The muscle curves around the lower border of the Teres major, and is twisted upon itself, so that the superior fibers become at first posterior and then inferior, and the vertical fibers at first anterior and then superior. It ends in a quadrilateral tendon, about 7 cm. long, which passes in front of the tendon of the Teres major, and is inserted into the bottom of the intertubercular groove of the humerus"
+source = "gray1918"
+twist_source = "veeger2024-4tu"
+twist_note = "In the five shoulders divided from spine to ribs the fibres from the top of the origin end lowest on the humerus and those from the ribs highest. In the sixth, whose three parts all start from the spine, the top ones end highest"
+place_note = "Its middle is where the model's three lines end, which is the measured place (`models/arm/spec.toml`)"
+width = 45.0
+width_source = "kwon2026"
+width_note = "48.4 ± 11.7 mm in 32 shoulders of 11 men and 5 women, 78 years old; with the 36 mm (28 to 47) of 12 more (7 men, 5 women; `lin2025`) 45 mm, each shoulder counted once"
+
+[tendon]
+length = 63.0
+length_source = "kwon2026"
+length_note = "56.2 ± 11.3 mm in the same 32 shoulders; with the 82 mm (71 to 112) of `lin2025`'s 12, 63 mm"
+thickness = 1.6
+thickness_source = "kwon2026"
+thickness_note = "1.6 mm where it is separate from teres major's; 7.7 mm where the two are one"
+second_source = "lin2025"
+
+[aponeurosis]
+thickness = 0.95
+source = "creze2018"
+note = "The mean thickness of the thoracolumbar fascia, whose outer layer is this muscle's sheet of tendon over the loin: 10 fresh cadavers, 6 women and 4 men, 77 years old. Abstract only; the outer layer alone is thinner"
+
+[flesh]
+volume = 262.3
+volume_source = "holzbaur2007vol"
+volume_note = "262 ± 147 cm³ by magnetic resonance in 10 living adults, 5 women and 5 men, 29 years old. The atlas's other muscles are drawn at the size of its own man"
+# The fibres' length by the share of the muscle from the top.
+length_at = [0.0, 0.18, 0.5, 0.9, 1.0]
+length = [211.0, 211.0, 266.0, 306.0, 306.0]
+length_source = "seth2019"
+length_note = "The fibre lengths of the model's three parts, from one shoulder. Their mean, 261 mm, is within the 266 ± 23 mm of 8 others (`gerling2013`)"
+check_source = "gerling2013"
+to_the_bone_from = 0.66
+to_the_bone_note = "The fibres of the crest and of the ribs start from the bone as flesh; above them a sheet of tendon fills what is left of the way to the spine"
+equal_source = "bogduk1998"
+equal_note = "“These fascicles were uniform in size across a given muscle” (5 donors), so each strand is given the same cross-section, and the sheet is thick where its strands run close together. Abstract only"
+tendon_overlap = [-20.0, 30.0]
+tendon_overlap_chosen = "The flesh thins to nothing over 50 mm where the tendon begins, and over 15 mm at the sheet over the loin. How the two overlap was not found measured."

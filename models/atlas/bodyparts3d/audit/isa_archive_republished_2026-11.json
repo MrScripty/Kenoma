@@ -1,0 +1,102 @@
+{
+ "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20130619/isa_BP3D_4.0_obj_99.zip",
+ "archive_bytes": 142717267,
+ "etag": "\"881b153-6613cce719e43\"",
+ "last_modified": "Fri, 27 Nov 2026 07:14:09 GMT",
+ "entry_count": 2235,
+ "central_directory_offset": 142493514,
+ "central_directory_bytes": 223731,
+ "central_directory_sha256": "4a74ecd06ac80a704ef2f3387d4950405cd5e2239f21facbb62d70cc88c50459",
+ "observed": "2026-12-25",
+ "compared_with": "the 138 stored release-4.0 files, every line that is not a comment",
+ "files_compared": 138,
+ "files_identical": 138,
+ "files_that_differ": [],
+ "header_now": "Please refer to the following page for license information: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
+ "trunk_parts": [
+  {
+   "file_id": "FJ3157",
+   "name": "First lumbar vertebra",
+   "sha256": "050c6b5e0430ec913a9688319b7f2db26c96d54a4b05117e3a2d4600a3e0bb93",
+   "used": "drawn"
+  },
+  {
+   "file_id": "FJ3159",
+   "name": "Second lumbar vertebra",
+   "sha256": "cd43668c49f441caa674d2ae0f0c830389e404bd7fc8731e443e367ed75f5536",
+   "used": "drawn"
+  },
+  {
+   "file_id": "FJ3162",
+   "name": "Third lumbar vertebra",
+   "sha256": "b7c4cd93b0b6a17d941df8500cc600182a27f50042adf73c769d8347e1258943",
+   "used": "drawn"
+  },
+  {
+   "file_id": "FJ3165",
+   "name": "Fourth lumbar vertebra",
+   "sha256": "7c1627d83f8af5e25bbe6becfb7bc9086b0eb595e892667f14dec809af3bf0c6",
+   "used": "drawn"
+  },
+  {
+   "file_id": "FJ3168",
+   "name": "Fifth lumbar vertebra",
+   "sha256": "b0d7ed14a39b4d43deab03e6d2276cef0d442ea407975f31ac8f999d6acb9f6a",
+   "used": "drawn"
+  },
+  {
+   "file_id": "FJ3393",
+   "name": "Sacrum",
+   "sha256": "5390914955b434b01c0328929479926c45ef65b7cf251ba71b200d7c3322a47d",
+   "used": "drawn"
+  },
+  {
+   "file_id": "FJ3152",
+   "name": "Right hip bone",
+   "sha256": "00d8a475c88eb095eae690abaf09afada3b40c2350e20596b7b9ed438df12fcb",
+   "used": "drawn"
+  },
+  {
+   "file_id": "FJ1452",
+   "name": "Right external oblique",
+   "sha256": "59ad135c3004d7ad0003c02191704e50b2ed70d6969891ed04285128c437c9cd",
+   "used": "only for the outline in models/arm/muscles/trunk-wall.json"
+  },
+  {
+   "file_id": "FJ1541",
+   "name": "Right serratus posterior inferior",
+   "sha256": "afefed5e25f9f8fae99368c1b89021d3e529bdafb8cde6fbc64d87b18ef9fb52",
+   "used": "only for the outline in models/arm/muscles/trunk-wall.json"
+  },
+  {
+   "file_id": "FJ1527",
+   "name": "Right iliocostalis lumborum",
+   "sha256": "f95aa7a4702c658f19d5d64a733429e3dbaac9506af733df9481c034ad48c1d9",
+   "used": "only for the outline in models/arm/muscles/trunk-wall.json"
+  },
+  {
+   "file_id": "FJ1528",
+   "name": "Right iliocostalis thoracis",
+   "sha256": "ad9693a8cbe392a89d5587e0c0fbf937355ee808752b86568b6ea8660ca408f3",
+   "used": "only for the outline in models/arm/muscles/trunk-wall.json"
+  },
+  {
+   "file_id": "FJ1535",
+   "name": "Right longissimus thoracis",
+   "sha256": "9abe492c0b726e27c989517916e2cb236d62ef2ab3cd13e833866323fe067499",
+   "used": "only for the outline in models/arm/muscles/trunk-wall.json"
+  },
+  {
+   "file_id": "FJ1544",
+   "name": "Right spinalis thoracis",
+   "sha256": "e0543ee754aac9faf6b9e4aee44116528ea1efb6dbaa5da0c0c6c30f9a439f3a",
+   "used": "only for the outline in models/arm/muscles/trunk-wall.json"
+  },
+  {
+   "file_id": "FJ1540",
+   "name": "Right semispinalis thoracis",
+   "sha256": "cbdc88b133f9b7ce4873e4bc5a7c1636a0a67b74c8eeec613c1774e8c510b791",
+   "used": "only for the outline in models/arm/muscles/trunk-wall.json"
+  }
+ ]
+}

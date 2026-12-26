@@ -57,6 +57,10 @@ rfd = { version = "0.18", default-features = false, features = ["xdg-portal"] }
 
 # The build script packs the atlas's surfaces for the dissection view.
 # `toml` reads the arm specification, as `arm_builder` does. MIT OR Apache-2.0.
+[dev-dependencies]
+# `toml` reads the measured sizes the fingers are held to. MIT OR Apache-2.0.
+toml = "1"
+
 [build-dependencies]
 serde_json.workspace = true
 toml = "1"

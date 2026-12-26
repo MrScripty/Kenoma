@@ -289,6 +289,45 @@ The seat described above was fitted to joint spaces read from CT. CT reads a nar
 
 **The thumb's base on the trapezium.** The trapezium was re-posed by the carpal seat, while the thumb's first metacarpal moved with the capitate until hand round H2k. At the posture the atlas draws, 20 of the 93 corners of the metacarpal's base lie inside the seated trapezium, up to 3.37 mm deep; on the re-seated carpus, 34 corners, up to 3.92 mm (hand round H2i; carpus round 6). The staged hand's thumb has no contact between the two, so no test reads this, but the metacarpal should be seated on the trapezium where the carpal seat puts it ([The thumb](thumb.md)). **Carpus round 7 found the cause in the seat, not the thumb's posture.** The atlas already draws the base 1.07 mm into its trapezium (by the closest-surface rule), and the seat's re-posing of the trapezium, with the metacarpal left on the capitate, deepens that to 2.54 mm. In the Brown database's 60 wrists the trapeziometacarpal space is 0.57 mm (SD 0.25), and the base lies 5.5 mm further towards the thumb and 3.1 mm further towards the back of the hand than in the model (3.7 and 1.5 SD). Moving the thumb's bones 7.4 mm, their attitude kept, brings the space to 0.54 mm (**derived**). **Hand round H2k built it.** The first metacarpal and its two phalanges are now carried by the trapezium, the bone they articulate with, not by the capitate: their place is the trapezium's seat followed by their place on it (`carpus_seating_h2k.json`), so a re-seat of the trapezium moves them too. A new test holds the space and the base's place to the Brown database within 2 SD (`the_first_metacarpal_sits_on_the_trapezium_as_in_the_brown_database`): 0.54 mm, and the base within 0.6 SD on each axis. The four long thumb tendons follow their bones, so the wrist's numbers above moved by a few hundredths of a newton-metre; abductor pollicis longus, which ends on the metacarpal's base, now bends the wrist with 5.0 mm (Garland 6.8, SD 1.9; it had 7.4) and tilts it with 19.3 mm (23.6, SD 2.5; 22.2). Both stay within their test's window ([The thumb](thumb.md)).
 
+## The wrist's ligaments, as bodies to look at
+
+The simulation turns the first row by a measured rule and holds it with no ligament. The dissection view shows the ligaments themselves: 57 bodies laid on the wrist's bones where the model has them. They are **drawn, not simulated**, and carry no force.
+
+- **18 longer bands** from the forearm to the wrist and across it, in front, behind and on both sides. In front the radioscaphocapitate and the two radiolunate ligaments come from the radius and the ulnolunate, ulnotriquetral and ulnocapitate from the ulna. Behind, the dorsal radiocarpal and the dorsal intercarpal ligaments make a V lying on its side, its point on the triquetral. The pisohamate and pisometacarpal are among them.
+- **12 short bands** between neighbours of the same row. The scapholunate and the lunotriquetral have three parts each: back, front and a thin near one.
+- **19 bands** at the bases of the four fingers' metacarpals, and **7** round the thumb's saddle joint ([Ladd et al. 2012](../appendix/sources.md#ladd2012), abstract).
+- **1 triangular disc** beside the ulna's head, the TFCC. Its thick edges stand for the two radioulnar ligaments.
+
+**How a band is laid.** Seen from the palm, or from the back, it runs straight from one bone to the other. Seen from the side it is a string pulled tight: it touches the bones that stand highest and spans the hollows between them.
+
+**What was measured, and what was chosen.** Eight wrists give where four of the bands sit on the radius, as a share of its width ([Zumstein et al. 2013](../appendix/sources.md#zumstein2013), abstract). The scapholunate's sizes are from [Le et al. 2025](../appendix/sources.md#le2025sl) and the disc's from 34 discs ([Tiburzi et al. 2025](../appendix/sources.md#tiburzi2025)). Everything else about size, and every place on a wrist bone, is a choice made from descriptions. Four studies did map those places in three dimensions, and we have read only their abstracts, which do not print them.
+
+| Reading | Measured | Drawn |
+| --- | --- | --- |
+| Scapholunate, back part: length, width | 5.5, 6.7 mm ([Le et al. 2025](../appendix/sources.md#le2025sl)) | 6.8, 6.2 mm |
+| The same, front part | 5.5, 6.5 mm | 7.3, 5.3 mm |
+| The same, near part | 1.1, 10.5 mm | **4.2**, 8.9 mm |
+| Disc, from front to back | 18.4 mm ([Tiburzi et al. 2025](../appendix/sources.md#tiburzi2025)) | 17.0 mm |
+| Disc, from the radius to its tip | 9.8 mm | 12.8 mm |
+| Disc's thickness in its middle | 2.0 mm (the same, embalmed); 0.6 mm ([Yi et al. 2026](../appendix/sources.md#yi2026), fresh) | 2.0 mm |
+
+The near part of the scapholunate is four times too long because the model's scaphoid and lunate, seated after CT, stand 1.8 to 3.0 mm apart there from bone to bone.
+
+**A test: do they lengthen when living ones do?** Two studies took CT scans of six living wrists each and laid the ligaments' fibres over the bones ([Tan et al. 2014](../appendix/sources.md#tan2014); [Xu & Tang 2009](../appendix/sources.md#xu2009)). Their abstracts say which grow longer and which shorter, not by how much. Neither was used in the drawing. We moved the model's wrist the same way and measured each ligament as a set of strings over its bones.
+
+| Ligament | Wrist bent back 75° | Tilted to the little finger 40° | Tilted to the thumb 20° |
+| --- | --- | --- | --- |
+| Radioscaphocapitate | longer; **26.0 → 32.2 mm** | longer; 26.0 → 25.6 mm, **wrong** | |
+| Long radiolunate | longer; **17.0 → 21.3** | longer; **17.0 → 18.1** | |
+| Ulnolunate | longer; **11.6 → 18.3** | | |
+| Ulnocapitate | | | longer; **28.2 → 29.3** |
+| Dorsal radiocarpal | shorter; **20.4 → 18.9** | | longer; **20.4 → 22.1** |
+| Dorsal intercarpal, to the trapezoid | shorter; 31.8 → 34.8, **wrong** | longer; 31.8 → 30.9, **wrong** | |
+
+The first word is what the living ones did, and the numbers are the model's. Seven of ten agree. Two of the three that do not are the band that ties the two rows together behind, so the fault may lie in how the model shares motion between the rows, or in where we chose to fix the band. We cannot yet tell which. The test is kept, and fails.
+
+Some of the changes are also too large. A ligament cannot stretch from 11.6 to 18.3 mm; the ulnolunate would have to be slack in the straight wrist, or be fixed elsewhere.
+
 ## What this model leaves out
 
 - **Eight bones.** The proximal row is one body; its three bones do not move against each other, although the scaphoid and lunate turn up to 16° relative to each other in life. The Brown database also gives the triquetrum's and the hamate's own turns (carpus round 6); the model does not use them yet.
@@ -297,6 +336,7 @@ The seat described above was fitted to joint spaces read from CT. CT reads a nar
 - **How the soft tissue shares the hand's move.** The tendons over the carpus follow the seated hand by a linear rule, a judgement.
 - **Loads through the row.** The hand's joint force passes straight to the radius, not through the row's bones. Cartilage contact between the bones ([Cartilage in contact](../joints/contact.md)) and ligaments between them ([Ligaments between real bones](../joints/ligaments-3d.md)) would supply it.
 - **A person's own wrist.** The coupling is the pooled fit of two wrists. The row's seat, the shortened ulna and the pisiform's seat were fitted on the atlas bones and hold only for them; on the mean bones built from nine donors' CT they wait to be fitted again (own-mesh stage 4a re-ran the joint fit there, staged; [Bones from CT scans](bone-shapes.md)).
+- **Ligaments that hold the row.** The drawn ones carry no force. Two of them change length the wrong way in one or two positions.
 - **ECU's course as the forearm turns.** The tendon is held at a point fixed to the ulna, the radius does not glide on the ulna's head in the muscle-line model, and nothing holds the tendon on the wrist's cartilage disc. The rotation test fails.
 - **Delp's fingers.** The bending test's men had their fingers held flexed; the default hand has no finger joints.
 - **The wrist bones' seat corrected for CT's bias.** Only 4 of 17 carpal spaces are inside the corrected windows. The re-seat is staged.

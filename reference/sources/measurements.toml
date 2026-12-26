@@ -259,7 +259,7 @@ read = "abstract"
 verified = "2026-11-19"
 licence = "not stated"
 licence_class = "unknown"
-notes = "A lead that was not read; no data table takes a value from it. Systematic review of shoulder muscle moment arms; a candidate for a wider shoulder moment-arm set. Shoulder round 3 (2026-11-19, reports/shoulder-round3.md) read its PMC page for the deltoid's rotation paragraph and Table 2 (the front deltoid's mean largest rotation arm, -22.2 mm, SE 6.2, internal; values the review compiles from other studies) and proposed 'partial (second-hand values)'; entered as abstract by the R18 rule for a partial read (records round, 2026-11-19)."
+notes = "A lead that was not read; no data table takes a value from it. Systematic review of shoulder muscle moment arms; a candidate for a wider shoulder moment-arm set. Shoulder round 3 (2026-11-19, reports/shoulder-round3.md) read its PMC page for the deltoid's rotation paragraph and Table 2 (the front deltoid's mean largest rotation arm, -22.2 mm, SE 6.2, internal; values the review compiles from other studies) and proposed 'partial (second-hand values)'; entered as abstract by the R18 rule for a partial read (records round, 2026-11-19). Issue I23 (2026-12-25): its abstract gives 'the latissimus dorsi and teres major also' prominent leverage 'in extension'; set beside ackland2008's small extension levers of latissimus dorsi (8 and 11 mm), measured along lines modelled on one man. The PMC page now stands behind a browser check and the publisher's refuses scripts, so the tables were not read."
 
 [kotte2018]
 citation = "Kotte SHP, Viveen J, Koenraadt KLM, The B, Eygendaal D (2018). Normative values of isometric elbow strength in healthy adults: a systematic review. Shoulder & Elbow 10(3):207-215."

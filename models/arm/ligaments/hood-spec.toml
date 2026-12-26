@@ -1,0 +1,71 @@
+# The extensor hoods of the four fingers: the sheet of tendon on a finger's
+# back. Drawings for the dissection view; no calculation reads the result.
+#
+# `tools/meshes/extensor_hoods.py` reads this file, the atlas's bones and
+# muscles and the hand's drawn ligaments, and writes `extensor-hoods.json`:
+# the parts the atlas lacks, and new places for the ends of the tendons it
+# has. The atlas draws the extensors on the fingers as round cords up to 3 mm
+# thick that hang as far as 5 mm over the bone, and ends most of them on the
+# middle bone (issue I68). What no study read gives is marked `chosen`.
+# Lengths are mm.
+
+[course]
+source = "gray1918"
+page = 452
+text = "Opposite the metacarpophalangeal articulation each tendon is bound by fasciculi to the collateral ligaments and serves as the dorsal ligament of this joint; after having crossed the joint, it spreads out into a broad aponeurosis, which covers the dorsal surface of the first phalanx and is reinforced, in this situation, by the tendons of the Interossei and Lumbricalis. Opposite the first interphalangeal joint this aponeurosis divides into three slips; an intermediate and two collateral: the former is inserted into the base of the second phalanx; and the two collateral, which are continued onward along the sides of the second phalanx, unite by their contiguous margins, and are inserted into the dorsal surface of the last phalanx"
+
+[thickness]
+source = "qian2014"
+note = "By region, in 19 fresh-frozen hoods of index and middle fingers: 2.23 ± 0.57 mm before the knuckle, 2.21 ± 0.54 over it, 1.38 ± 0.29 in the central band, 1.20 ± 0.31 in the central slip, 1.07 ± 0.20 in the end tendon, 1.19 ± 0.33 in the sagittal band and 1.20 ± 0.39 in the lateral band"
+before_knuckle = 2.23
+knuckle = 2.21
+central_band = 1.38
+central_slip = 1.20
+end_tendon = 1.07
+sagittal_band = 1.19
+lateral_band = 1.20
+
+[slips]
+name = "ends of the extensors on the fingers"
+elements = ["extensor digitorum", "extensor digiti minimi", "extensor indicis"]
+settle_from = 25.0 # how far before the knuckle the atlas's cord begins to come down to the bone
+settled = 8.0 # by how far before the knuckle it lies on it
+past_joint = 4.0 # how far past the middle joint the central slip ends, on the base of the middle bone
+chosen = "The atlas's slips keep their breadth and their place across the finger. Each is brought down to the bone and to the measured thickness, and ends on the base of the middle bone; the atlas drew it on, in the index finger as far as the last bone."
+
+[intrinsics]
+element = "lumbricals (one element for all four)"
+others = ["dorsal interossei (one element for all four)", "palmar interossei (one element for all)", "abductor digiti minimi"]
+past_joint = 6.0 # where the lumbrical's tendon ends in the lateral band, past the knuckle
+chosen = "The atlas draws the lumbricals' tendons on over the finger's back, where the hood lies; here they end where the lateral bands begin."
+
+[sagittal_bands]
+source = "rayan1997"
+note = "In 56 fingers the transverse and sagittal fibres form, with the palmar plate, a closed tube round the metacarpal's head, and the oblique fibres a triangular sheet beyond it (abstract)"
+direction_source = "young2000"
+direction_note = "With the hand straight their fibres run square to the tendon, in 48 fingers (abstract)"
+before_joint = 8.0
+past_joint = 4.0
+joins_bands = 14.0
+chosen = "How far they reach along the finger was not found: they are drawn from 8 mm before the knuckle to 4 past it, and the oblique sheet narrows to the lateral bands over the next 10 mm. The oblique sheet is given the sagittal bands' thickness."
+
+[lateral_bands]
+source = "houston2021"
+note = "In 13 middle and ring fingers of people about 80 years old, the bands' outer margins lay 12.2 ± 1.6 mm apart at the middle joint, and the triangular ligament between them began 19.8 mm further on and was 5.9 ± 1.4 mm broad there"
+apart = 12.2
+onward = 19.8
+triangle = 5.9
+middle_bone = 28.35 # the length between the joints' middles of the atlas's middle and ring fingers, which `onward` is measured against
+joint_breadth = 21.95 # and the mean breadth of a man's middle and ring fingers at that joint (`greiner1991`)
+breadths = { index = 23.0, middle = 22.5, ring = 21.4, little = 19.2 }
+end_source = "schweitzer2004"
+end_note = "In 56 fingers the bands unite into one end tendon, whose insertion lay 1.4 mm short of the nail's matrix (abstract); the tendon is largest in the middle finger, then the ring, index and little"
+breadth = 3.0
+past_joint = 3.5
+chosen = "A band's own breadth was not found: 3 mm is drawn, and the end tendon is as broad as the two side by side. The other fingers' distances are scaled by the breadth of the joint and the length of the middle bone. The end tendon stops 3.5 mm past the end joint, on the base of the last bone."
+
+[triangular_ligament]
+source = "schweitzer2004"
+note = "A thin layer of transverse fibres between the lateral bands, just before the end tendon, in 56 fingers (abstract)"
+thickness = 0.5
+chosen = "Called thin, not measured: 0.5 mm is drawn."

@@ -1,0 +1,29 @@
+# The retinacular (Landsmeer's) ligaments at the middle joints of the four
+# fingers. Drawings for the dissection view; no calculation reads the result.
+#
+# `tools/meshes/finger_retinacula.py` reads this file, the atlas's bones and
+# the drawn pulleys, sheaths, flexors and hoods, and writes
+# `finger-retinacula.json`. What no study read gives is marked `chosen`.
+# Lengths are mm; lists run from index to little.
+
+[oblique]
+source = "borgstrom2024"
+note = "An oblique ligament on both sides of all 48 fingers; it began in the middle third of the first bone in 73 % of the 96, in the last third in 7 and in the first in 20 (abstract)"
+from = 0.5 # share of the first bone's length: the middle of its middle third
+course_source = "elgammal1993"
+course_note = "In 20 index fingers it arose from the middle third of the first bone and the A2 pulley and ended in the lateral band with a fan centred 4 to 6 mm beyond the middle joint's line (abstract)"
+past_joint = 5.0
+size_source = "balakrishnan2019"
+size_note = "Mean breadths by finger in 100 fingers of 22 men and 20 women (its Table 1): 2.8, 1.5, 1.35 and 1.25 mm over the first bone and 2.0, 1.9, 1.75 and 1.7 at its end"
+breadth = [2.8, 1.5, 1.35, 1.25]
+breadth_end = [2.0, 1.9, 1.75, 1.7]
+thickness = 0.4
+chosen = "Its thickness was not found measured, only graded: 0.4 mm is drawn. It runs straight, over the joint's side ligaments, from the ridge between the first bone's side and its palm side to the lateral band's edge. One study (balakrishnan2019) saw the two of a finger cross in front of the A3 pulley; no other read does, and the crossing is not drawn."
+
+[transverse]
+source = "balakrishnan2019"
+note = "In all of 100 fingers a band runs from one lateral band to the other in front of the A3 pulley and the oblique ligaments; its mean breadths are 4.5, 4.5, 3.75 and 2.5 mm (its Table 2, which calls them thickness)"
+breadth = [4.5, 4.5, 3.75, 2.5]
+thickness = 0.3
+overlap = 0.8
+chosen = "How thick the sheet is was not found: 0.3 mm is drawn. It lies with its middle on the middle joint, and its ends over the lateral bands' edges by 0.8 mm."

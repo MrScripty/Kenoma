@@ -203,3 +203,62 @@ sd = 2.3
 use = "place"
 source = "hachem2026"
 note = "from the scapular spine's inner end towards the backbone, 10 shoulders of 5 fresh-frozen donors in the paper's table, shoulder blade at rest"
+
+# The two entries for latissimus dorsi run on the muscle that
+# `tools/meshes/latissimus.py` builds, not on a surface of the atlas.
+
+[[nerve]]
+id = "thoracodorsal"
+name = "Thoracodorsal nerve"
+called = "thoracodorsal, or middle or long subscapular"
+leaves = "radial"
+from = "the posterior cord"
+page = 934
+text = "It follows the course of the subscapular artery, along the posterior wall of the axilla to the Latissimus dorsi, in which it may be traced as far as the lower border of the muscle."
+judged = "Past the fork this line is the nerve's lateral branch. How far behind the muscle's front border that lies is chosen: half of the 43 mm within which the vessels beside it send branches to the skin (`schaverien2010`, 20 muscles, abstract). It is drawn for 10 cm in the muscle, as far as its depth was measured."
+depth_source = "takahashi2013"
+depth_note = "It enters at the muscle's deep face and sinks in: at 0, 2, 4, 6, 8 and 10 cm it lies 100, 80, 68, 66, 64 and 54 % of the thickness from the outer face, 26 muscles of 18 embalmed donors. It is drawn so."
+depth_at = [0.0, 20.0, 40.0, 60.0, 80.0, 100.0]
+depth = [1.0, 0.796, 0.679, 0.663, 0.636, 0.538]
+behind_border = 21.5
+[nerve.measured.fork_below_insertion]
+mm = 75.0
+sd = 11.8
+use = "place"
+source = "schusterman2018"
+note = "from the muscle's insertion on the humerus down to where the nerve forks, 8 shoulders"
+[nerve.measured.length_to_muscle]
+mm = 38.0
+range = [24.1, 59.3]
+use = "place"
+source = "theeuwes2011"
+note = "from the fork along the lateral branch to the muscle, the median of 11 muscles of 8 embalmed donors, 66 years old (abstract)"
+[nerve.measured.entry_share]
+mm = 30.0
+unit = "%"
+range = [20.0, 40.0]
+use = "check"
+source = "yi2022"
+note = "of the way from the neck of the humerus to the line between the fifth thoracic spine and the middle of the crest of the ilium, where the nerve enters 14 of 16 muscles of 5 men and 5 women"
+
+[[nerve]]
+id = "thoracodorsal_medial"
+name = "Thoracodorsal nerve: medial branch"
+parent = "thoracodorsal"
+from = "the thoracodorsal nerve, before it enters the muscle"
+page = 934
+text = "In which it may be traced as far as the lower border of the muscle."
+judged = "It is led towards the backbone from the fork, and then along the muscle's own strands. It is drawn as deep and as far as the lateral branch, on which both were measured."
+[nerve.measured.length_to_muscle]
+mm = 34.9
+range = [17.0, 51.2]
+use = "place"
+source = "theeuwes2011"
+note = "from the fork along the medial branch to the muscle, the median of 11 muscles of 8 embalmed donors (abstract)"
+[nerve.measured.entry_share]
+mm = 30.0
+unit = "%"
+range = [20.0, 40.0]
+use = "check"
+source = "yi2022"
+note = "of the way from the neck of the humerus to the line between the fifth thoracic spine and the middle of the crest of the ilium, where the nerve enters 14 of 16 muscles"

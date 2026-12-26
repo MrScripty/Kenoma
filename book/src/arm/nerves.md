@@ -150,7 +150,7 @@ How far the nerve lies behind the elbow's axis as it turns is not measured eithe
 
 ## The branches in the dissection view
 
-The eight lines are what the model calculates with. A nerve also gives off branches, most of them to the skin, and the dissection view draws 33: the skin branches of the radial, axillary and musculocutaneous nerves and of the plexus's medial cord, the ends of the two interosseous nerves at the wrist, and the branches of the median and ulnar nerves in the palm and fingers. **No calculation uses them.** Choosing a nerve lists its branches, and choosing a branch says what it feels or drives.
+The eight lines are what the model calculates with. A nerve also gives off branches to the skin and the joints, and the dissection view draws 33 of these: the skin branches of the radial, axillary and musculocutaneous nerves and of the plexus's medial cord, the ends of the two interosseous nerves at the wrist, and the branches of the median and ulnar nerves in the palm and fingers. **No calculation uses them.** Choosing a nerve lists its branches, and choosing a branch says what it feels or drives.
 
 **How a course is found.** No open set of traced human branches was found, so each course is built in two steps:
 
@@ -171,9 +171,36 @@ So the start, the layer and the landmarks of a branch rest on sources, and the e
 
 **Checked.** Every branch starts within 3.6 mm of the nerve it leaves, and none runs through a bone.
 
+### Into the muscles
+
+A nerve is no use to a muscle until it goes into it. So the view draws 57 more branches, one or two to each muscle of the arm (26 December 2026). `tools/meshes/muscle_nerves.py` lays each one as the easiest way through the tissue volume from the nerve to the muscle's surface, and 5 mm on inside it. Where it leaves the nerve, where it enters the muscle and how long it is come from dissections, where one was found:
+
+| Nerve | Branch to | Measured |
+|---|---|---|
+| Musculocutaneous | coracobrachialis | enters 0.13 of the way from the coracoid to the inner knob of the elbow, 42 arms ([Ozturk et al. 2005](../appendix/sources.md#ozturk2005)) |
+| | biceps, brachialis | leave 37.1 and 51.7 % of the way from the coracoid to the outer knob; the last twigs enter at 55.7 and 69.3 %, 16 arms ([Cambon-Binder & Leclercq 2015](../appendix/sources.md#cambonbinder2015)) |
+| Axillary | the deltoid's three parts, teres minor | divides behind the shoulder in 65 of 100 ([Loukas et al. 2009](../appendix/sources.md#loukas2009)); 60 ± 6 mm below the acromion, 30 shoulders ([Gulihar et al. 2008](../appendix/sources.md#gulihar2008)) |
+| Radial, in the arm | triceps in four branches, anconeus | leave at 0.22, 0.30, 0.30 and 0.36 of the way from the acromion to the elbow, with their lengths, 30 arms ([Mombellet et al. 2026](../appendix/sources.md#mombellet2026)) |
+| Radial, at the elbow | brachioradialis, the two long wrist extensors, supinator | 32, 32, 45 and 10 mm long, 30 arms ([Caetano et al. 2020](../appendix/sources.md#caetano2020rb)) |
+| Posterior interosseous | the extensors of fingers and thumb | breaks up 80 ± 16 mm beyond the outer knob, and again at 101 ± 32, 30 arms ([Elgafy et al. 2000](../appendix/sources.md#elgafy2000)) |
+| Median | pronator teres, flexor carpi radialis, palmaris longus, flexor digitorum superficialis | lengths of 21 to 36 mm ([Utrapat et al. 2025](../appendix/sources.md#utrapat2025), [Tubbs et al. 2011](../appendix/sources.md#tubbs2011pt)); where they enter, in tenths of the forearm ([Won et al. 2010](../appendix/sources.md#won2010), [Ye et al. 2011](../appendix/sources.md#ye2011)) |
+| Anterior interosseous | flexor digitorum profundus, flexor pollicis longus | leave 73 ± 17 and 83 ± 9 mm beyond the elbow, 10 forearms ([Walch et al. 2025](../appendix/sources.md#walch2025)); enter at about a third of the forearm ([Hwang et al. 2007](../appendix/sources.md#hwang2007), [Jeon et al. 2022](../appendix/sources.md#jeon2022)) |
+| Ulnar | flexor carpi ulnaris, flexor digitorum profundus | leave 14 and 50 mm beyond the inner knob, 20 arms ([Paulos & Leclercq 2015](../appendix/sources.md#paulos2015)) |
+| Ulnar, deep branch | fifteen branches in the hand | where each leaves, 19 hands ([Garnier et al. 2026](../appendix/sources.md#garnier2026), a preprint) |
+
+Several of these were read only as abstracts; [the source list](../appendix/sources.md) says which. For the deltoid's back part, the lumbricals on the thumb's side and a few others no place was found, and the branch runs where the way is easiest. The app says so when such a branch is chosen.
+
+**Does it hold up?** Fourteen branches were laid to have the length measured, so that they have it proves nothing. The fifteen in the hand were not: only where they leave was given, and the study also measured their lengths. Drawn, they are 13 mm long on average against 16 measured, and each lies within two standard deviations of its own mean. The shortest is the one to adductor pollicis's transverse head, 1 mm against 9 ± 4: the atlas's muscle lies on the nerve.
+
+**What had to give.**
+
+- The hand's deep branch is drawn 39 mm long, and those of the study reached the same place 53 mm on. Its branches therefore leave at the same *share* of the way.
+- The atlas's extensor indicis begins 72 mm above the wrist, and its nerve was measured to enter at 95 ± 23. It is drawn entering at the muscle's upper end.
+- The simulated line of the axillary nerve runs straight on from behind the shoulder to the deltoid's front, through the neck of the humerus. The view now ends that line where the nerve divides and draws the front branch round the bone. The line in the calculations is as it was (issue I74).
+
 ### The nerves of the shoulder's own muscles
 
-Nine more nerves leave the plexus before it becomes the nerves of the arm, or, for the accessory nerve, come from the head and neck. They drive the muscles that hold and move the shoulder blade and turn the upper arm. The view draws them too, laid in the same way, but through the spaces between the atlas's bones and muscles, because the tissue volume stops short of the chest wall and the back. The described course is [Gray 1918](../appendix/sources.md#gray1918)'s (pages 914 and 931–934). A measurement marked "used" is where the course was placed, so its agreement proves nothing; one marked "compared" was left out of the drawing and is a test of it.
+Ten more nerves leave the plexus before it becomes the nerves of the arm, or, for the accessory nerve, come from the head and neck. They drive the muscles that hold and move the shoulder blade and turn the upper arm. The view draws them too, laid in the same way, but through the spaces between the atlas's bones and muscles, because the tissue volume stops short of the chest wall and the back. The described course is [Gray 1918](../appendix/sources.md#gray1918)'s (pages 914 and 931–934). A measurement marked "used" is where the course was placed, so its agreement proves nothing; one marked "compared" was left out of the drawing and is a test of it.
 
 | Nerve | Muscles | Measured | In the view | |
 |---|---|---|---|---|
@@ -187,6 +214,11 @@ Nine more nerves leave the plexus before it becomes the nerves of the arm, or, f
 | Nerve to subclavius | subclavius | nothing found | | |
 | Dorsal scapular | the rhomboids, levator scapulae | 13.1 ± 9.8 mm from the blade's upper corner, 26 sides ([Celikgun et al. 2025](../appendix/sources.md#celikgun2025)) | 13.1 mm | used |
 | Accessory | trapezius | 49.8 ± 5.9 mm above the collar bone ([Lu et al. 2002, abstract](../appendix/sources.md#lu2002)); 20.4 ± 2.3 mm from the inner end of the blade's spine ([Hachem et al. 2026](../appendix/sources.md#hachem2026)) | 49.8 and 20.3 mm | used |
+| Thoracodorsal | latissimus dorsi | forks 75 ± 12 mm below the muscle's insertion, 8 shoulders ([Schusterman et al. 2018](../appendix/sources.md#schusterman2018)) | 71.4 mm | used |
+| | | the lateral branch runs 38 mm (24 to 59) and the medial 35 mm (17 to 51) before they enter the muscle, 11 muscles ([Theeuwes et al. 2011, abstract](../appendix/sources.md#theeuwes2011)) | 39.7 and 39.0 mm | used |
+| | | enters 20 to 40 % of the way from the humerus's neck to the line from the fifth thoracic spine to the hip bone's crest, 14 of 16 muscles ([Yi et al. 2022](../appendix/sources.md#yi2022)) | 32.6 and 37.5 % | compared: inside |
+
+The thoracodorsal nerve is laid on the model's own latissimus dorsi, built from published sizes because the atlas has none. Inside the muscle it is as deep as 26 muscles have it: on the deep face where it enters, and by 10 cm further on just over half the thickness from the outer face ([Takahashi et al. 2013](../appendix/sources.md#takahashi2013)). How far its lateral branch lies behind the muscle's front border is a judgement, 21.5 mm: half of the 43 mm within which the artery beside it sends its branches to the skin ([Schaverien et al. 2010, abstract](../appendix/sources.md#schaverien2010)).
 
 So two of these measurements test the drawing, and it passes one comfortably and is near the edge of the other. The notch is taken at the lowest point of the blade's upper edge, and the atlas's blade shows only a shallow dip there. Most of the donors in the subscapular and dorsal scapular studies were men (9 of 10 and 11 of 13).
 
@@ -218,7 +250,7 @@ The septa count as the bones, and this is derived from how the model is built, n
 
 ## What this model leaves out
 
-- **The nerves of the shoulder's own muscles** (accessory, suprascapular, subscapular, pectoral, long thoracic, dorsal scapular and the nerve to subclavius) as lines that slide and stretch: they are drawn in the dissection view only. The thoracodorsal nerve is not drawn, because the atlas has no surface for latissimus dorsi; nor are most of the branches from each nerve into its muscles.
+- **The nerves of the shoulder's own muscles** (accessory, suprascapular, subscapular, pectoral, long thoracic, dorsal scapular, thoracodorsal and the nerve to subclavius) as lines that slide and stretch: they are drawn in the dissection view only. The branches from each nerve into its muscles are drawn there too, and no calculation uses them.
 - **The wavy course** that lets a living nerve take up much of a change of path without sliding.
 - **Branches as tethers.** A **tether** is anything that ties a sliding nerve to one place. A nerve's branches to muscles may hold it at their origins; their stiffness has not been measured, so the bed is the same everywhere.
 - **The plexus's own bed.** The lines run straight through the neck and armpit, tied at the roots, so raising the arm stretches them in a way nothing measured checks.

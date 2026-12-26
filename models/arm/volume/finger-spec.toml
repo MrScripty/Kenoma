@@ -1,0 +1,146 @@
+# The skin and the fat of the fingers: a drawing for the dissection view.
+#
+# `tools/meshes/finger_skin.py` reads this file, the atlas's hand and
+# `arm-voxels.json`, and writes `finger-voxels.json`: labels, in the volume's
+# own terms, for the voxels from the knuckles to the finger tips; and beside it
+# `finger-nails.json`, the nails. The volume
+# itself ends at the knuckles and does not read them, and no calculation does.
+# What no study read gives is marked `chosen`. Lengths are mm.
+
+[size]
+source = "greiner1991"
+note = "Means of 1,003 men; breadths from photographs, without pressing the finger, and circumferences computed from the breadths by a line fitted to 283 of the men (543 for the thumb). Men's, because the atlas's bones are a man's. The women's means (1,304) are given beside them"
+hand_length = { men = 194.1, women = 180.7 }
+
+# The slopes are the men's regressions on hand length (its Table 11), mm for each mm: the atlas's hand is shorter than their mean, and a shorter hand's fingers are shorter in proportion but hardly thinner. Of the ring and little fingers' end joints the report says the circumference does not go significantly with hand length.
+# Breadth and circumference at the finger's middle joint (the thumb's only joint) and at its end joint; the finger's length from the crease at its base to its tip.
+[size.thumb]
+length = { men = 69.7, women = 63.5, slope = 0.33 }
+middle = { breadth = 24.0, round = 72.3, women = [20.6, 63.0], slopes = [0.05, 0.17] }
+
+[size.index]
+length = { men = 75.3, women = 69.6, slope = 0.38 }
+middle = { breadth = 23.0, round = 68.4, women = [19.9, 61.2], slopes = [0.04, 0.16] }
+end = { breadth = 20.1, round = 57.4, women = [17.3, 50.8], slopes = [0.03, 0.14] }
+
+[size.middle]
+length = { men = 83.8, women = 77.2, slope = 0.45 }
+middle = { breadth = 22.5, round = 69.6, women = [19.3, 61.3], slopes = [0.05, 0.2] }
+end = { breadth = 19.8, round = 57.8, women = [17.1, 50.9], slopes = [0.03, 0.15] }
+
+[size.ring]
+length = { men = 79.2, women = 72.2, slope = 0.41 }
+middle = { breadth = 21.4, round = 64.9, women = [18.4, 57.4], slopes = [0.04, 0.18] }
+end = { breadth = 18.5, round = 53.8, women = [15.8, 46.8], slopes = [0.03, 0.0] }
+
+[size.little]
+length = { men = 64.7, women = 58.3, slope = 0.32 }
+middle = { breadth = 19.2, round = 57.8, women = [16.5, 50.6], slopes = [0.03, 0.12] }
+end = { breadth = 17.4, round = 49.2, women = [14.7, 42.5], slopes = [0.02, 0.0] }
+
+[tip]
+source = "hoigne2014"
+palm_mm = 7.0
+end_mm = 4.5
+note = "Soft tissue over the last bone of 19 healthy fingers, by X-ray: 7.0 ± 0.8 mm on the palm side and 4.5 ± 0.8 beyond its end (abstract)"
+
+[nerve]
+source = "anthony2019"
+under_skin_mm = 2.4
+note = "The digital nerves lay 2.4 mm deep to the skin in all fingers, 360 nerves of 36 preserved hands (abstract; the sexes are not given)"
+chosen = "The nerves' courses are constructed, so this is a least depth: the skin is drawn out where a nerve comes nearer than this."
+
+[back]
+source = "pejovic2002"
+over_bone_mm = 2.9
+note = "Soft tissue over a finger's bone, 2.9 ± 0.7 mm by ultrasound in 10 people (abstract, which does not say on which side)"
+chosen = "It is taken to be the back's, where a finger is thinnest over the bone; where the extensor tendon and the least thickness that the view's layers can be drawn at do not fit under it, the finger's middle is moved towards the back, and its measured depth kept."
+
+[skin]
+back_mm = 1.06
+back_source = "smith2025us"
+back_note = "1.06 ± 0.19 mm on the back of the index finger in healthy people, by ultrasound (abstract)"
+palm_epidermis_mm = 0.62
+palm_source = "jones2027oct"
+palm_note = "The palm side's outer layer alone, 0.62 ± 0.10 mm in men and 0.56 ± 0.12 in women, by optical coherence tomography over all digits of 53 people"
+chosen = "No study read measured the deeper layer on the palm side, so it is given the whole thickness of the back's."
+
+[fascia]
+source = "gray1918"
+note = "Page 461: each of the four slips of the palm's fascia is “inserted into the fibrous sheaths of the Flexor tendons”"
+chosen = "So the palm's sheet is carried on over the fingers as the outside of their tendons, sheaths and joint ligaments. The cords that tie the skin of a finger to its bones are not drawn."
+
+# The nails: of the part that shows, from the fold of skin at its root to the finger's tip.
+# Men's means, and the women's (length, breadth, radius) beside them. The atlas's hand is
+# about 183 mm long and these men's 187, and a nail hardly goes with the hand's length
+# (r 0.05 to 0.28), so they are not scaled.
+[nail]
+source = "jung2015nail"
+note = "the means of 150 Korean men, by caliper and radius gauge; the length is along the finger's back, and the breadth straight across between the two grooves"
+thickness_source = "bellinato2023"
+thickness_note = "The mean along the right hand's nail by ultrasound, in 27 healthy people; it differs neither along the nail nor clearly between the sexes"
+fold_depth = 0.25 # how far the fold curves back towards the middle, as a part of the nail's breadth
+chosen = "It is drawn straight lengthwise, for no study read gives that curve, and cut level with the finger's tip. The curve of the fold at its root is judged. Its root, hidden under the fold, is not drawn: its length was not found."
+
+[[nail.other]]
+of = "another study of size"
+source = "shirato2017nail"
+note = "Eighteen Japanese men of 21: thumb 13.7 long and 13.6 broad, index 12.3 and 10.6, middle finger 13.4 and 11.4 mm; by the same method"
+
+[[nail.other]]
+of = "another study of size"
+source = "li2025hand"
+note = "In 320 Chinese men, on the right hand, the index finger's nail was 12.1 long and 10.0 mm broad, the middle finger's 12.0 and 10.5, the ring finger's 11.7 and 9.7"
+
+[[nail.other]]
+of = "another study of thickness"
+source = "wollina2001"
+note = "0.48 mm at the right thumb and 0.40 at the left little finger, by ultrasound in 34 healthy people (abstract)"
+
+[[nail.other]]
+of = "what lies under it"
+source = "shu2026nail"
+note = "The bed between nail and bone: medians of 1.4, 1.2, 1.3, 1.3 and 0.9 mm from the thumb to the little finger, by ultrasound in 210 healthy people, and no less than that is left. The two layers of the nail together read 0.3 mm there, thinner than in the other two studies"
+
+[nail.thumb]
+length = 14.7
+breadth = 15.2
+radius = 11.4
+thickness = 0.48
+bed = 1.4
+women = [14.6, 13.2, 9.6]
+
+[nail.index]
+length = 13.0
+breadth = 12.3
+radius = 8.9
+thickness = 0.47
+bed = 1.2
+women = [12.1, 11.1, 7.4]
+
+[nail.middle]
+length = 13.4
+breadth = 12.6
+radius = 8.8
+thickness = 0.47
+bed = 1.3
+women = [12.6, 11.5, 7.3]
+
+[nail.ring]
+length = 12.4
+breadth = 11.7
+radius = 7.3
+thickness = 0.45
+bed = 1.3
+women = [11.8, 10.7, 6.8]
+
+[nail.little]
+length = 10.5
+breadth = 9.8
+radius = 5.8
+thickness = 0.42
+bed = 0.9
+women = [9.8, 8.8, 5.2]
+
+[shape]
+chosen = "Measured only at the joints: between them the finger is drawn straight from one to the next, from the middle joint to its base as thick as at that joint, and rounded off at the tip, except where the nail holds the skin up. The webs lie at the crease, rounded over 4 mm."

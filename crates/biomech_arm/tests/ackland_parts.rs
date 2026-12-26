@@ -153,7 +153,11 @@ struct Comparison {
 }
 
 fn compare() -> Result<Vec<Comparison>, Box<dyn Error>> {
-    let arm = Arm::atlas_with(Tendon::Rigid, Girdle::Fixed)?;
+    let arm = Arm::assemble_with(
+        common::variant::arm_definition()?,
+        Tendon::Rigid,
+        Girdle::Fixed,
+    )?;
     let table = measurements("a_ackland2008_table1_shoulder_moment_arm_extrema.csv")?;
     let mut out = Vec::new();
     for (muscle, part, line) in PARTS {
@@ -359,16 +363,21 @@ comparison_tests! {
     /// with the one atlas origin). The lines from the lower chest stand off
     /// the still shoulder blade as the arm rises; Ackland's were modelled.
     pectoralis_major_inferior_flexion: "pectoralis major", "inferior", "flexion";
-    /// Passes (OM10: −36.5 against −38.6 mm at 64°, z +0.61).
+    /// Passes (−35.9 against −38.6 mm at 64°, z +0.78; −36.5 before the line
+    /// lay on the chest, issue I23).
     latissimus_dorsi_middle_abduction: "latissimus dorsi", "middle", "coronal-plane abduction";
-    /// Fails, honestly (OM10: −39.1 against −7.8 mm at 30°, z −8.9). The
-    /// line from one point on the trunk pulls the raised arm back far more
-    /// than Ackland's modelled line did; not traced further (data request
-    /// 1.OM10).
+    /// Fails, honestly (−38.4 against −7.8 mm at 30°, z −8.7; −39.1 before
+    /// the line lay on the chest, issue I23, so where it starts is not the
+    /// cause). The tendon ends beside teres major's, 36 to 48 mm below the
+    /// joint, and both pull backwards. For teres major, along a line of the
+    /// specimen's own scapula, Ackland measured 54 mm of extension; for this
+    /// muscle, along a line modelled on one man, 8. The two cannot differ so
+    /// much. Ackland's later review (`hik2019`, abstract) gives both muscles
+    /// prominent leverage in extension. Data request 1.OM10.
     latissimus_dorsi_middle_flexion: "latissimus dorsi", "middle", "flexion";
-    /// Passes (OM10: −36.0 against −38.1 mm at 71°, z +0.59).
+    /// Passes (−36.0 against −38.1 mm at 71°, z +0.60).
     latissimus_dorsi_inferior_abduction: "latissimus dorsi", "inferior", "coronal-plane abduction";
-    /// Fails, honestly (OM10: −38.6 against −10.8 mm at 53°, z −7.9), as
-    /// the middle bundle.
+    /// Fails, honestly (−38.5 against −10.8 mm at 53°, z −7.9), as the
+    /// middle bundle.
     latissimus_dorsi_inferior_flexion: "latissimus dorsi", "inferior", "flexion";
 }

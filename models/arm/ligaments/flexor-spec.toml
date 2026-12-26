@@ -1,0 +1,91 @@
+# The two long flexors on the four fingers, and the vincula that tie them to
+# the bones. Drawings for the dissection view; no calculation reads the result.
+#
+# `tools/meshes/finger_flexors.py` reads this file and the atlas, and writes
+# `finger-flexors.json`. The atlas keeps the superficial flexor in front of
+# the deep one as one cord as far as the middle joint, and lays the deep one
+# on the bone. In a finger the superficial one splits over the first bone,
+# lets the deep one through and closes again behind it (issue I73). From just
+# before the knuckle on, both are therefore laid anew. What no study read
+# gives is marked `chosen`. Lengths are mm; lists run from index to little.
+
+[course]
+source = "gray1918"
+page = 448
+superficialis = "Opposite the bases of the first phalanges each tendon divides into two slips to allow of the passage of the corresponding tendon of the Flexor digitorum profundus; the two slips then reunite and form a grooved channel for the reception of the accompanying tendon of the Flexor digitorum profundus. Finally the tendon divides and is inserted into the sides of the second phalanx about its middle"
+profundus_page = 448
+profundus = "Opposite the first phalanges the tendons pass through the openings in the tendons of the Flexor digitorum sublimis, and are finally inserted into the bases of the last phalanges"
+
+[crossing]
+source = "dinc2021"
+note = "80 fingers of 6 men and 4 women, Table 1, means or medians by finger"
+# From the fingertip: the far edges of A2 and A3 and the near edge of A4, and A3's length. A3's middle is taken to lie on the middle joint.
+tip_a2 = [53.05, 57.66, 57.11, 46.55]
+tip_a3 = [41.59, 45.87, 45.14, 35.43]
+tip_a4 = [34.54, 36.93, 36.93, 30.32]
+a3_long = [2.67, 3.01, 3.18, 2.87]
+# The split lies so far before A2's far edge and before A4's near edge, the crossing so far beyond the split, and is so long.
+split_a2 = [9.31, 10.17, 9.75, 9.66]
+split_a4 = [27.77, 32.90, 29.35, 25.80]
+split_crossing = [10.95, 13.94, 13.25, 11.66]
+crossing_long = [9.62, 9.84, 7.15, 7.12]
+split_insertion = [26.78, 31.65, 28.81, 23.01]
+insertion_long = [7.86, 9.14, 8.08, 7.22]
+insertions_apart = [3.47, 3.82, 3.44, 3.31]
+# The two slips of the superficial flexor, thumb's side and little finger's side, and the deep flexor before the knuckle.
+slip_broad = [[2.71, 2.97], [3.07, 2.92], [2.25, 2.62], [1.74, 2.03]]
+slip_thick = [[0.70, 0.70], [0.89, 0.88], [0.73, 0.72], [0.52, 0.40]]
+deep_broad = [4.88, 5.48, 5.29, 4.11]
+deep_thick = [1.98, 2.16, 1.96, 1.46]
+# A check, not an input: the crossing's near end lies so far beyond A2's far edge, and is so broad.
+check_a2_crossing = [2.76, 5.54, 3.93, 2.51]
+check_crossing_broad = [5.58, 6.43, 5.69, 4.72]
+
+[together]
+source = "klauser2004"
+note = "Both flexors of the middle finger are 3.34 ± 0.29 mm thick together over the A1 pulley, and 3.4 ± 0.27 over A2, across 40 fingers of 20 healthy people by ultrasound (abstract)"
+a1 = 3.34
+check_a2 = 3.4
+
+[from_bone]
+source = "iruretagoiena2023"
+note = "The tendon lies 0.95 mm (quartiles 0.77 to 1.33) from the bone at the A2 pulley, by ultrasound in five cadavers' fingers with whole pulleys; the A4 pulley is taken to hold it as near"
+mm = 0.95
+
+[plate]
+source = "lutter2023"
+thickness = 2.48
+note = "The palmar plate of the middle joint is 2.48 ± 0.48 mm thick, 23 people by MRI: the tendons pass over it"
+
+[deep_insertion]
+source = "katzman1998"
+past_a5 = 7.7
+note = "The deep flexor's insertion begins 7.7 mm beyond the A5 pulley, 31 pulleys (abstract)"
+long = 4.0
+
+[drawing]
+from = 12.0
+over = 9.0
+chosen = "From 12 mm before the knuckle the atlas's cords pass into the new ones over 9 mm. Before the split the superficial flexor is as broad as its two slips together, and as thick as leaves the measured thickness of both for the middle finger; the other fingers' by their deep flexors. It is drawn bent round the deep flexor, as a sheet of even thickness. The deep flexor keeps its size to its insertion, which is drawn 4 mm long. The sizes are means of both sexes, 60 % men's."
+
+[vincula]
+source = "gray1918"
+page = 448
+text = "Within each canal the tendons of the Flexores digitorum sublimis and profundus are connected to each other, and to the phalanges, by slender, tendinous bands, called vincula tendina. There are two sets of these; (a) the vincula brevia, which are two in number in each finger, and consist of triangular bands of fibers, one connecting the tendon of the Flexor digitorum sublimis to the front of the first interphalangeal joint and head of the first phalanx, and the other the tendon of the Flexor digitorum profundus to the front of the second interphalangeal joint and head of the second phalanx; (b) the vincula longa, which connect the under surfaces of the tendons of the Flexor digitorum profundus to those of the subjacent Flexor sublimis after the tendons of the former have passed through the latter"
+
+[vincula.short]
+source = "ichigaya2026"
+note = "In 160 fingers of 11 men and 9 women the short vinculum of the superficial flexor was a cord in 95 and a membrane in 65: a cord in 25, 29, 22 and 19 of 40 from index to little. It reached the palmar plate in 82.5 %"
+shape = ["cord", "cord", "cord", "membrane"]
+cord_broad = 1.5
+membrane_broad = 4.0
+thick = 0.4
+chosen = "Its size was not measured. The cord is drawn 1.5 mm broad and the membrane 4, both 0.4 mm thick, from the crossing to the head of the first bone and the near edge of the plate; the deep flexor's is drawn as the membrane."
+
+[vincula.long]
+source = "shao1995"
+note = "The long vincula vary from none to three for each tendon, in 53 hands (abstract)"
+broad = 0.8
+thick = 0.4
+long = 7.0
+chosen = "One is drawn in each finger, from the far end of the crossing to the under side of the deep flexor. Those of the superficial flexor are not drawn, because no source read says where they lie. The size is a choice."

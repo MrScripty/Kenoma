@@ -1,0 +1,509 @@
+# The nerves' branches into the muscles: courses for the dissection view.
+#
+# `tools/meshes/muscle_nerves.py` reads this file and writes
+# `muscle-nerves.json`. Each branch is laid as the easiest way through the
+# labelled tissue volume from its nerve to its muscle's surface, between the
+# places given here. No calculation reads the result.
+#
+# `into` is the muscle's surface in the atlas; `piece` which of its
+# separate pieces, counted from the thumb's side, where one surface holds
+# several muscles; `[pieces]` has a place in the belly of each.
+# `leaves` and `enters` say where the branch leaves its nerve and where it
+# enters the muscle:
+#   level  mm up from a mark along the humerus or the forearm: one, or two
+#          between which any place will do
+#   share  the same as a share, or two, of the way from one mark to another
+#   onward mm along the nerve from the line between pisiform and hamate's hook,
+#          as a share of `whole`
+#   end    the nerve's end
+#   via    a place it runs through: just outside a bone, so far below a mark
+# What is left out was not found: the branch then leaves or enters where the
+# way is easiest, or, where a `length` is given, where it comes out so long.
+# `kind` is `measured` for a mean the source prints, `derived` for one worked
+# out from it, `chosen` for the rest.
+
+supply = "gray1918"
+
+# --- the musculocutaneous nerve's -------------------------------------------
+
+[[branch]]
+id = "nerve_to_coracobrachialis"
+name = "Nerve to coracobrachialis"
+parent = "musculocutaneous"
+into = "FJ1488"
+enters = { share = 0.13, of = ["coracoid_tip", "medial_epicondyle"], kind = "measured", source = "ozturk2005", note = "the first twig enters 0.13 of the way from the coracoid to the medial epicondyle, 42 arms (abstract)" }
+
+[[branch]]
+id = "nerve_to_biceps_short"
+name = "Nerve to biceps, short head"
+parent = "musculocutaneous"
+into = "FJ1512"
+leaves = { share = 0.371, of = ["coracoid_tip", "lateral_epicondyle"], kind = "measured", source = "cambonbinder2015", note = "the first branch to biceps leaves 37.1 % of the way from the coracoid to the lateral epicondyle, 16 arms (abstract)" }
+enters = { share = 0.464, of = ["coracoid_tip", "lateral_epicondyle"], kind = "derived", source = "cambonbinder2015", note = "half way between that and the last twig's entry at 55.7 %" }
+
+[[branch]]
+id = "nerve_to_biceps_long"
+name = "Nerve to biceps, long head"
+parent = "nerve_to_biceps_short"
+into = "FJ1478"
+leaves = { middle = true, kind = "described", source = "yang1995", note = "one branch that forks for the two heads in 20 of 24 arms (abstract); where it forks is chosen, half way" }
+enters = { share = 0.464, of = ["coracoid_tip", "lateral_epicondyle"], kind = "derived", source = "cambonbinder2015", note = "half way between the first branch's leaving at 37.1 % and the last twig's entry at 55.7 %" }
+
+[[branch]]
+id = "nerve_to_brachialis"
+name = "Nerve to brachialis"
+parent = "musculocutaneous"
+into = "FJ1486"
+leaves = { share = 0.517, of = ["coracoid_tip", "lateral_epicondyle"], kind = "measured", source = "cambonbinder2015", note = "the first branch to brachialis leaves 51.7 % of the way from the coracoid to the lateral epicondyle, 16 arms (abstract)" }
+enters = { share = 0.605, of = ["coracoid_tip", "lateral_epicondyle"], kind = "derived", source = "cambonbinder2015", note = "half way between that and the last twig's entry at 69.3 %" }
+
+# --- the axillary nerve's ---------------------------------------------------
+
+[[branch]]
+id = "axillary_anterior"
+name = "Axillary nerve: front branch, to the deltoid's front part"
+parent = "axillary"
+into = "FJ1468"
+page = 934
+leaves = { station = "quadrangular space, round the surgical neck", kind = "described", source = "loukas2009", note = "the axillary nerve splits in two within the quadrangular space in 65 % of 100 shoulders; its front branch supplied the front part in all (abstract)" }
+via = { round = "humerus", below = "acromion_edge", mm = 60.0, kind = "measured", source = "gulihar2008", note = "it winds round the bone's outer side under the deltoid, 60 (SD 6) mm below the acromion's outer edge, 30 shoulders with the arm hanging" }
+
+[[branch]]
+id = "nerve_to_deltoid_middle"
+name = "Nerve to the deltoid's middle part"
+parent = "axillary_anterior"
+into = "FJ1467"
+leaves = { middle = true, kind = "described", source = "loukas2009", note = "the front branch supplied the middle part in all of 100 shoulders (abstract); where it leaves is chosen" }
+
+[[branch]]
+id = "nerve_to_deltoid_back"
+name = "Axillary nerve: back branch, to the deltoid's back part"
+parent = "axillary"
+into = "FJ1513"
+leaves = { station = "quadrangular space, round the surgical neck", kind = "described", source = "loukas2009", note = "the back branch supplied the back part in 90 % of 100 shoulders (abstract)" }
+
+[[branch]]
+id = "nerve_to_teres_minor"
+name = "Nerve to teres minor"
+parent = "axillary"
+into = "FJ1508"
+leaves = { station = "quadrangular space, round the surgical neck", kind = "described", source = "ball2003", note = "always from the back branch, which parts below the socket's six o'clock (19 shoulders, abstract)" }
+length = { mm = 28.0, kind = "derived", source = "ball2003", note = "10 mm of the back branch and 18 of its own to the muscle's lower border (abstract)" }
+
+# --- to pectoralis major ----------------------------------------------------
+
+[[branch]]
+id = "nerve_to_pectoralis_abdominal"
+name = "Medial pectoral nerve: branch to pectoralis major's lowest part"
+parent = "medial_pectoral"
+into = "FJ1446"
+
+# --- the radial nerve's, in the arm -----------------------------------------
+
+[[branch]]
+id = "nerve_to_triceps_long"
+name = "Nerve to triceps, long head"
+parent = "radial"
+into = "FJ1479"
+leaves = { share = 0.22, of = ["acromial_angle", "epicondyles"], kind = "measured", source = "mombellet2026", note = "0.22 of the way from the acromion's back corner to the line between the epicondyles, 30 arms of 11 women and 4 men" }
+length = { mm = 45.0, kind = "derived", source = "mombellet2026", note = "it forks 18 mm on, and the first of the two enters after another 27" }
+diameter = { mm = 2.3, source = "mombellet2026" }
+
+[[branch]]
+id = "nerve_to_triceps_medial_upper"
+name = "Nerve to triceps, medial head: upper branch"
+parent = "radial"
+into = "FJ1480"
+leaves = { share = 0.30, of = ["acromial_angle", "epicondyles"], kind = "measured", source = "mombellet2026", note = "0.30 of the way from the acromion's back corner to the line between the epicondyles, 30 arms" }
+length = { mm = 75.0, kind = "measured", source = "mombellet2026", note = "75 (SD 15) mm to the head's upper end, by the more direct of its two divisions" }
+
+[[branch]]
+id = "nerve_to_triceps_lateral"
+name = "Nerve to triceps, lateral head"
+parent = "radial"
+into = "FJ1477"
+leaves = { share = 0.30, of = ["acromial_angle", "epicondyles"], kind = "measured", source = "mombellet2026", note = "0.30 of the way from the acromion's back corner to the line between the epicondyles, 30 arms" }
+length = { mm = 40.0, kind = "measured", source = "mombellet2026", note = "40 (SD 11) mm" }
+diameter = { mm = 1.15, source = "mombellet2026" }
+
+[[branch]]
+id = "nerve_to_triceps_medial_lower"
+name = "Nerve to triceps, medial head: lower branch"
+parent = "radial"
+into = "FJ1480"
+leaves = { share = 0.36, of = ["acromial_angle", "epicondyles"], kind = "measured", source = "mombellet2026", note = "0.36 of the way from the acromion's back corner to the line between the epicondyles, 30 arms" }
+enters = { from = "epicondyles", along = "humerus", mm = 68.0, kind = "measured", source = "mombellet2026", note = "68 (SD 19) mm above the line between the epicondyles" }
+diameter = { mm = 1.9, source = "mombellet2026" }
+
+[[branch]]
+id = "nerve_to_anconeus"
+name = "Nerve to anconeus"
+parent = "nerve_to_triceps_medial_lower"
+into = "FJ1485"
+leaves = { end = true, kind = "described", source = "mombellet2026", note = "the same branch runs on within the medial head, 68 (SD 19) mm of its 194" }
+pierces = ["triceps_medial"]
+diameter = { mm = 1.1, source = "mombellet2026" }
+
+[[branch]]
+id = "radial_twig_to_brachialis"
+name = "Radial nerve's twig to brachialis"
+parent = "radial"
+into = "FJ1486"
+leaves = { from = "epicondyles", along = "humerus", mm = [35.0, 92.0], kind = "derived", source = "caetano2020rb", note = "between the septum, which the nerve crosses 92 mm above the elbow's line (30 arms of men), and the branch to brachioradialis; a twig was there in 9 of 16 arms in one study (delepeleere2026) and 4 of 30 in this one" }
+
+# --- the radial nerve's, at the elbow ---------------------------------------
+
+[[branch]]
+id = "nerve_to_brachioradialis"
+name = "Nerve to brachioradialis"
+parent = "radial"
+into = "FJ1487"
+leaves = { from = "lateral_epicondyle", along = "humerus", mm = 35.0, kind = "derived", source = "abrams1997", note = "its muscle lies 97.2 mm along the nerve from a point 100 mm above the lateral epicondyle (20 fresh arms, abstract); less the branch's 32 mm" }
+length = { mm = 32.0, kind = "measured", source = "caetano2020rb", note = "32 (SD 8) mm, 30 arms of men" }
+
+[[branch]]
+id = "nerve_to_ecrl"
+name = "Nerve to extensor carpi radialis longus"
+parent = "radial"
+into = "FJ1490"
+leaves = { from = "lateral_epicondyle", along = "humerus", mm = 20.0, kind = "chosen", source = "caetano2020rb", note = "it left before the nerve divides, 12 mm above the elbow's line, in 26 of 30 arms, and after the branch to brachioradialis; half way between the two is drawn" }
+length = { mm = 32.0, kind = "measured", source = "caetano2020rb", note = "32 (SD 10) mm" }
+
+[[branch]]
+id = "nerve_to_ecrb"
+name = "Nerve to extensor carpi radialis brevis"
+parent = "posterior_interosseous"
+into = "FJ1489"
+leaves = { start = true, kind = "described", source = "caetano2020rb", note = "from the deep branch in 14 of 30 arms, the superficial one in 12 and the nerve itself in 4: drawn from where the two part" }
+length = { mm = 45.0, kind = "measured", source = "caetano2020rb", note = "45 (SD 25) mm" }
+
+[[branch]]
+id = "nerve_to_supinator"
+name = "Nerve to supinator"
+parent = "posterior_interosseous"
+into = "FJ1505"
+length = { mm = 10.0, kind = "measured", source = "caetano2020rb", note = "10 (SD 8) mm; two to five branches, of which one is drawn" }
+
+# --- the posterior interosseous nerve's -------------------------------------
+
+[[branch]]
+id = "nerve_to_extensor_digitorum"
+name = "Nerve to extensor digitorum"
+parent = "posterior_interosseous"
+into = "FJ1492"
+leaves = { from = "lateral_epicondyle", along = "forearm", mm = -80.0, kind = "measured", source = "elgafy2000", note = "the nerve breaks up 80 (SD 16) mm from the lateral epicondyle, 30 arms (abstract)" }
+length = { mm = 40.0, kind = "measured", source = "melamed2022", note = "a branch 40 mm long in 12 of 14 arms (abstract)" }
+
+[[branch]]
+id = "nerve_to_ecu"
+name = "Nerve to extensor carpi ulnaris"
+parent = "posterior_interosseous"
+into = "FJ1472"
+leaves = { from = "lateral_epicondyle", along = "forearm", mm = -80.0, kind = "measured", source = "elgafy2000", note = "the nerve breaks up 80 (SD 16) mm from the lateral epicondyle, 30 arms (abstract)" }
+
+[[branch]]
+id = "nerve_to_extensor_digiti_minimi"
+name = "Nerve to extensor digiti minimi"
+parent = "posterior_interosseous"
+into = "FJ1491"
+leaves = { from = "lateral_epicondyle", along = "forearm", mm = -80.0, kind = "measured", source = "elgafy2000", note = "the nerve breaks up 80 (SD 16) mm from the lateral epicondyle, 30 arms (abstract)" }
+
+[[branch]]
+id = "nerve_to_abductor_pollicis_longus"
+name = "Nerve to abductor pollicis longus"
+parent = "posterior_interosseous"
+into = "FJ1484"
+leaves = { from = "lateral_epicondyle", along = "forearm", mm = -80.0, kind = "measured", source = "elgafy2000", note = "the nerve breaks up 80 (SD 16) mm from the lateral epicondyle; its sixth branch goes to this muscle and extensor pollicis brevis (abstract)" }
+
+[[branch]]
+id = "nerve_to_extensor_pollicis_longus"
+name = "Nerve to extensor pollicis longus"
+parent = "posterior_interosseous_terminal"
+into = "FJ1495"
+leaves = { from = "lateral_epicondyle", along = "forearm", mm = -101.0, kind = "measured", source = "elgafy2000", note = "the deep branch forks 101 (SD 32) mm beyond the lateral epicondyle, and both limbs supply it (abstract)" }
+
+[[branch]]
+id = "nerve_to_extensor_pollicis_brevis"
+name = "Nerve to extensor pollicis brevis"
+parent = "posterior_interosseous_terminal"
+into = "FJ1494"
+leaves = { from = "lateral_epicondyle", along = "forearm", mm = -101.0, kind = "measured", source = "elgafy2000", note = "the deep branch forks 101 (SD 32) mm beyond the lateral epicondyle; its outer limb goes here (abstract)" }
+
+[[branch]]
+id = "nerve_to_extensor_indicis"
+name = "Nerve to extensor indicis"
+parent = "posterior_interosseous_terminal"
+into = "FJ1493"
+leaves = { from = "lateral_epicondyle", along = "forearm", mm = -109.0, kind = "measured", source = "wangpj2017", note = "109.0 (SD 14.7) mm beyond the lateral epicondyle" }
+enters = { from = "radial_styloid_tip", along = "forearm", mm = 95.0, sd = 23.0, kind = "measured", source = "wangpj2017", note = "95 (SD 23) mm above the radial styloid; the atlas's muscle begins lower, at 72, and it is drawn there" }
+diameter = { mm = 1.16, source = "wangpj2017" }
+
+# --- the median nerve's -----------------------------------------------------
+
+[[branch]]
+id = "nerve_to_pronator_teres"
+name = "Nerve to pronator teres"
+parent = "median"
+into = "FJ1474"
+leaves = { from = "epicondyles", along = "humerus", mm = 20.0, kind = "derived", source = "caetano2020median", note = "from 68 mm above the elbow's line to 28 below it, 20 arms of men: the middle of that" }
+length = { mm = 36.0, kind = "measured", source = "tubbs2011pt", note = "36 mm on average, 20 arms (abstract); caetano2020median has 40" }
+diameter = { mm = 1.5, source = "tubbs2011pt" }
+
+[[branch]]
+id = "nerve_to_pronator_teres_deep"
+name = "Nerve to pronator teres, deep head"
+parent = "median"
+into = "FJ1516"
+leaves = { station = "between the heads of pronator teres", kind = "described", source = "bertelli2021median", note = "a second, further branch supplies the deep head (20 arms, abstract); it is drawn from where the nerve passes between the heads" }
+
+[[branch]]
+id = "nerve_to_flexor_carpi_radialis"
+name = "Nerve to flexor carpi radialis"
+parent = "median"
+into = "FJ1496"
+enters = { share = 0.25, of = ["epicondyles", "styloids"], kind = "measured", source = "won2010", note = "in the third tenth of the forearm, 23 bodies (abstract)" }
+length = { mm = 35.4, kind = "derived", source = "utrapat2025", note = "32.8 (SD 7.4) mm here and 38 in caetano2020median: their mean" }
+diameter = { mm = 1.5, source = "caetano2020median" }
+
+[[branch]]
+id = "nerve_to_palmaris_longus"
+name = "Nerve to palmaris longus"
+parent = "median"
+into = "FJ1502"
+enters = { share = 0.25, of = ["epicondyles", "styloids"], kind = "measured", source = "won2010", note = "in the third tenth of the forearm, 23 bodies (abstract)" }
+length = { mm = 30.1, kind = "derived", source = "utrapat2025", note = "23.2 (SD 7.5) mm here and 37 in caetano2020median: their mean" }
+diameter = { mm = 1.4, source = "caetano2020median" }
+
+[[branch]]
+id = "nerve_to_fds_upper"
+name = "Nerve to flexor digitorum superficialis: upper branch"
+parent = "median"
+into = "FJ1475"
+enters = { share = 0.197, of = ["epicondyles", "styloids"], kind = "measured", source = "ye2011", note = "19.7 % of the way down the forearm, 46 arms (abstract)" }
+length = { mm = 23.9, kind = "measured", source = "utrapat2025", note = "23.9 (SD 7.7) mm" }
+
+[[branch]]
+id = "nerve_to_fds_lower"
+name = "Nerve to flexor digitorum superficialis: lower branch"
+parent = "median"
+into = "FJ1499"
+enters = { share = 0.316, of = ["epicondyles", "styloids"], kind = "measured", source = "ye2011", note = "31.6 % of the way down the forearm, 46 arms (abstract); that this one is the outer head's is chosen" }
+length = { mm = 21.0, kind = "measured", source = "utrapat2025", note = "21.0 (SD 7.5) mm" }
+
+[[branch]]
+id = "nerve_to_fdp_median"
+name = "Nerve to flexor digitorum profundus, thumb's half"
+parent = "anterior_interosseous"
+into = "FJ1497"
+leaves = { from = "epicondyles", along = "forearm", mm = -73.0, kind = "measured", source = "walch2025", note = "73 (SD 17) mm beyond the line between the epicondyles" }
+enters = { share = 0.367, of = ["epicondyles", "styloids"], kind = "derived", source = "hwang2007", note = "at a third and at two fifths of the forearm, 21 forearms (abstract): half way between" }
+
+[[branch]]
+id = "nerve_to_flexor_pollicis_longus"
+name = "Nerve to flexor pollicis longus"
+parent = "anterior_interosseous"
+into = "FJ1498"
+leaves = { from = "epicondyles", along = "forearm", mm = -83.0, kind = "measured", source = "walch2025", note = "83 (SD 9) mm beyond the line between the epicondyles" }
+enters = { share = [0.30, 0.40], of = ["epicondyles", "styloids"], kind = "measured", source = "jeon2022", note = "most between 30 and 40 % of the way down the forearm, 30 bodies (abstract)" }
+
+# --- the ulnar nerve's ------------------------------------------------------
+
+[[branch]]
+id = "nerve_to_fcu_upper"
+name = "Nerve to flexor carpi ulnaris: upper branch"
+parent = "ulnar"
+into = "FJ1473"
+leaves = { from = "medial_epicondyle", along = "forearm", mm = -14.0, kind = "measured", source = "paulos2015", note = "the first branch leaves 14 mm beyond the medial epicondyle, 20 arms (abstract)" }
+
+[[branch]]
+id = "nerve_to_fcu_lower"
+name = "Nerve to flexor carpi ulnaris: lower branch"
+parent = "ulnar"
+into = "FJ1518"
+enters = { share = 0.25, of = ["epicondyles", "styloids"], kind = "measured", source = "won2010", note = "in the third tenth of the forearm, 23 bodies (abstract); that this one is the ulnar head's is chosen" }
+
+[[branch]]
+id = "nerve_to_fdp_ulnar"
+name = "Nerve to flexor digitorum profundus, little finger's half"
+parent = "ulnar"
+into = "FJ1497"
+leaves = { from = "medial_epicondyle", along = "forearm", mm = -50.0, kind = "measured", source = "paulos2015", note = "50 mm beyond the medial epicondyle, 20 arms (abstract)" }
+enters = { share = 0.265, of = ["epicondyles", "styloids"], kind = "measured", source = "hwang2007", note = "26.5 % of the way down the forearm, 21 forearms (abstract)" }
+
+# --- in the hand: the median nerve's ----------------------------------------
+
+[[branch]]
+id = "nerve_to_abductor_pollicis_brevis"
+name = "Nerve to abductor pollicis brevis"
+parent = "median_recurrent"
+into = "FJ1483"
+leaves = { end = true, kind = "described", source = "mumford1987", note = "one trunk with a branch to each of the three muscles in 9 of 20 hands, and to this one and opponens alone in 6 (abstract)" }
+
+[[branch]]
+id = "nerve_to_opponens_pollicis"
+name = "Nerve to opponens pollicis"
+parent = "median_recurrent"
+into = "FJ1501"
+leaves = { end = true, kind = "described", source = "mumford1987", note = "one trunk with a branch to each of the three muscles in 9 of 20 hands, and to this one and the abductor alone in 6 (abstract)" }
+
+[[branch]]
+id = "nerve_to_flexor_pollicis_brevis"
+name = "Nerve to flexor pollicis brevis, superficial head"
+parent = "median_recurrent"
+into = "FJ1514"
+leaves = { end = true, kind = "described", source = "mumford1987", note = "one trunk with a branch to each of the three muscles in 9 of 20 hands (abstract)" }
+
+[[branch]]
+id = "nerve_to_lumbrical_1"
+name = "Nerve to the first lumbrical"
+parent = "digital_index_radial"
+into = "FJ1510"
+piece = 1
+
+[[branch]]
+id = "nerve_to_lumbrical_2"
+name = "Nerve to the second lumbrical"
+parent = "common_digital_index_middle"
+into = "FJ1510"
+piece = 2
+
+# --- in the hand: the ulnar nerve's deep branch -----------------------------
+#
+# `onward` is measured from the line between the pisiform and the hamate's
+# hook, as in `garnier2026`. The drawn nerve takes a shorter way to its end,
+# between the adductor's two heads, than theirs, whose branches to those heads
+# left 53 and 54 mm on. So a branch leaves at the same share of the way.
+
+[[branch]]
+id = "nerve_to_abductor_digiti_minimi"
+name = "Nerve to abductor digiti minimi"
+parent = "ulnar_deep"
+into = "FJ1466"
+leaves = { onward = 2.0, whole = 53.5, kind = "derived", source = "garnier2026", note = "2 (SD 4) mm from that line, 19 hands; the branch is 16 (SD 4) mm long there" }
+diameter = { mm = 1.0, source = "garnier2026" }
+
+[[branch]]
+id = "nerve_to_flexor_digiti_minimi"
+name = "Nerve to flexor digiti minimi brevis"
+parent = "ulnar_deep"
+into = "FJ1470"
+leaves = { onward = 10.0, whole = 53.5, kind = "derived", source = "garnier2026", note = "10 (SD 6) mm from that line, 19 hands; the branch is 12 (SD 5) mm long there" }
+diameter = { mm = 0.9, source = "garnier2026" }
+
+[[branch]]
+id = "nerve_to_opponens_digiti_minimi"
+name = "Nerve to opponens digiti minimi"
+parent = "ulnar_deep"
+into = "FJ1482"
+leaves = { onward = 18.0, whole = 53.5, kind = "derived", source = "garnier2026", note = "18 (SD 9) mm from that line, 19 hands; the branch is 14 (SD 6) mm long there" }
+diameter = { mm = 0.9, source = "garnier2026" }
+
+[[branch]]
+id = "nerve_to_palmar_interosseus_3"
+name = "Nerve to the third palmar interosseus"
+parent = "ulnar_deep"
+into = "FJ1511"
+piece = 3
+leaves = { onward = 24.0, whole = 53.5, kind = "derived", source = "garnier2026", note = "24 (SD 6) mm from that line, 19 hands; it shares a trunk with the fourth lumbrical's in 18 hands; the branch is 19 (SD 7) mm long there" }
+diameter = { mm = 0.9, source = "garnier2026" }
+
+[[branch]]
+id = "nerve_to_lumbrical_4"
+name = "Nerve to the fourth lumbrical"
+parent = "ulnar_deep"
+into = "FJ1510"
+piece = 4
+leaves = { onward = 25.0, whole = 53.5, kind = "derived", source = "garnier2026", note = "25 (SD 7) mm from that line, 19 hands; it shares a trunk with the third palmar interosseus's in 18 hands; the branch is 27 (SD 10) mm long there" }
+diameter = { mm = 0.5, source = "garnier2026" }
+
+[[branch]]
+id = "nerve_to_dorsal_interosseus_4"
+name = "Nerve to the fourth dorsal interosseus"
+parent = "ulnar_deep"
+into = "FJ1509"
+piece = 4
+leaves = { onward = 29.0, whole = 53.5, kind = "derived", source = "garnier2026", note = "29 (SD 4) mm from that line, 19 hands; the branch is 16 (SD 4) mm long there" }
+diameter = { mm = 1.1, source = "garnier2026" }
+
+[[branch]]
+id = "nerve_to_palmar_interosseus_2"
+name = "Nerve to the second palmar interosseus"
+parent = "ulnar_deep"
+into = "FJ1511"
+piece = 2
+leaves = { onward = 32.0, whole = 53.5, kind = "derived", source = "garnier2026", note = "32 (SD 4) mm from that line, 19 hands; it shares a trunk with the third lumbrical's in 18 hands; the branch is 16 (SD 7) mm long there" }
+diameter = { mm = 0.9, source = "garnier2026" }
+
+[[branch]]
+id = "nerve_to_lumbrical_3"
+name = "Nerve to the third lumbrical"
+parent = "ulnar_deep"
+into = "FJ1510"
+piece = 3
+leaves = { onward = 33.0, whole = 53.5, kind = "derived", source = "garnier2026", note = "33 (SD 6) mm from that line, 19 hands; it shares a trunk with the second palmar interosseus's in 18 hands; the branch is 30 (SD 10) mm long there" }
+diameter = { mm = 0.5, source = "garnier2026" }
+
+[[branch]]
+id = "nerve_to_dorsal_interosseus_3"
+name = "Nerve to the third dorsal interosseus"
+parent = "ulnar_deep"
+into = "FJ1509"
+piece = 3
+leaves = { onward = 34.0, whole = 53.5, kind = "derived", source = "garnier2026", note = "34 (SD 4) mm from that line, 19 hands; the branch is 15 (SD 4) mm long there" }
+diameter = { mm = 0.7, source = "garnier2026" }
+
+[[branch]]
+id = "nerve_to_dorsal_interosseus_2"
+name = "Nerve to the second dorsal interosseus"
+parent = "ulnar_deep"
+into = "FJ1509"
+piece = 2
+leaves = { onward = 42.0, whole = 53.5, kind = "derived", source = "garnier2026", note = "42 (SD 8) mm from that line, 19 hands; the branch is 15 (SD 4) mm long there" }
+diameter = { mm = 0.8, source = "garnier2026" }
+
+[[branch]]
+id = "nerve_to_palmar_interosseus_1"
+name = "Nerve to the first palmar interosseus"
+parent = "ulnar_deep"
+into = "FJ1511"
+piece = 1
+leaves = { onward = 45.0, whole = 53.5, kind = "derived", source = "garnier2026", note = "45 (SD 6) mm from that line, 19 hands; the branch is 13 (SD 4) mm long there" }
+diameter = { mm = 0.8, source = "garnier2026" }
+
+[[branch]]
+id = "nerve_to_adductor_pollicis_oblique"
+name = "Nerve to adductor pollicis, oblique head"
+parent = "ulnar_deep"
+into = "FJ1481"
+leaves = { onward = 53.0, whole = 53.5, kind = "derived", source = "garnier2026", note = "53 (SD 7) mm from that line, 19 hands; the branch is 10 (SD 5) mm long there" }
+diameter = { mm = 1.1, source = "garnier2026" }
+
+[[branch]]
+id = "nerve_to_adductor_pollicis_transverse"
+name = "Nerve to adductor pollicis, transverse head"
+parent = "ulnar_deep"
+into = "FJ1515"
+leaves = { onward = 54.0, whole = 53.5, kind = "derived", source = "garnier2026", note = "54 (SD 8) mm from that line, 19 hands; the branch is 9 (SD 4) mm long there" }
+diameter = { mm = 0.8, source = "garnier2026" }
+
+[[branch]]
+id = "nerve_to_flexor_pollicis_brevis_deep"
+name = "Nerve to flexor pollicis brevis, deep head"
+parent = "ulnar_deep"
+into = "FJ1469"
+leaves = { onward = 58.0, whole = 53.5, kind = "derived", source = "garnier2026", note = "58 (SD 7) mm from that line, 19 hands; it was there in 15 of the 19; the branch is 16 (SD 4) mm long there" }
+diameter = { mm = 0.8, source = "garnier2026" }
+
+[[branch]]
+id = "nerve_to_dorsal_interosseus_1"
+name = "Nerve to the first dorsal interosseus"
+parent = "ulnar_deep"
+into = "FJ1509"
+piece = 1
+leaves = { onward = 62.0, whole = 53.5, kind = "derived", source = "garnier2026", note = "62 (SD 7) mm from that line, 19 hands; the branch is 14 (SD 5) mm long there" }
+diameter = { mm = 1.0, source = "garnier2026" }
+
+[pieces]
+FJ1510 = [[-286.0, -137.0, 735.0], [-269.0, -140.0, 728.0], [-250.0, -137.0, 735.0], [-235.0, -141.0, 738.0]]
+FJ1509 = [[-287.0, -130.0, 750.0], [-273.0, -130.0, 736.0], [-256.0, -126.0, 744.0], [-240.0, -130.0, 744.0]]
+FJ1511 = [[-278.0, -135.0, 738.0], [-251.0, -135.0, 741.0], [-237.0, -136.0, 749.0]]

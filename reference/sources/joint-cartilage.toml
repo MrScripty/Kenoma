@@ -1,0 +1,71 @@
+# Sources read for the drawn cartilage of the shoulder, the wrist and the hand.
+
+[waszczykowski2023]
+citation = "Waszczykowski M, Podgorski M, Fabis-Strobin A, Waszczykowska E (2023). Three-dimensional quantitative magnetic resonance imaging cartilage evaluation of the hand joints of systemic sclerosis patients: a novel insight on hand osteoarthritis pathogenesis - preliminary report. Journal of Clinical Medicine 12(23):7247."
+doi = "10.3390/jcm12237247"
+url = "https://doi.org/10.3390/jcm12237247"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Ten healthy controls beside patients, 3-D MRI. From cortex to cortex across each finger joint, so both layers together, the mean of three places. Controls, mm (SD): thumb end 0.8 (0.1), knuckle 1.1 (0.1); index end 0.8 (0.1), middle joint 0.9 (0.2), knuckle 1.5 (0.3); middle finger 0.7 (0.2), 0.8 (0.1), 1.1 (0.1); ring 0.9 (0.1), 0.8 (0.4), 1.1 (0.2); little 0.8 (0.2), 0.8 (0.1), 1.0 (0.2). Thickness of the finger layers that are drawn. The controls' sexes were not found in the text."
+
+[abrar2020]
+citation = "Abrar DB, Schleich C, Nebelung S, Frenken M, Ullrich T, Radke KL, Antoch G, Vordenbaeumen S, Brinks R, Schneider M, Ostendorf B, Sewerin P (2020). Proteoglycan loss in the articular cartilage is associated with severity of joint inflammation in psoriatic arthritis - a compositional magnetic resonance imaging study. Arthritis Research & Therapy 22:124."
+doi = "10.1186/s13075-020-02219-7"
+url = "https://doi.org/10.1186/s13075-020-02219-7"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "17 patients with active psoriatic arthritis, MRI. Both layers together: knuckles 1.07 (SD 0.30), middle joints 0.71 (0.23), end joints 0.57 (0.22) mm. Patients, so a check on waszczykowski2023 only."
+
+[hollenbeck2026]
+citation = "Hollenbeck JFM, Castro RR, Mukohara S, Perleberg TD, Viola R, et al. (2026). The effect of retrograde intramedullary nail entry at the metacarpal head on metacarpophalangeal joint contact mechanics. Journal of Hand Surgery Global Online 8:100951."
+doi = "10.1016/j.jhsg.2026.100951"
+url = "https://doi.org/10.1016/j.jhsg.2026.100951"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Five unpaired fresh hands, 3 F and 2 M, 35 to 64 years, laser scans. Cartilage of the untouched metacarpal heads, thumb to little finger: 274.2 (SD 62.0), 340.7 (59.3), 379.5 (50.3), 287.9 (16.5), 238.4 (51.3) mm2. Contact in full extension under 100 N: 56.5, 71.1, 78.3, 72.5, 44.0 mm2. With faymonville2017 sets how far past the closest place the drawn layers reach."
+
+[faymonville2017]
+citation = "Faymonville C, Gausepohl T, Mueller LP, Hackl M (2017). The size and proportion of the interphalangeal finger joints: an anatomic study [German]. Handchirurgie, Mikrochirurgie, Plastische Chirurgie 49(3):181-184."
+doi = "10.1055/s-0043-115110"
+url = "https://doi.org/10.1055/s-0043-115110"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "117 joints of 30 embalmed hands (sexes not in the abstract). Middle joints: head 92.5, base 52.4 mm2; end joints: head 56.1, base 30.9 mm2. No spread in the abstract. With hollenbeck2026 sets how far past the closest place the drawn layers reach."
+
+[kovler2004]
+citation = "Kovler M, Lundon K, McKee N, Agur A (2004). The human first carpometacarpal joint: osteoarthritic degeneration and 3-dimensional modeling. Journal of Hand Therapy 17(4):393-400."
+doi = "10.1197/j.jht.2004.07.001"
+url = "https://doi.org/10.1197/j.jht.2004.07.001"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "14 mildly worn embalmed joints, digitised. Trapezium 197 mm2 in men and 160 in women; first metacarpal 239 and 184 mm2. A check on the size of the first metacarpal's layer."
+
+[geissler2012]
+citation = "Geissler WB, Adams JE, Bindra RR, Lanzinger WD, Slutsky DJ (2012). Scaphoid fractures: what's hot, what's not. Journal of Bone and Joint Surgery (American) 94(2):169-181."
+doi = "10.2106/jbjs.942icl"
+url = "https://doi.org/10.2106/jbjs.942icl"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Review: approximately 80 % of the scaphoid is covered by cartilage. It names no measurement in the abstract. A check on the size of the scaphoid's layer."
+
+[mansat2013]
+citation = "Mansat P, Bonnevialle N (2013). Morphology of the normal and arthritic glenoid. European Journal of Orthopaedic Surgery & Traumatology 23(3):287-299."
+doi = "10.1007/s00590-012-1115-8"
+url = "https://doi.org/10.1007/s00590-012-1115-8"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Review: the socket's cartilage has 28 % of the area of the head's. A check on the drawn layers."

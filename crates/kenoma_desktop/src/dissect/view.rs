@@ -186,12 +186,13 @@ fn meets_box(origin: Vec3, direction: Vec3, low: Vec3, high: Vec3) -> bool {
     a.min(b).max_element() <= a.max(b).min_element()
 }
 
-/// The box round the arm, without the trunk and without the structures whose
-/// shapes are `stale`: those are left as they were before the joints moved.
+/// The box round the arm, without the trunk, without the coverings, which go
+/// on over it, and without the structures whose shapes are `stale`: those are left as they were before the joints moved.
 /// `None` when nothing remains.
 fn bounds(catalogue: &Catalogue, stale: &[bool]) -> Option<(Vec3, Vec3)> {
     let arm = catalogue.structures.iter().zip(stale);
-    arm.filter(|(s, stale)| s.region != Region::Trunk && !**stale)
+    let covers = |s: &Structure| matches!(s.system, System::Skin | System::Fat | System::Fascia);
+    arm.filter(|(s, stale)| s.region != Region::Trunk && !covers(s) && !**stale)
         .map(|(s, _)| (s.low, s.high))
         .reduce(|(low, high), (l, h)| (low.min(l), high.max(h)))
 }
@@ -566,6 +567,9 @@ impl Dissection {
         // borders show. The steps mean nothing.
         let base = if structure.system == System::Muscle {
             base.scaled(0.55 + 0.8 * (index as f32 * 0.618_034).fract())
+        } else if structure.system == System::Skin && structure.region != Region::Along {
+            // A nail, paler than the skin it lies in.
+            mix(base.scaled(1.3), Rgba::WHITE, 0.15)
         } else {
             base
         };
@@ -1161,9 +1165,9 @@ impl Dissection {
         ui.add_space(8.0);
         ui.strong("Not here yet");
         ui.label(
-            "The skin, fat and fascia of the fingers and of the back; the ligaments of the \
-             wrist and of the breastbone's end of the collar bone; the shoulder's and the hand's \
-             joint cartilage; bursae; the nerves' branches inside the muscles; the lymph vessels.",
+            "The wall of the belly and its skin; the bursae between the \
+             shoulder blade and the chest; the nerves' branches inside the muscles; the lymph \
+             vessels.",
         );
         if !self.catalogue.unseen_muscles.is_empty() {
             ui.label(format!(
@@ -1311,6 +1315,16 @@ impl Dissection {
                     ui.weak(note.as_str());
                 }
             });
+        }
+        let branches = self.catalogue.enter(&muscle.id);
+        if !branches.is_empty() {
+            ui.weak("Their branches into it:");
+        }
+        for branch in branches {
+            let name = self.catalogue.structures[branch].name.as_str();
+            if ui.link(name).clicked() {
+                chosen = Some(branch);
+            }
         }
         egui::CollapsingHeader::new("Source: its nerve supply")
             .id_salt(("dissect-supply", &muscle.id))

@@ -1079,3 +1079,53 @@ verified = "2026-12-25"
 licence = "closed"
 licence_class = "closed"
 notes = "Used for where the accessory nerve goes under trapezius (models/arm/nerves/shoulder-spec.toml, tools/meshes/shoulder_nerves.py): at the muscle's front edge 49.8 SD 5.9 mm above the clavicle, having crossed the posterior triangle on levator scapulae over 34.7 SD 6.3 mm. The abstract does not give the number or the sex of the donors."
+
+[schusterman2018]
+citation = "Schusterman MA, Jindal R, Unadkat JV, Spiess AM (2018). Lateral branch of the thoracodorsal nerve (LaT branch) transfer for biceps reinnervation. Plast Reconstr Surg Glob Open 6(3):e1698."
+doi = "10.1097/gox.0000000000001698"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5908494/"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
+notes = "Used for where the drawn thoracodorsal nerve forks (models/arm/nerves/shoulder-spec.toml, tools/meshes/shoulder_nerves.py): 7.5 SD 1.18 cm (range 6.2 to 9.6) below the insertion of latissimus dorsi on the humerus, and before the muscle, in all of 8 shoulders of 4 cadavers. The sex and age of the donors and the pose of the arm are not given. Axons: thoracodorsal 2,789 SD 707, its lateral branch 1,453 SD 289."
+
+[theeuwes2011]
+citation = "Theeuwes HP, Gosselink MP, Bruynzeel H, Kleinrensink GJ, Walbeehm ET (2011). An anatomical study of the length of the neural pedicle after the bifurcation of the thoracodorsal nerve: implications for innervated free partial latissimus dorsi flaps. Plast Reconstr Surg 127(1):210–214."
+doi = "10.1097/prs.0b013e3181f95a8e"
+url = "https://doi.org/10.1097/prs.0b013e3181f95a8e"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Used for the drawn branches of the thoracodorsal nerve (models/arm/nerves/shoulder-spec.toml, tools/meshes/shoulder_nerves.py): from the fork to the muscle, lateral branch median 3.8 cm (2.41 to 5.93), medial 3.49 cm (1.7 to 5.12); 11 muscles of 8 embalmed donors, mean age 66 years; measured on photographs. The medial branch had already branched again in about two thirds, which the drawing leaves out. The abstract does not give the donors' sex."
+
+[takahashi2013]
+citation = "Takahashi N, Watanabe K, Koga N, Rikimaru H, Kiyokawa K, Saga T, Nakamura M, Tabira Y, Yamaki K (2013). Anatomical research of the three-dimensional route of the thoracodorsal nerve, artery, and veins in latissimus dorsi muscle. Plast Reconstr Surg Glob Open 1(2):1–7."
+doi = "10.1097/gox.0b013e3182948534"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4184057/"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
+notes = "Used for how deep the drawn thoracodorsal nerve lies in latissimus dorsi (models/arm/nerves/shoulder-spec.toml, tools/meshes/shoulder_nerves.py): 100, 79.6, 67.9, 66.3, 63.6 and 53.8 % of the thickness at 0, 2, 4, 6, 8 and 10 cm from where it enters, 100 % being the deep face; 26 cleared muscles with marked nerves."
+
+[yi2022]
+citation = "Yi KH, Lee HJ, Lee HJ, Seo KK, Kim HJ (2022). Intramuscular neural arborization of the latissimus dorsi muscle: application of botulinum neurotoxin injection in flap reconstruction. Toxins 14(2):107."
+doi = "10.3390/toxins14020107"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8878018/"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY"
+licence_class = "open"
+notes = "Compared with the drawn thoracodorsal nerve (models/arm/nerves/shoulder-spec.toml, tools/meshes/shoulder_nerves.py), not used to place it: in 14 of 16 muscles of 5 men and 5 women (mean 74.2 years, 63 to 84, Korean) the nerve entered 20 to 40 % of the way from the inner side of the humerus's surgical neck to the line from the fifth thoracic spine to the middle of the iliac crest, in the medial and lateral parts of the muscle; in two at 30 to 40 % in the middle and lateral parts. The nerve had divided into 3 or 4 branches before the muscle."
+
+[schaverien2010]
+citation = "Schaverien M, Wong C, Bailey S, Saint-Cyr M (2010). Thoracodorsal artery perforator flap and latissimus dorsi myocutaneous flap: anatomical study of the constant skin paddle perforator locations. J Plast Reconstr Aesthet Surg 63(12):2123–2127."
+doi = "10.1016/j.bjps.2009.12.020"
+url = "https://doi.org/10.1016/j.bjps.2009.12.020"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Behind a judgement of the drawn thoracodorsal nerve (models/arm/nerves/shoulder-spec.toml, tools/meshes/shoulder_nerves.py): in all of 20 muscles from cadavers the descending branch of the thoracodorsal artery sent a branch to the skin within 4.3 cm of the muscle's lateral border, 9.5 to 15.4 cm from the posterior axillary fold. The nerve's lateral branch, which runs with that artery, is drawn at half that distance from the border."

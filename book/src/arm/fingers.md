@@ -208,12 +208,9 @@ The simulation holds the tendons with wraps and held points, and the finger join
 | A1 lies over the knuckle | yes ([Kamacı et al. 2026](../appendix/sources.md#kamaci2026)) | it spans it in every finger, from 2.6 to 5.4 mm before to 3.2 to 4.2 mm beyond |
 | Middle joint to A4's near edge | 8.4, 10.4, 9.8, 6.5 mm ([Dinç et al. 2021](../appendix/sources.md#dinc2021)) | 7.5, 8.5, 7.6, 6.3 mm |
 | A5's far edge lies before the end joint | yes ([Katzman et al. 1998](../appendix/sources.md#katzman1998)) | 0.5 mm beyond, 0.6 before, 1.6 before, 0.3 beyond |
-| A5's far edge to the deep flexor's insertion | 7.7 mm (the same) | 0.8, 2.3, **8.3**, 4.6 mm |
-| A5's width across the finger | 8.9 mm (the same) | 4.9, 5.2, 7.3, 4.9 mm |
+| A5's width across the finger | 8.9 mm (the same) | 9.7, 10.1, 9.6, 9.1 mm |
 | Width of the band over the wrist | 13.6 mm by MRI ([Massaki et al. 2013](../appendix/sources.md#massaki2013)), 20 to 30 by dissection ([Azad et al. 2022](../appendix/sources.md#azad2022), used) | 26 mm |
 
-- **The atlas's tendons end too soon.** In the index and middle finger the deep flexor stops 0.8 and 2.3 mm beyond A5 instead of 7.7, so little of the insertion is there to see.
-- **The palmar plates are too thin.** They are 2.5 mm thick at the middle joint ([Lutter et al. 2023](../appendix/sources.md#lutter2023)) and 0.5 to 1.1 mm as drawn, because the atlas leaves no more room between bone and tendon. The tendons were not moved to hide it.
 - **Pulleys differ between people.** Only A1, A2 and A4 were in every one of 192 fingers; A5 was in half and C2 in 14 %. C2 and C3 are therefore not drawn, and A3, A5 and C1 are.
 - **The books disagree about the little finger.** Textbooks say its sheath usually runs on into the palm's. In 60 hands filled with dye it did in 19 ([Phillips et al. 1995](../appendix/sources.md#phillips1995), abstract). It is drawn ending.
 - **The sheaths are drawn too thick**, 0.25 mm, so that they can be seen. How far they reach above the wrist's band was found in no study: 5 mm is a choice.
@@ -224,7 +221,179 @@ Drawing the sheaths found a fault in the model. The thumb's long abductor and sh
 
 The drawing also showed a fault in the view itself. A muscle's line was rounded at corners by the thickness of the muscle's belly, all the way down its thin tendon, so that the tendons stood off the back of a wrist bent backwards and went into the bones of one bent forwards. Each place on a line is now rounded by its own thickness.
 
-**Not drawn:** the ligaments between the bones of the wrist; the hoods and bands of the extensors over the fingers; the walls between the six tunnels under the wrist's band; the short cords (vincula) that carry vessels to the flexors; and the hand's cartilage.
+The ligaments between the bones of the wrist are drawn too: see [The wrist as two rows of bones](carpus.md#the-wrists-ligaments-as-bodies-to-look-at).
+
+### The two flexors and the vincula
+
+Each finger is bent by two long tendons. The **superficial flexor** ends on the middle bone, the **deep flexor** on the last one. The deep one starts out nearer the bone, so it has to get past the other. It goes *through* it. Over the first bone the superficial tendon splits in two; the slips go round the deep tendon to either side, meet again behind it, and end on the sides of the middle bone ([Gray 1918](../appendix/sources.md#gray1918), p. 448).
+
+The atlas shows none of this. It keeps the superficial flexor as one cord in front of the deep one, and lays the deep one straight on the bone. Both are therefore laid anew from just before the knuckle.
+
+**How they are laid.** The deep tendon is a string over the bones and joint plates. It is held down in two places, by the pulleys A2 and A4, and runs taut between them. The superficial one is then wrapped on the deep one: in front of it, round it, behind it.
+
+| Part | Measured | Source |
+| --- | --- | --- |
+| The split, the crossing, the two ends | placed finger by finger along the tendon | [Dinç et al. 2021](../appendix/sources.md#dinc2021), 80 fingers |
+| Breadth and thickness of the slips and of the deep tendon | the same table | the same |
+| Both tendons together over A1 | 3.34 ± 0.29 mm thick | [Klauser et al. 2004](../appendix/sources.md#klauser2004), 40 middle fingers, abstract |
+| Tendon to bone at A2 | 0.95 mm, 0.77 to 1.33 | [Iruretagoiena et al. 2023](../appendix/sources.md#iruretagoiena2023), five cadaver fingers |
+| Plate under the middle joint | 2.48 ± 0.48 mm thick | [Lutter et al. 2023](../appendix/sources.md#lutter2023), 23 people |
+| The deep tendon's end | begins 7.7 mm beyond A5 | [Katzman et al. 1998](../appendix/sources.md#katzman1998), 31 pulleys, abstract |
+
+**What was kept back.** None of these was used to lay the tendons.
+
+| Reading | Measured | Drawn: index, middle, ring, little |
+| --- | --- | --- |
+| Breadth of the crossing | 5.6, 6.4, 5.7, 4.7 mm ([Dinç et al. 2021](../appendix/sources.md#dinc2021)) | 5.9, 6.5, 5.3, 3.9 mm |
+| The split, placed from A2 and again from A4 | the two should agree | 0.0, 2.0, 0.6 and 0.0 mm apart |
+| Both tendons together under A2 | 3.4 ± 0.27 mm, middle finger ([Klauser et al. 2004](../appendix/sources.md#klauser2004)) | 3.2 mm |
+| The deep tendon's lever at the middle joint | 10.7, 11.8, 9.5, 8.6 mm ([Franko et al. 2011](../appendix/sources.md#franko2011), six arms); 6.5 for the index ([An et al. 1983](../appendix/sources.md#an1983), as [Valero-Cuevas et al. 1998](../appendix/sources.md#valerocuevas1998) lists it) | 7.5, 8.0, 7.8, 6.7 mm |
+| Tendon to bone at A2 | 0.49 to 1.51 mm, the five fingers' range | 1.5 to 1.8 mm |
+
+The last two do not match cleanly. The tendon stands a little too far off the middle of the first bone, whose palm side is hollow lengthwise: the string spans the hollow. And its lever at the middle joint is 18 to 32 % shorter than Franko's, though for the index finger it is longer than An's. The two studies differ by more than the drawing differs from either, and we don't know why. The simulation takes its levers from Franko, not from this drawing.
+
+**The vincula** are small bands that carry blood vessels from the bone to the tendons. If they tear, that stretch of tendon loses blood. Each finger is drawn with three:
+
+- A **short one for each tendon**, near its end. The superficial flexor's was a cord in 95 of 160 fingers and a membrane in 65 ([Ichigaya et al. 2026](../appendix/sources.md#ichigaya2026)). The commoner shape for each finger is drawn: a membrane in the little finger, a cord in the others.
+- A **long one**, from the crossing to the deep tendon. There are none to three for each tendon ([Shao et al. 1995](../appendix/sources.md#shao1995), 53 hands, abstract). One is drawn. The superficial tendon's own are left out, because no source we read says where they lie.
+
+No study we read gives the size of a vinculum. Their breadths and thicknesses are choices, and the view's panel says so.
+
+### The extensor hoods
+
+The [extensor sheet](#the-idea-in-small-steps) described above is drawn too, on each of the four fingers: twelve bodies. The atlas has no hood. It draws the extensors on the fingers as round cords, up to 3 mm thick, which hang as far as 5 mm over the bone; and it ends them on the middle bone in three fingers of four. No tendon reaches the last bone there, though every finger has one.
+
+**How they are laid.** At each place along the finger a string is pulled tight round its bones and joint ligaments. A place on the hood is given by how far along the finger it is and how far round that string. The atlas's cords are brought down onto it, thinned to the measured thickness and ended on the base of the middle bone: that is the central slip. The course of the rest is [Gray's](../appendix/sources.md#gray1918) (p. 452).
+
+| Part | Measured | Source |
+| --- | --- | --- |
+| Tendon over the knuckle | 2.21 ± 0.54 mm thick | [Qian et al. 2014](../appendix/sources.md#qian2014), 19 hoods |
+| Central band, central slip | 1.38 ± 0.29 and 1.20 ± 0.31 mm thick | the same |
+| Sagittal and lateral bands, end tendon | 1.19 ± 0.33, 1.20 ± 0.39 and 1.07 ± 0.20 mm thick | the same |
+| Lateral bands across the middle joint | 12.2 ± 1.6 mm between their outer margins | [Houston et al. 2021](../appendix/sources.md#houston2021), 13 fingers |
+| Triangular ligament | begins 19.8 mm further on, 5.9 ± 1.4 mm broad | the same |
+| End tendon | ends 1.4 mm short of the nail's matrix | [Schweitzer & Rayan 2004](../appendix/sources.md#schweitzer2004), 56 fingers, abstract |
+
+The sagittal bands go round the metacarpal's head to the palmar plate ([Rayan et al. 1997](../appendix/sources.md#rayan1997), abstract), square to the tendon while the hand is straight ([Young & Rayan 2000](../appendix/sources.md#young2000), abstract).
+
+**What is a choice.** No study read gives how far the sagittal bands reach along the finger, how broad one lateral band is, or how thick the triangular ligament is. They are drawn 12 mm long, 3 mm broad and 0.5 mm thick, and the view's panel says so. Houston's fingers were middle and ring fingers of people about 80 years old, and the paper does not give the two sexes apart; index and little are scaled from them by the breadth of the joint.
+
+**What came of it.** The tendon on the first bone now stands at most 2.1 mm over it. The skin no longer has to pass over a hanging cord, and the little finger's girth at its middle joint came from 19 % over the measured one to 9 %, and has since come down further ([below](#the-skin-and-fat-of-the-fingers-as-layers-to-look-at)). That is a check: no girth was used to lay the hoods. The simulation does not read these bodies. Its hood is the set of strings with fixed shares described above.
+
+### The retinacular ligaments
+
+What keeps the lateral bands from sliding off the finger's back when the middle joint bends, or from riding up when it straightens? Two thin ligaments tie them to the front of the finger. Twelve bodies are drawn.
+
+- The **oblique** one runs on each side from the first bone forward and up to the lateral band. It was there on both sides of all 48 fingers in one study ([Borgström et al. 2024](../appendix/sources.md#borgstrom2024), abstract), and began in the middle third of the bone in 73 %. It ends 4 to 6 mm beyond the joint's line ([El-Gammal et al. 1993](../appendix/sources.md#elgammal1993), 20 index fingers, abstract).
+- The **transverse** one goes from one lateral band to the other round the palm side, in front of the A3 pulley. It is 4.5 mm broad in the index and middle finger, 3.75 in the ring finger and 2.5 in the little one ([Balakrishnan et al. 2019](../appendix/sources.md#balakrishnan2019), 100 fingers).
+
+**What does the oblique one do?** It crosses two joints. With the middle joint straight it is taut and resists bending of the end joint: 25 % of that resistance is its share, and only 3 % once the middle joint is bent to a right angle ([Ueba et al. 2011](../appendix/sources.md#ueba2011), 40 fingers, abstract). Try it. Hold a finger's middle joint straight and push the tip down; then let the middle joint bend and push again.
+
+**Where the studies disagree.** Balakrishnan's team saw the two oblique ligaments of a finger cross in front of the A3 pulley. No other study we read describes that, so it is not drawn. An older one gives them a length of about 15 mm (Shrewsbury and Johnson, quoted by [Adkinson et al. 2014](../appendix/sources.md#adkinson2014)); between the places the newer ones give, ours come out 22 to 27 mm long. No study measured how thick they are: 0.4 and 0.3 mm are choices.
+
+**Not drawn:** the walls between the six tunnels under the wrist's band; the cords that tie the skin to the bones (Cleland's and Grayson's ligaments), for which we found no sizes.
+
+
+## The joint cartilage of the hand, the wrist and the shoulder, as layers to look at
+
+Cartilage is the smooth, slippery layer on the end of a bone where it meets another. The atlas has none in its joints. The elbow's is built and simulated ([Stage 4: the real elbow](../joints/real-elbow.md)); the dissection view also shows 45 layers elsewhere: 2 at the shoulder, 2 at the lower ends of the forearm's bones, 8 on the wrist's bones, 5 on the bases of the metacarpals and 28 in the knuckles and finger joints. They are **drawn, not simulated**, and press on nothing.
+
+**Where a layer lies.** Stand on a bone's surface and look straight out. If the next bone's end is close by and faces you, that place has cartilage. When the joint moves, the next bone's end sweeps over more of the surface, so we turn it through the model's whole range and cover all it passes over. That is why a knuckle's cartilage reaches round to the palm and hardly to the back. In the shoulder, the head's cartilage ends at an angle read off the atlas's bone, and the socket's just inside its rim.
+
+**How far "close by" is.** That one number sets the size of every layer of the wrist and hand, so we took it from measured sizes. Laser scans of five hands give the knuckles' cartilage ([Hollenbeck et al. 2026](../appendix/sources.md#hollenbeck2026)), and 117 joints of 30 hands the fingers' ([Faymonville et al. 2017](../appendix/sources.md#faymonville2017), abstract). Our first choice, 2.2 mm beyond the closest places, drew them 21 % too large on average. With 1.2 mm the average is right within 1 %.
+
+| Reading | Measured | Drawn |
+| --- | --- | --- |
+| *Used, as one average* | | |
+| Heads of the metacarpals, thumb to little finger | 274, 341, 380, 288, 238 mm² | 275, 353, 367, 295, 201 mm² |
+| Middle joints of the fingers: head, base | 92.5, 52.4 mm² | 90, 65 mm² |
+| End joints: head, base | 56.1, 30.9 mm² | 48, 35 mm² |
+| *Not used* | | |
+| Base of the thumb's metacarpal | 184 mm² in women, 239 in men ([Kovler et al. 2004](../appendix/sources.md#kovler2004), abstract) | 202 mm² |
+| Share of the scaphoid that is covered | about 80 % ([Geissler et al. 2012](../appendix/sources.md#geissler2012), a review) | 75 % |
+| The shoulder's socket, as a share of its head | 28 % ([Mansat & Bonnevialle 2013](../appendix/sources.md#mansat2013), a review) | 30 % |
+
+**How thick.** Each layer has the thickness that was measured on that bone, where someone measured it.
+
+| Where | Thickness | From |
+| --- | --- | --- |
+| Head of the humerus | 1.42 to 1.77 mm, thickest in the middle | 16 cut shoulders, women and men weighted alike ([Carlson et al. 2023](../appendix/sources.md#carlson2023)) |
+| The shoulder's socket | 1.69 to 2.61 mm, thinnest in the middle | the same |
+| Lower end of the radius | 0.64 to 0.75 mm | [Miyamura et al. 2020](../appendix/sources.md#miyamura2020), abstract |
+| Scaphoid, lunate, triquetral, trapezoid | 0.66 to 0.86 mm | two women's wrists ([Moore et al. 2011](../appendix/sources.md#moore2011carpal)) |
+| Hamate | 0.73 mm | [Podolsky et al. 2019](../appendix/sources.md#podolsky2019) |
+| Trapezium and the thumb's metacarpal | 0.8 and 0.7 mm | [Koff et al. 2003](../appendix/sources.md#koff2003), abstract |
+| Finger joints, both layers together | 0.7 to 1.5 mm | MRI of ten healthy people ([Waszczykowski et al. 2023](../appendix/sources.md#waszczykowski2023)) |
+
+- **Living and cut shoulders differ.** By MRI, 38 living people of about 25 years had 1.2 to 1.5 mm in both the head and the socket ([Schleich et al. 2017](../appendix/sources.md#schleich2017)). The cut shoulders came from people of 61 to 95. We drew the cut ones because they were measured directly; the socket may therefore be too thick.
+- **Some bones have no measurement that we found or could read:** the ulna's head, the pisiform, the capitate and the bases of the four fingers' metacarpals. Each was given the value of a neighbour, and says so when it is chosen in the view.
+- **How a finger joint's cartilage is shared** between its two bones was measured only at the base of the middle phalanx, 0.40 mm. Elsewhere it is halved.
+
+**The drawn bones stand too close.** Two layers need as much room as they are thick. In the atlas's finger joints the bones are typically 0.3 to 0.7 mm apart where 0.7 to 1.5 is needed, and the fifth metacarpal overlaps the hamate by up to 1.6 mm. A CT or a drawn atlas shows bone, and a layer that is not seen is easily left without its space. The layers therefore meet halfway, and the rest of each is set into the bone: 0.16 of 0.37 mm on average in the fingers, and 0.49 of 1.48 in the shoulder's socket. The bones were not moved to hide it (issue I66).
+
+## The skin and fat of the fingers, as layers to look at
+
+The model's tissue volume ends at the knuckles. For the dissection view the skin, the fat and the fascia are carried on to the finger tips. Like the layers above, they are a drawing: they carry no force.
+
+**How thick is a finger?** Take a tape measure. In a survey of the US Army the index finger's middle joint measured 68.4 mm round and 23.0 mm across in the mean of 1,003 men, and 61.2 and 19.9 mm in 1,304 women ([Greiner 1991](../appendix/sources.md#greiner1991); the circumferences were computed from the breadths by a line fitted to a smaller group). A joint that wide and that far round, drawn as an ellipse, must be 20.5 mm deep. So two measured numbers give the third. The men's are used, because the atlas's bones are a man's.
+
+**A shorter hand has shorter fingers, but hardly thinner ones.** The atlas's hand is about 183 mm long and the men's mean is 194. It would be easy to shrink everything by the same 6 %. The survey says otherwise: for each millimetre of hand, the index finger is 0.38 mm longer but its middle joint only 0.16 mm further round. Eleven millimetres of hand then take 4 mm off the finger's length and 1.8 mm, under 3 %, off its girth. The drawing uses those slopes, joint by joint.
+
+**From the outside in.**
+
+- The pulp under the last bone is 7.0 mm thick and 4.5 mm beyond its end, from X-rays of 19 healthy fingers ([Hoigné et al. 2014](../appendix/sources.md#hoigne2014), abstract).
+- On the back, 2.9 mm of soft tissue lies over the bone, from ultrasound in ten people ([Pejović-Milić et al. 2002](../appendix/sources.md#pejovic2002), abstract). The abstract does not say which side was measured; that it was the back is an assumption.
+- The skin is 1.06 mm thick on the index finger ([Smith et al. 2025](../appendix/sources.md#smith2025us), abstract). On the palm side its outer layer alone is 0.62 mm in men ([Jones et al. 2027](../appendix/sources.md#jones2027oct)). No study read measured the deeper layer there, so it is given the back's.
+- A nerve of the finger lies 2.4 mm under the skin ([Anthony et al. 2019](../appendix/sources.md#anthony2019), 360 nerves, abstract). The nerves' courses are constructed, so this is kept as a least depth.
+- The fascia is the outside of the tendons, their sheaths and the joints' ligaments. The palm's fascia runs into those sheaths ([Gray 1918](../appendix/sources.md#gray1918), p. 461).
+
+**Check against measurement.** A tape round the finished drawing (26 December 2026), against the survey at this hand's length:
+
+| Joint | Drawn (mm) | Measured (mm) | |
+|---|---|---|---|
+| Thumb | 70.2 | 70.4 | 0 % |
+| Index, middle joint | 67.1 | 66.6 | +1 % |
+| Index, end joint | 56.3 | 55.8 | +1 % |
+| Middle finger, middle joint | 68.0 | 67.4 | +1 % |
+| Middle finger, end joint | 56.3 | 56.1 | 0 % |
+| Ring, middle joint | 65.1 | 62.9 | +3 % |
+| Ring, end joint | 53.7 | 53.8 | 0 % |
+| Little, middle joint | 60.1 | 56.5 | **+6.4 %** |
+| Little, end joint | 49.7 | 49.2 | +1 % |
+
+This is mostly a check that the drawing kept the sizes it was given, not an independent test. The little finger keeps them least well: since its retinacular ligaments were added it is over the 6 % the test allows, and the test is left failing (issue I75). On the palm side of its middle joint the A3 pulley alone already reaches the measured outline, so the skin has to go outside it. The atlas's little finger is not an average one, or our pulley stands too far out; which, we can't tell.
+
+An earlier drawing had six of the nine joints 3 to 9 % too thick. Two faults in the view had caused most of that. The layers were averaged over 2 mm, which is more than a finger's skin is thick; they are now worked out in half-millimetre voxels and averaged over 1 mm. And a step that keeps the arm's skin off its moving muscles was pushing the fingers' skin out too.
+
+### The nails
+
+A nail is a thin plate, bent across like a roof tile. Three numbers fix the part that shows: its length, its breadth and the radius of its curve.
+
+[Jung et al. 2015](../appendix/sources.md#jung2015nail) measured all three on every finger of 150 men and 150 women in Korea. The length runs along the back, from the fold of skin at the nail's root to the finger's tip. The breadth goes straight across between the two grooves. The radius was found by trying steel gauges against the nail.
+
+| Nail | Length, men / women (mm) | Breadth | Radius | Thickness |
+|---|---|---|---|---|
+| Thumb | 14.7 / 14.6 | 15.2 / 13.2 | 11.4 / 9.6 | 0.48 |
+| Index | 13.0 / 12.1 | 12.3 / 11.1 | 8.9 / 7.4 | 0.47 |
+| Middle | 13.4 / 12.6 | 12.6 / 11.5 | 8.8 / 7.3 | 0.47 |
+| Ring | 12.4 / 11.8 | 11.7 / 10.7 | 7.3 / 6.8 | 0.45 |
+| Little | 10.5 / 9.8 | 9.8 / 8.8 | 5.8 / 5.2 | 0.42 |
+
+The thicknesses are from ultrasound of 27 people ([Bellinato et al. 2023](../appendix/sources.md#bellinato2023)). The men's sizes are drawn, as for the rest of the fingers. They are not scaled: the atlas's hand is about 183 mm long and these men's were 187, and in any case a nail hardly goes with the hand's length (r between 0.05 and 0.28).
+
+**How deep is the curve?** A nail of breadth \\(w\\) and radius \\(r\\) falls from its middle to its edges by \\(r - \sqrt{r^2 - w^2/4}\\). For the index finger that is \\(8.9 - \sqrt{79.2 - 37.8} = 2.5\\) mm. The finger's own back falls less over the same breadth, so the nail's edges sink into the skin beside it. Those are the grooves.
+
+**Do other studies agree?** Partly.
+
+- **Size.** The nails of 18 Japanese men of 21 were 1.0 mm shorter and 1.6 mm narrower at the thumb, and 0.7 and 1.7 mm at the index finger, by the same method ([Shirato et al. 2017](../appendix/sources.md#shirato2017nail)). In 320 Chinese students the index finger's nail was 12.1 by 10.0 mm ([Li et al. 2025](../appendix/sources.md#li2025hand)). The drawn nails are therefore at the broad end. Both groups were young; Jung's men were 45 on average.
+- **Curve.** An English study found the same order, with the thumb flattest and the little finger most curved ([Murdan 2011](../appendix/sources.md#murdan2011), abstract). Jung reports that the English radii are all larger.
+- **Thickness.** 0.40 to 0.48 mm in 34 people ([Wollina et al. 2001](../appendix/sources.md#wollina2001), abstract), but only 0.3 mm in 210 ([Shu et al. 2026](../appendix/sources.md#shu2026nail)).
+
+**What lies under it.** Only the nail's bed, 0.9 to 1.4 mm of tissue between nail and bone ([Shu et al. 2026](../appendix/sources.md#shu2026nail)). There is no fat, so half of the bed is drawn as skin and half as the layer under it. No nail is drawn nearer the bone than that. All five come out 1.0 to 1.5 mm farther off, because the finger's back, which was measured separately, lies higher.
+
+**What is judged.** The nails are straight lengthwise, for we found no measurement of that curve. They are cut level with the finger's tip. The root under the fold is not drawn, because we found no length for it. The skin's surface is averaged over 1 mm, which rounds the tip off, so each nail's free edge stands 1.5 to 1.8 mm clear of the skin.
+
+**What is not there.** The cords that tie a finger's skin to its bones are not drawn either, and the creases are not modelled.
 
 ## Summary
 

@@ -7,7 +7,7 @@ The simulator's results are only as good as the numbers it starts from. This app
 
 ## The anatomy atlas
 
-`models/atlas/bodyparts3d/` holds 138 surfaces of the right upper limb and shoulder girdle from the BodyParts3D atlas, release 4.0: bones, muscles, the membrane between the forearm bones and the retinaculum of the wrist.
+`models/atlas/bodyparts3d/` holds 145 surfaces of the right upper limb, the shoulder girdle and the trunk they are fixed to from the BodyParts3D atlas, release 4.0: bones, muscles, the membrane between the forearm bones and the retinaculum of the wrist.
 
 | | |
 |---|---|

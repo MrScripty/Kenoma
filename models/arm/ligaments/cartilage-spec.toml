@@ -1,0 +1,133 @@
+# The cartilage of the shoulder, the wrist and the hand: drawings for the
+# dissection view. No calculation reads the result. (The elbow's layers are
+# models/arm/cartilage.json, which the simulation uses.)
+#
+# `tools/meshes/joint_cartilage.py` reads this file and the bones where the
+# model has them and writes `joint-cartilage.json`. The atlas has no joint
+# cartilage. Lengths are mm. What no study read gives is marked `chosen`.
+
+[extent]
+opposed_deg = 105.0 # the two faces look at each other: their ways out differ by more
+beyond_mm = 1.2 # as far apart as the joint's closest tenth, and this much more; fitted, see [[area]]
+edge_thicknesses = 3.0 # a layer thins to nothing over this many times its thickness
+even = 12 # rounds of evening out the patch before its edge is drawn
+chosen = "It covers what the neighbouring bone faces, and in a joint that moves all that the neighbour's face passes over in the model's range. How far past the closest place it reaches is one number for every joint of the wrist and hand, chosen so that the heads of the metacarpals and the finger joints come out as large on average as measured (hollenbeck2026, faymonville2017). How it thins at its edge is a choice."
+
+[shoulder]
+source = "carlson2023"
+# From the top to the bottom of the joint, middle of the five fifths.
+head = [1.42, 1.68, 1.77, 1.69, 1.42]
+socket = [2.61, 1.91, 1.69, 1.94, 2.53]
+# Men 1.74 and women 1.48, men 2.31 and women 2.00: the mean of the two,
+# over the mean of the 7 men and 9 women.
+head_share = 1.0102
+socket_share = 1.0091
+note = "cut heads and sockets of 7 men and 9 women, 61 to 95 years, fresh: head 1.42, 1.68, 1.77, 1.69 and 1.42 mm from top to bottom, socket 2.61, 1.91, 1.69, 1.94 and 2.53; men and women weighted alike"
+check_source = "schleich2017"
+check = "by MRI of 38 living people of about 25 years, 19 women and 19 men, 1.2 to 1.5 mm in both: thinner than the cut ones, above all in the socket. The cut ones are drawn"
+
+# Each bone's own thickness, for all of its faces.
+[bone.radius]
+mm = { scaphoid = 0.70, lunate = 0.75, ulna = 0.64 }
+source = "miyamura2020"
+note = "0.70 ± 0.18 mm where the scaphoid lies, 0.75 ± 0.17 where the lunate does and 0.64 ± 0.13 in the notch for the ulna, 17 cadaver wrists by laser scan (abstract)"
+
+[bone.ulna]
+mm = 0.64
+chosen = "The ulna's head has no measured value that could be read; it is given that of the notch it turns in (miyamura2020)."
+
+[bone.scaphoid]
+mm = 0.847
+source = "moore2011carpal"
+note = "0.847 ± 0.174 mm over the whole bone, micro-CT, one woman's wrist of 58 or 69 years"
+
+[bone.lunate]
+mm = 0.855
+source = "moore2011carpal"
+note = "0.855 ± 0.136 mm over the whole bone, micro-CT, one woman's wrist of 58 or 69 years"
+
+[bone.triquetral]
+mm = 0.715
+source = "moore2011carpal"
+note = "0.717 and 0.712 mm over the whole bone, micro-CT, two women's wrists of 58 and 69 years"
+
+[bone.pisiform]
+mm = 0.715
+chosen = "The pisiform has no measured value that was found; it is given that of the triquetral, which it lies on (moore2011carpal)."
+
+[bone.trapezoid]
+mm = 0.658
+source = "moore2011carpal"
+note = "0.658 ± 0.163 mm over the whole bone, micro-CT, one woman's wrist of 58 or 69 years; 0.66 ± 0.14 in another (marai2006)"
+
+[bone.hamate]
+mm = 0.73
+source = "podolsky2019"
+note = "0.73 ± 0.08 mm on the far face, laser scans of 6 hamates; the same is taken for its other faces"
+
+[bone.trapezium]
+mm = 0.8
+source = "koff2003"
+note = "0.8 ± 0.2 mm on the face for the thumb in normal joints, of 104 cadaver joints (abstract); the same is taken for its other faces"
+
+[bone.capitate]
+mm = 0.761
+chosen = "The capitate has no measured value that was found; it is given the mean of the scaphoid, lunate, triquetral, trapezoid and hamate."
+
+[bone."first metacarpal"]
+mm = 0.7
+source = "koff2003"
+note = "0.7 ± 0.2 mm in normal joints, of 104 cadaver joints (abstract)"
+
+[metacarpal_bases]
+mm = 0.7
+chosen = "The bases of the second to fifth metacarpals have no measured value that was found; they are given the thumb's (koff2003)."
+
+# The two layers of a finger's joint together, thumb to little finger.
+[fingers]
+source = "waszczykowski2023"
+mcp = [1.1, 1.5, 1.1, 1.1, 1.0]
+pip = [0.8, 0.9, 0.8, 0.8, 0.8] # the thumb's end joint first
+dip = [0.0, 0.8, 0.7, 0.9, 0.8]
+note = "from bone to bone, the mean of three places, by 3-D MRI of the hands of 10 healthy volunteers"
+base_of_middle = 0.40
+base_source = "podolsky2019"
+base_note = "0.40 ± 0.12 mm on the base of the middle phalanx, laser scans of cadaver fingers; the head of the proximal phalanx is given the rest of the joint's"
+chosen = "How a joint's cartilage is shared between its two bones was measured only at the middle phalanx's base. Elsewhere it is halved."
+check_source = "abrar2020"
+check = "in 17 patients with psoriatic arthritis, 1.07 ± 0.30, 0.71 ± 0.23 and 0.57 ± 0.22 mm for the knuckles, middle and end joints"
+
+[fit]
+least_mm = 0.1
+chosen = "Where the drawn bones leave less room than the measured cartilage needs, the two layers meet halfway and the rest of each is set into the drawn bone."
+
+# How large others measured the cartilage, by the layer's id. The first two
+# set `beyond_mm`: with 2.2 mm, the first choice, the nine groups came out 21 %
+# too large on average; with 1.0, 1.4 and 1.8 mm, 0.95, 1.06 and 1.14 times the
+# measured. The others were not used: they are checks.
+[[area]]
+of = ["thumb_mcp_head", "index_mcp_head", "middle_mcp_head", "ring_mcp_head", "little_mcp_head"]
+fitted = true
+source = "hollenbeck2026"
+note = "Laser scans of 5 fresh hands, 3 of women and 2 of men, thumb to little finger: 274 ± 62, 341 ± 59, 380 ± 50, 288 ± 17 and 238 ± 51 mm²."
+
+[[area]]
+of = ["index_pip_head", "middle_pip_head", "ring_pip_head", "little_pip_head", "index_pip_base", "middle_pip_base", "ring_pip_base", "little_pip_base", "index_dip_head", "middle_dip_head", "ring_dip_head", "little_dip_head", "index_dip_base", "middle_dip_base", "ring_dip_base", "little_dip_base"]
+fitted = true
+source = "faymonville2017"
+note = "Middle joints 92.5 mm² on the head and 52.4 on the base, end joints 56.1 and 30.9: means of 117 joints of 30 embalmed hands."
+
+[[area]]
+of = ["first_metacarpal_base"]
+source = "kovler2004"
+note = "239 mm² in men and 184 in women, 14 embalmed joints."
+
+[[area]]
+of = ["scaphoid"]
+source = "geissler2012"
+note = "About 80 % of the scaphoid is covered."
+
+[[area]]
+of = ["glenoid"]
+source = "mansat2013"
+note = "The socket's is 28 % of the head's."

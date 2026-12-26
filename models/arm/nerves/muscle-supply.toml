@@ -16,7 +16,14 @@ source = "gray1918"
 
 [[passage]]
 page = 434
-text = "The Trapezius is supplied by the accessory nerve, and by branches from the third and fourth cervical nerves"
+text = "The Trapezius is supplied by the accessory nerve, and by branches from the third and fourth cervical nerves; the Latissimus dorsi by the sixth, seventh, and eighth cervical nerves through the thoracodorsal (long subscapular) nerve."
+
+[[passage.supply]]
+surfaces = ["latissimus_dorsi"]
+nerves = [
+    { name = "Thoracodorsal nerve", line = "thoracodorsal", roots = ["C6", "C7", "C8"] },
+    { name = "Its medial branch", line = "thoracodorsal_medial", roots = ["C6", "C7", "C8"] },
+]
 
 [[passage.supply]]
 surfaces = ["FJ1521", "FJ1554", "FJ1520"]

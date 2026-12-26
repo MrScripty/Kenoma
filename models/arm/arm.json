@@ -5010,40 +5010,48 @@
       "name": "latissimus_dorsi_superior",
       "peak_force": 148.6287339972,
       "optimal_fibre_length": 0.2109,
-      "tendon_slack_length": 0.037548999,
+      "tendon_slack_length": 0.0642078014,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
         {
           "body": "thorax",
           "at": [
-            0.0332543388,
-            1.2027467539,
-            0.0031394364
+            0.00518,
+            1.13985,
+            0.0015
           ]
         },
         {
           "body": "thorax",
           "at": [
-            0.0181666729,
-            1.2027722908,
-            0.0311788825
+            0.00099,
+            1.14835,
+            0.02879
           ]
         },
         {
           "body": "thorax",
           "at": [
-            0.0111129742,
-            1.2202607481,
-            0.1061143621
+            -0.00135,
+            1.15849,
+            0.05576
           ]
         },
         {
           "body": "thorax",
           "at": [
-            0.042094305,
-            1.2353658247,
-            0.1422651544
+            -0.00139,
+            1.17013,
+            0.08218
+          ]
+        },
+        {
+          "body": "thorax",
+          "at": [
+            0.00766,
+            1.18346,
+            0.10595
           ]
         },
         {
@@ -5057,7 +5065,7 @@
       ],
       "wraps": [
         {
-          "after_point": 3,
+          "after_point": 4,
           "body": "humerus",
           "surface": {
             "cylinder": {
@@ -5073,7 +5081,7 @@
               ],
               "radius": 0.0106257666,
               "sense": "negative",
-              "least_turn": -1.2718193712,
+              "least_turn": -1.2953516556,
               "ends": [
                 -0.2384430109,
                 0.0256862843
@@ -5099,14 +5107,14 @@
         {
           "of": "path",
           "kind": "derived",
-          "source": "seth2019",
-          "note": "Not from the atlas: the path points of the model `seth2019`, laid on the atlas skeleton by bony landmarks. Superior bundle of latissimus dorsi. NOT FROM THE ATLAS, which does not draw this muscle: path and fibre length are those of the shoulder model of Seth et al. 2019; its peak force is made from the measured volume of the whole muscle by the rule every other muscle follows (see `fibres`). The path's points on the trunk are fixed to the trunk; its insertion is put on the surface of the atlas humerus at the level the model gives, and the muscle winds round the shaft there as the arm turns outward. (`origin` and `insertion` here only name the bodies the path's ends are on.)"
+          "source": "veeger2024-4tu",
+          "note": "Not from the atlas: on the trunk the line of `muscles/latissimus.json`, built from measurements; at the humerus the end of the model `seth2019`, laid on the atlas skeleton by bony landmarks. Superior bundle of latissimus dorsi. NOT FROM THE ATLAS, which does not draw this muscle: on the trunk its path is the line of a surface built from measurements (`muscles/latissimus.json`), its end on the humerus is measured, and its fibre length is that of the shoulder model of Seth et al. 2019; its peak force is made from the measured volume of the whole muscle by the rule every other muscle follows (see `fibres`). The path's points on the trunk are fixed to the trunk; its insertion is put at its measured site, and the muscle winds round the shaft there as the arm turns outward. (`origin` and `insertion` here only name the bodies the path's ends are on.)"
         },
         {
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 198.5 to 298.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 225.5 to 324.7 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -5120,40 +5128,48 @@
       "name": "latissimus_dorsi_middle",
       "peak_force": 232.280496988,
       "optimal_fibre_length": 0.2656,
-      "tendon_slack_length": 0.0446823725,
+      "tendon_slack_length": 0.1211101479,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
         {
           "body": "thorax",
           "at": [
-            0.0427020739,
-            1.0984233926,
-            -0.0015970799
+            0.03232,
+            0.99051,
+            0.0015
           ]
         },
         {
           "body": "thorax",
           "at": [
-            0.0254096942,
-            1.1106336246,
-            0.0273258538
+            0.00738,
+            1.02459,
+            0.03787
           ]
         },
         {
           "body": "thorax",
           "at": [
-            0.0299803721,
-            1.169270067,
-            0.1185015021
+            0.00743,
+            1.06789,
+            0.07399
           ]
         },
         {
           "body": "thorax",
           "at": [
-            0.0589797787,
-            1.2071660148,
-            0.1462421015
+            0.01908,
+            1.11498,
+            0.10305
+          ]
+        },
+        {
+          "body": "thorax",
+          "at": [
+            0.03562,
+            1.16281,
+            0.12831
           ]
         },
         {
@@ -5167,7 +5183,7 @@
       ],
       "wraps": [
         {
-          "after_point": 3,
+          "after_point": 4,
           "body": "humerus",
           "surface": {
             "cylinder": {
@@ -5183,7 +5199,7 @@
               ],
               "radius": 0.0105393942,
               "sense": "negative",
-              "least_turn": -1.4696711321,
+              "least_turn": -1.3051163037,
               "ends": [
                 -0.2491524915,
                 0.0149768037
@@ -5209,14 +5225,14 @@
         {
           "of": "path",
           "kind": "derived",
-          "source": "seth2019",
-          "note": "Not from the atlas: the path points of the model `seth2019`, laid on the atlas skeleton by bony landmarks. Middle bundle of latissimus dorsi. NOT FROM THE ATLAS, which does not draw this muscle: path and fibre length are those of the shoulder model of Seth et al. 2019; its peak force is made from the measured volume of the whole muscle by the rule every other muscle follows (see `fibres`). The path's points on the trunk are fixed to the trunk; its insertion is put on the surface of the atlas humerus at the level the model gives, and the muscle winds round the shaft there as the arm turns outward. (`origin` and `insertion` here only name the bodies the path's ends are on.)"
+          "source": "veeger2024-4tu",
+          "note": "Not from the atlas: on the trunk the line of `muscles/latissimus.json`, built from measurements; at the humerus the end of the model `seth2019`, laid on the atlas skeleton by bony landmarks. Middle bundle of latissimus dorsi. NOT FROM THE ATLAS, which does not draw this muscle: on the trunk its path is the line of a surface built from measurements (`muscles/latissimus.json`), its end on the humerus is measured, and its fibre length is that of the shoulder model of Seth et al. 2019; its peak force is made from the measured volume of the whole muscle by the rule every other muscle follows (see `fibres`). The path's points on the trunk are fixed to the trunk; its insertion is put at its measured site, and the muscle winds round the shaft there as the arm turns outward. (`origin` and `insertion` here only name the bodies the path's ends are on.)"
         },
         {
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 270.7 to 349.9 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 346.7 to 426.7 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -5230,32 +5246,48 @@
       "name": "latissimus_dorsi_inferior",
       "peak_force": 199.1812540823,
       "optimal_fibre_length": 0.3062,
-      "tendon_slack_length": 0.0631931724,
+      "tendon_slack_length": 0.0380885761,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
         {
           "body": "thorax",
           "at": [
-            0.0750907874,
-            0.9934594632,
-            0.0399150918
+            0.07575,
+            0.97727,
+            0.11387
           ]
         },
         {
           "body": "thorax",
           "at": [
-            0.0676111367,
-            1.1285997069,
-            0.1509784795
+            0.06947,
+            1.01081,
+            0.11499
           ]
         },
         {
           "body": "thorax",
           "at": [
-            0.0961267033,
-            1.2002489317,
-            0.1525214308
+            0.06359,
+            1.04432,
+            0.11759
+          ]
+        },
+        {
+          "body": "thorax",
+          "at": [
+            0.06019,
+            1.07778,
+            0.12333
+          ]
+        },
+        {
+          "body": "thorax",
+          "at": [
+            0.05905,
+            1.11073,
+            0.13209
           ]
         },
         {
@@ -5269,7 +5301,7 @@
       ],
       "wraps": [
         {
-          "after_point": 2,
+          "after_point": 4,
           "body": "humerus",
           "surface": {
             "cylinder": {
@@ -5285,7 +5317,7 @@
               ],
               "radius": 0.0104149723,
               "sense": "negative",
-              "least_turn": -2.3358439696,
+              "least_turn": -1.6017949467,
               "ends": [
                 -0.2506985784,
                 0.0134307168
@@ -5311,14 +5343,14 @@
         {
           "of": "path",
           "kind": "derived",
-          "source": "seth2019",
-          "note": "Not from the atlas: the path points of the model `seth2019`, laid on the atlas skeleton by bony landmarks. Inferior bundle of latissimus dorsi. Its first point on the trunk is moved 84 mm back along the bundle's first segment, so that the path, which ends on the lower ribs in the source model, is long enough for its measured fibres and a free tendon of the length measured at the humerus: 6.3 cm, the mean weighted by number of 56.2 (SD 11.3) mm in 32 embalmed sides (kwon2026) and 8.2 cm (7.1 to 11.2) in 12 fresh-frozen forequarters (lin2025), (5.62 x 32 + 8.2 x 12)/44 (our arithmetic). The fibres keep the source's 30.6 cm, which agree with the 29.4 (SD 2.3) cm normalised fascicles of the lumbar-pelvic-costal region (gerling2013). The added length lies between two points fixed to the trunk, so it is the same in every pose and changes no moment arm: it is constructed (register finding latissimus-tendon-length). NOT FROM THE ATLAS, which does not draw this muscle: path and fibre length are those of the shoulder model of Seth et al. 2019; its peak force is made from the measured volume of the whole muscle by the rule every other muscle follows (see `fibres`). The path's points on the trunk are fixed to the trunk; its insertion is put on the surface of the atlas humerus at the level the model gives, and the muscle winds round the shaft there as the arm turns outward. (`origin` and `insertion` here only name the bodies the path's ends are on.)"
+          "source": "veeger2024-4tu",
+          "note": "Not from the atlas: on the trunk the line of `muscles/latissimus.json`, built from measurements; at the humerus the end of the model `seth2019`, laid on the atlas skeleton by bony landmarks. Inferior bundle of latissimus dorsi. NOT FROM THE ATLAS, which does not draw this muscle: on the trunk its path is the line of a surface built from measurements (`muscles/latissimus.json`), its end on the humerus is measured, and its fibre length is that of the shoulder model of Seth et al. 2019; its peak force is made from the measured volume of the whole muscle by the rule every other muscle follows (see `fibres`). The path's points on the trunk are fixed to the trunk; its insertion is put at its measured site, and the muscle winds round the shaft there as the arm turns outward. (`origin` and `insertion` here only name the bodies the path's ends are on.)"
         },
         {
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 330.8 to 408.0 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 306.1 to 382.5 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -15094,18 +15126,18 @@
       },
       {
         "muscle": "latissimus_dorsi_superior",
-        "tendon_slack_length": 0.0471150858,
-        "note": "The fixed-girdle value 37.5 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+9.6 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0703415696,
+        "note": "The fixed-girdle value 64.2 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+6.1 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "latissimus_dorsi_middle",
-        "tendon_slack_length": 0.0511971566,
-        "note": "The fixed-girdle value 44.7 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+6.5 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.1265979455,
+        "note": "The fixed-girdle value 121.1 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+5.5 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "latissimus_dorsi_inferior",
-        "tendon_slack_length": 0.0675978052,
-        "note": "The fixed-girdle value 63.2 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+4.4 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0423755148,
+        "note": "The fixed-girdle value 38.1 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+4.3 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "triceps_long",

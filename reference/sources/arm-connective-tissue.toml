@@ -1459,7 +1459,7 @@ read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC-ND 4.0"
 licence_class = "non-commercial"
-notes = "Read in full. 189 healthy Chinese adults (85 M, 104 F, 22-75 y), 22 and 75 MHz at 13 sites. Taken: epidermis and dermis thickness at volar/dorsal forearm and anterior/posterior upper arm, by sex and age (Tables 2-4). Units printed mm but are um. Distinct from wang2025skin."
+notes = "Read in full. 189 healthy Chinese adults (85 M, 104 F, 22-75 y), 22 and 75 MHz at 13 sites. Taken: epidermis and dermis thickness at volar/dorsal forearm and anterior/posterior upper arm, by sex and age (Tables 2-4); for the drawn skin of the trunk (2026-12-25), men and women: middle of the back epidermis 129, 128 and dermis 2962, 2771 um; chest 115, 116 and 1834, 1813 um. Units printed mm but are um. Distinct from wang2025skin."
 
 [peperkamp2019]
 citation = "Peperkamp K, Verhulst AC, Tielemans HJP, Winters H, van Dalen D, Ulrich DJO (2019). The inter-rater and test-retest reliability of skin thickness and skin elasticity measurements by the DermaLab Combo in healthy participants. Skin Research and Technology 25(6):787-792."

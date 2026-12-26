@@ -196,7 +196,7 @@ mod tests {
     #[test]
     fn the_elbow_muscles_take_their_measured_shares() -> Result<(), BuildError> {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
-        let spec: Spec = toml::from_str(&read(&root.join("models/arm/spec.toml"))?)?;
+        let spec: Spec = Spec::read(&root.join("models/arm"))?;
         let found = factors(&root, &spec)?;
         for (row, volume, share, factor) in &found {
             println!(
@@ -230,7 +230,7 @@ mod tests {
     #[test]
     fn the_shoulder_muscles_take_their_measured_shares() -> Result<(), BuildError> {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
-        let spec: Spec = toml::from_str(&read(&root.join("models/arm/spec.toml"))?)?;
+        let spec: Spec = Spec::read(&root.join("models/arm"))?;
         let found = factors_of(&root, &spec, &SHOULDER_SET)?;
         let total: f64 = found.iter().map(|r| r.1).sum();
         println!("shoulder set: atlas {:.1} cm³", total * 1e6);
@@ -261,7 +261,7 @@ mod tests {
     #[test]
     fn the_forearm_muscles_take_their_measured_shares_of_a_scaled_set() -> Result<(), BuildError> {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
-        let spec: Spec = toml::from_str(&read(&root.join("models/arm/spec.toml"))?)?;
+        let spec: Spec = Spec::read(&root.join("models/arm"))?;
         // The same eighteen rows as the labelled volume's forearm group.
         let rules = read(&root.join("models/arm/volume/volume-rules.toml"))?;
         let group = rules

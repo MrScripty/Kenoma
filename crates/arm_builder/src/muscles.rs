@@ -758,48 +758,23 @@ fn carried_ends(
             let mapping = mappings
                 .get(&path.model)
                 .ok_or_else(|| spec_error(muscle, format!("no borrowed model `{}`", path.model)))?;
-            let mut placed: Vec<(String, Vector3<f64>)> = path
-                .points
-                .iter()
-                .map(|point| {
-                    (
-                        match point.frame {
-                            crate::spec::FrameName::Thorax => "thorax".to_string(),
-                            crate::spec::FrameName::Humerus => "humerus".to_string(),
-                        },
-                        mapping.place(point.frame, &point.at),
-                    )
-                })
+            let mut placed: Vec<(String, Vector3<f64>)> = (path.trunk_points.iter())
+                .map(|at| ("thorax".to_string(), *at))
                 .collect();
-            let mut described = vec![format!(
-                "path of {} points taken from the model `{}`",
-                placed.len(),
+            placed.extend(path.points.iter().map(|point| {
+                let body = match point.frame {
+                    crate::spec::FrameName::Thorax => "thorax",
+                    crate::spec::FrameName::Humerus => "humerus",
+                };
+                (body.to_string(), mapping.place(point.frame, &point.at))
+            }));
+            let described = vec![format!(
+                "path of {} points on the trunk from `{}`, then {} of the model `{}`",
+                path.trunk_points.len(),
+                path.trunk,
+                path.points.len(),
                 path.model
             )];
-            if let Some(extension) = path.extend_origin_m {
-                // Move the first point back along the line from the
-                // second through it; both lie on the same body.
-                let (Some((first_body, first)), Some((second_body, second))) =
-                    (placed.first(), placed.get(1))
-                else {
-                    return Err(spec_error(muscle, "an extended path needs two points"));
-                };
-                if first_body != second_body {
-                    return Err(spec_error(
-                        muscle,
-                        "an extended path's first two points must be on one body",
-                    ));
-                }
-                let along = (first - second).normalize();
-                let moved = first + along * extension;
-                if let Some(point) = placed.first_mut() {
-                    point.1 = moved;
-                }
-                described.push(format!(
-                    "its first point moved {:.1} mm back along its first segment",
-                    extension * 1e3
-                ));
-            }
             let (Some(first), Some(last)) = (placed.first(), placed.last()) else {
                 return Err(spec_error(muscle, "its borrowed path has no points"));
             };
@@ -3158,15 +3133,12 @@ pub fn build(
                 (None, Some(path)) => Provenance {
                     of: "path".into(),
                     kind: "derived".into(),
-                    source: spec
-                        .borrowed
-                        .get(&path.model)
-                        .map(|model| model.source.clone())
-                        .unwrap_or_default(),
+                    source: path.trunk_source.clone(),
                     note: format!(
-                        "Not from the atlas: the path points of the model `{}`, laid on the \
+                        "Not from the atlas: on the trunk the line of `{}`, built from \
+                         measurements; at the humerus the end of the model `{}`, laid on the \
                          atlas skeleton by bony landmarks. {}",
-                        path.model, muscle.note
+                        path.trunk, path.model, muscle.note
                     ),
                 },
                 (surface, _) => Provenance {

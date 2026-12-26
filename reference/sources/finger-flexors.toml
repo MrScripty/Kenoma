@@ -1,0 +1,40 @@
+# Sources of the flexor tendons and vincula of the fingers (models/arm/ligaments/flexor-spec.toml).
+
+[klauser2004]
+citation = "Klauser A, Stadlbauer KH, Frauscher F, Herold M, Klima G, Schirmer M, zur Nedden D (2004). Value of transducer positions in the measurement of finger flexor tendon thickness by sonography. Journal of Ultrasound in Medicine 23(3):331–337."
+doi = "10.7863/jum.2004.23.3.331"
+url = "https://doi.org/10.7863/jum.2004.23.3.331"
+read = "abstract"
+verified = "2026-12-25"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. Both flexors of the middle finger together, 40 fingers of 20 healthy people (sexes not given), by ultrasound across the finger: over the A1 pulley 3.34 ± 0.29 mm from front to back and 7.34 ± 0.71 from side to side; over A2 3.4 ± 0.27 and 5.27 ± 0.65."
+
+[ichigaya2026]
+citation = "Ichigaya T, Fujita K, Kurisaki T, Takano K, Nagashima M (2026). Anatomical relationship between the vinculum breve derived from the flexor digitorum superficialis tendon and the volar plate in the proximal interphalangeal joint of the hand: variation in the distribution of attachments. Anatomical Science International."
+doi = "10.1007/s12565-025-00887-6"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13541993/"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "160 fingers of 20 embalmed bodies, 11 men and 9 women, 62 to 92 years old. The short vinculum of the superficial flexor is a cord in 95 fingers and a membrane in 65 (index 25 and 15, middle 29 and 11, ring 22 and 18, little 19 and 21). It does not reach the palmar plate in 28, covers less than half of it in 68 and more in 64. No sizes. A correction (10.1007/s12565-025-00894-7) changes a label of figure 9 only."
+
+[shao1995]
+citation = "Shao F, Tonosaki A, Watanabe Y (1995). Vincula tendinum of human hands with special reference to vascular patency. Kaibogaku Zasshi (Journal of Anatomy) 70(6):569–576."
+url = "https://pubmed.ncbi.nlm.nih.gov/8721811/"
+read = "abstract"
+verified = "2026-12-25"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 53 hands: the short vincula were there in every finger, at the insertion of both flexors; the long ones numbered none to three for each tendon, and up to four for the index's superficial one. No sizes in the abstract."
+
+[anthony2019]
+citation = "Anthony DJ, Mathangasinghe Y, Samaranayake UMJE, Basnayake BMOD, Malalasekera AP (2019). Pigmented border as a new surface landmark for digital nerve blocks: a cross sectional anatomical study. The Journal of Hand Surgery (European Volume) 44(9):932–936."
+doi = "10.1177/1753193419845291"
+url = "https://doi.org/10.1177/1753193419845291"
+read = "abstract"
+verified = "2026-12-25"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 360 digital nerves of 36 preserved adult hands, dissected under magnification (sexes not given): 2.4 mm deep to the skin in all fingers, and always in front of the border between the palm's skin and the back's, 1.4 mm from it along the skin (median; the thumb's 2.4 and 3.7)."

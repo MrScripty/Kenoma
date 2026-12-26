@@ -32,7 +32,7 @@ read = "full"
 verified = "2026-12-25"
 licence = "CC BY 4.0"
 licence_class = "open"
-notes = "80 fingers of 20 embalmed hands of 10 bodies (6 men, 4 women): lengths and thicknesses of the pulleys and the distance of their edges from the fingertip, by finger (Table 1), some as medians; also the chiasma of the superficial flexor and the width and thickness of its slips. A2 was shorter in the women's hands (17.2 against 20.1 mm). Used for the hand's ligaments and pulleys as bodies to look at (models/arm/ligaments/hand-spec.toml); nothing in the simulation rests on it."
+notes = "80 fingers of 20 embalmed hands of 10 bodies (6 men, 4 women): lengths and thicknesses of the pulleys and the distance of their edges from the fingertip, by finger (Table 1), some as medians; also the chiasma of the superficial flexor and the width and thickness of its slips. A2 was shorter in the women's hands (17.2 against 20.1 mm). Used for the hand's ligaments and pulleys as bodies to look at (models/arm/ligaments/hand-spec.toml) and for the split, the crossing and the ends of the superficial flexor (flexor-spec.toml); nothing in the simulation rests on it."
 
 [altman2020]
 citation = "Altman PR, Fisher MWA, Goyal KS (2020). Zone 2 flexor tendon repair location and risk of catching on the A2 pulley. The Journal of Hand Surgery 45(8):775.e1-775.e7."
@@ -52,7 +52,7 @@ read = "abstract"
 verified = "2026-12-25"
 licence = "closed"
 licence_class = "closed"
-notes = "Abstract only; on the gap list until the full text is read. 31 A5 pulleys in 32 fingers: 3.8 mm long, 8.9 mm wide, the far edge before the end joint and 7.7 mm from the deep flexor's insertion. A check on where A5 is drawn, not an input."
+notes = "Abstract only; on the gap list until the full text is read. 31 A5 pulleys in 32 fingers: 3.8 mm long, 8.9 mm wide, the far edge before the end joint and 7.7 mm from the deep flexor's insertion. That distance places the drawn insertion (models/arm/ligaments/flexor-spec.toml); the far edge and the width check where A5 is drawn."
 
 [kamaci2026]
 citation = "Kamacı GK, Demir Y, Okur G, Ceylan H, Çetintürk H, Artuç ŞE, Ekinci U, Güzelküçük Ü, Aydemir K (2026). Comparison of ultrasonographic features among healthy individuals and patients with trigger finger. Journal of Clinical Ultrasound 54(2):354-359."
@@ -102,7 +102,7 @@ read = "full"
 verified = "2026-12-25"
 licence = "CC BY 4.0"
 licence_class = "open"
-notes = "The size and movement of the palmar plate of the middle joint, by MRI and histology (tables read). Used for the hand's ligaments and pulleys as bodies to look at (models/arm/ligaments/hand-spec.toml); nothing in the simulation rests on it."
+notes = "The size and movement of the palmar plate of the middle joint, by MRI and histology (tables read). Used for the hand's ligaments and pulleys as bodies to look at (models/arm/ligaments/hand-spec.toml) and for what the flexors pass over there (flexor-spec.toml); nothing in the simulation rests on it."
 
 [phillips1995]
 citation = "Phillips CS, Falender R, Mass DP (1995). The flexor synovial sheath anatomy of the little finger: a macroscopic study. The Journal of Hand Surgery 20(4):636-641."

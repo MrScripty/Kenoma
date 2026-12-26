@@ -1,0 +1,79 @@
+# The bursae of the shoulder and the elbow: flat, slippery sacs that let a
+# tendon, a muscle or the skin glide over what lies under it. Drawings for the
+# dissection view; no calculation reads the result.
+#
+# `tools/meshes/bursae.py` reads this file, the atlas and the shoulder's drawn
+# ligaments, and writes `bursae.json`. The atlas has no bursae. A healthy
+# bursa's two walls touch, with no more than a film between them
+# (`docs/plans/accurate-arm-baseline/reports/r14e-bursae.md`), so each is drawn
+# as a thin sheet stretched over its floor. What no study read gives is marked
+# `chosen`. Lengths are mm.
+
+[subacromial]
+name = "Subacromial bursa, with its subdeltoid part"
+region = "shoulder"
+page = 320
+text = "a large bursa exists between the under surface of the Deltoideus and the capsule, but does not communicate with the joint; this bursa is prolonged under the acromion and coracoacromial ligament, and intervenes between these structures and the capsule"
+# How far the floor reaches outwards and inwards of the acromion's edge: from its front outer corner, and from the middle of its length.
+corner_out_mm = 41.0
+corner_in_mm = 24.0
+middle_out_mm = 34.0
+middle_in_mm = 21.0
+roof_back_mm = 29.0 # how far back from the corner the roof is fixed to the acromion
+front_to_back_mm = 56.0
+side_to_side_mm = 60.0
+source = "kennedy2022"
+note = "56 ± 16 mm from front to back and 60 ± 16 across in 14 embalmed shoulders of 5 women and 3 men, 79 years old. Its floor reached 41 ± 11 mm outwards from the front outer corner of the acromion and 34 ± 7 from the middle of its edge; inwards 24 ± 11 and 21 ± 10"
+thickness_mm = 0.7
+thickness_source = "kim2016sasd"
+thickness_note = "0.7 ± 0.2 mm, walls and fluid together, by ultrasound in 100 healthy adults"
+other_source = "seocm2018"
+other_note = "In 16 of 18 other shoulders of 11 people the part under the deltoid was a separate bursa; Kennedy found it separate in 1 of 14, and one bursa is drawn"
+chosen = "Its outline is a rounded rectangle."
+
+[subscapular]
+name = "Bursa under the subscapularis tendon"
+region = "shoulder"
+page = 320
+text = "A constant bursa is situated between the tendon of the Subscapularis muscle and the capsule; it communicates with the synovial cavity through an opening in the front of the capsule"
+across_mm = 28.0
+along_mm = 26.0
+source = "kennedy2022"
+note = "28 ± 10 mm from side to side in 15 embalmed shoulders and 26 ± 11 from top to bottom; there in all 16. It commonly reached up over the tendon's upper edge"
+chosen = "Its outer edge is put at the socket's front rim and its top at the muscle's upper edge, for no study read gives its place in numbers. The part that climbs over that edge is not drawn. A healthy one is too thin to see by ultrasound; it is drawn 0.5 mm thick so that it can be looked at."
+
+[coracobrachial]
+name = "Coracobrachial bursa"
+region = "shoulder"
+page = 320
+text = "a bursa exists beneath the Coracobrachialis"
+across_mm = 23.0
+along_mm = 26.0
+above_tip_mm = 8.0
+source = "kennedy2022"
+note = "23 ± 10 mm from side to side and 26 ± 9 from top to bottom in 15 of 16 embalmed shoulders, under the joined tendon of coracobrachialis and the short head of biceps and the tip of the coracoid process"
+chosen = "How far it reaches above the tip is chosen (8 mm). A healthy one is too thin to see by ultrasound; it is drawn 0.5 mm thick so that it can be looked at."
+
+[bicipitoradial]
+name = "Bicipitoradial bursa"
+region = "elbow"
+page = 443
+text = "a bursa being interposed between the tendon and the front part of the tuberosity"
+across_mm = 18.0
+along_mm = 25.0
+source = "skaf1999"
+note = "18 by 25 mm in 8 dissected elbows, filled until it leaked (abstract), so a healthy one covers no more than this"
+other_source = "bhatia2021"
+other_note = "In 20 fresh arms the sac was fixed to the radius and followed the tendon 30 to 50 mm up (abstract); that sleeve is not drawn"
+chosen = "Its longer side is laid along the bone, for the study's abstract does not say which way it lies. A healthy one is too thin to see by ultrasound; it is drawn 0.5 mm thick so that it can be looked at."
+
+[olecranon]
+name = "Olecranon bursa, under the skin of the elbow's point"
+region = "elbow"
+page = 214
+text = "Its posterior surface, directed backward, is triangular, smooth, subcutaneous, and covered by a bursa"
+source = "chen1987"
+note = "There in every elbow of 63 bodies from the age of 10. It held 0.1 ml at 15 to 20 years when filled and 3 ml at 50 to 80"
+other_source = "canoso1983"
+other_note = "No free fluid was in it in unfixed bodies (abstract)"
+chosen = "No study read measured how far it spreads, so it covers what the book says it covers: the triangle of bone at the back of the olecranon, as large as it is on the model's ulna. It is drawn 0.5 mm thick so that it can be looked at."

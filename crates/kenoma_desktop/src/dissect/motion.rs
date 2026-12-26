@@ -11,7 +11,9 @@
 //! thick there, and where it is attached to a bone it goes with the bone.
 //! Everything else is carried by what it lies on: ligaments and the other muscles by the bones they join, and
 //! vessels, nerves, fat, fascia and skin by the muscles and bones under
-//! them, over which the fascia, fat and skin are then laid ([`super::drape`]).
+//! them, evened out so that they spread over two muscles that slide past each
+//! other, and the fascia, fat and skin are then laid over it all
+//! ([`super::drape`]).
 //!
 //! So where a muscle goes, how long it is and which way it pulls are the
 //! model's. Its outline is a drawing: nothing here is pressed aside, and
@@ -30,6 +32,8 @@ use std::ops::Range;
 use std::sync::Arc;
 
 use biomech::model::Tendon;
+use biomech::multibody::Multibody;
+use biomech::path::MusclePath;
 use biomech_arm::{Arm, Girdle};
 use glam::{Quat, Vec3, Vec4};
 use nalgebra::{DVector, Rotation3, UnitQuaternion, Vector3};
@@ -37,6 +41,7 @@ use nalgebra::{DVector, Rotation3, UnitQuaternion, Vector3};
 use super::ball::Ball;
 use super::catalogue::{levers, CatalogueError, Lever, Region, Structure, System, TUBE_SIDES};
 use super::drape::Drape;
+use super::film::Film;
 use super::near::Near;
 
 /// Spacing of the places along a muscle's line that carry it, metres.
@@ -158,10 +163,14 @@ struct Sample {
     carriers: Carriers,
 }
 
-/// The line of one of the model's muscle units.
+/// A line of one of the model's muscle units: its path, or one of the strands
+/// that share its pull where it fans out, as pectoralis major does over the
+/// chest.
 struct Line {
-    /// Its number in the model.
+    /// The unit's number in the model.
     muscle: usize,
+    /// Which of the path's parts it is; `None` for the path's own line.
+    strand: Option<usize>,
     samples: Range<usize>,
     step: f32,
     /// How many times it is eased, and how much each time at each place: a
@@ -191,6 +200,8 @@ pub struct Motion {
     nodes: Vec<Node>,
     /// How the coverings lie over what they cover.
     drape: Option<Drape>,
+    /// The coverings, which settle where they are drawn out.
+    films: Vec<Option<Film>>,
     /// The bodies that carry the points of the limb's line.
     axis: Vec<(Vec3, usize)>,
     rest_lengths: Vec<f64>,
@@ -392,6 +403,11 @@ impl Bones {
     /// The model's paths end at the middle of the area of attachment, so
     /// the area reaches as far along the muscle from there as the muscle
     /// goes on beyond it. Further along, a muscle only passes its bone.
+    ///
+    /// What a muscle has beyond the end of its path goes with the bone the
+    /// path ends on, near it or not: palmaris longus is pulled along a line
+    /// to the edge of the palm, and its sheet goes on for 6 cm over the
+    /// tendons there. The line has nothing to say about that part.
     fn held(&self, muscle: &Structure, units: &[&Line], samples: &[Sample]) -> Vec<(u8, f32)> {
         let mut held = vec![(0, 0.0); muscle.positions.len()];
         let points: Vec<Vec3> = muscle
@@ -430,6 +446,22 @@ impl Bones {
                 for (k, off, beyond) in near {
                     let firmly = fade(off, ON_BONE, OFF_BONE)
                         * fade(-beyond, reach, reach + OFF_BONE - ON_BONE);
+                    if firmly > held[k].1 {
+                        held[k] = (body as u8, firmly);
+                    }
+                }
+                // Beyond is where the end is the nearest of the whole path: the
+                // long head of biceps turns over the shoulder, and its belly
+                // lies behind the place it starts from.
+                let slices = &samples[unit.samples.clone()];
+                for k in (0..points.len()).filter(|k| unit_of[*k] == Some(number)) {
+                    let square = end.distance_squared(points[k]);
+                    let nearest = |s: &Sample| s.at.distance_squared(points[k]) >= square;
+                    if !slices.iter().all(nearest) {
+                        continue;
+                    }
+                    let beyond = (points[k] - end).dot(onwards);
+                    let firmly = 1.0 - fade(beyond, 0.0, LINE_SPREAD);
                     if firmly > held[k].1 {
                         held[k] = (body as u8, firmly);
                     }
@@ -515,65 +547,78 @@ impl Motion {
         let pose = drawn.reference_pose();
         let mut samples = Vec::new();
         let mut lines = Vec::new();
-        let mut line_of = |unit: &str| -> Result<Option<usize>, CatalogueError> {
-            let found = |arm: &Arm| arm.model.muscles().iter().position(|m| m.name == unit);
-            let Some(muscle) = found(&arm) else {
-                return Ok(None);
-            };
-            let points: Vec<Vec3> = if let Some(was) = found(&drawn) {
-                let path = &drawn.model.muscles()[was].path;
-                let state = path.state(drawn.model.skeleton(), &pose).map_err(model)?;
-                state.points.iter().map(vec).collect()
-            } else {
-                // The drawn arm has no muscles of the shoulder blade. Where
-                // one runs straight its points are enough; one that runs
-                // round the ribs is left for the bones to carry.
-                let path = &arm.model.muscles()[muscle].path;
-                if !path.wraps().is_empty() {
-                    return Ok(None);
+        let mut line_of =
+            |muscle: usize, strand: Option<usize>| -> Result<Option<usize>, CatalogueError> {
+                let unit = &arm.model.muscles()[muscle].name;
+                let was = drawn.model.muscles().iter().position(|m| &m.name == unit);
+                let points: Vec<Vec3> = if let Some(was) = was {
+                    let path = &drawn.model.muscles()[was].path;
+                    strand_points(path, strand, drawn.model.skeleton(), &pose)?
+                } else {
+                    // The drawn arm has no muscles of the shoulder blade. Where
+                    // one runs straight its points are enough; one that runs
+                    // round the ribs is left for the bones to carry.
+                    let path = &arm.model.muscles()[muscle].path;
+                    if !path.wraps().is_empty() {
+                        return Ok(None);
+                    }
+                    let points = path.points().iter().filter_map(|point| {
+                        let body = arm.bodies.iter().rfind(|b| b.link == point.link)?;
+                        Some(vec(&(body.reference_origin + point.location)))
+                    });
+                    points.collect()
+                };
+                let path = strand_of(&arm.model.muscles()[muscle].path, strand).points();
+                let whole = length(&points);
+                let spans = (whole / SAMPLE_STEP).ceil().max(1.0);
+                let step = whole / spans;
+                let places = along(&points, (0..=spans as usize).map(|k| k as f32 * step));
+                let start = samples.len();
+                for k in 0..places.len() {
+                    let (before, after) = (k.saturating_sub(1), (k + 1).min(places.len() - 1));
+                    samples.push(Sample {
+                        at: places[k],
+                        along: (places[after] - places[before]).normalize_or(Vec3::NEG_Y),
+                        thickness: 0.0,
+                        yields: 0.0,
+                        carriers: [(0, 0.0); MOST_CARRIERS],
+                    });
                 }
-                let points = path.points().iter().filter_map(|point| {
-                    let body = arm.bodies.iter().rfind(|b| b.link == point.link)?;
-                    Some(vec(&(body.reference_origin + point.location)))
-                });
-                points.collect()
-            };
-            let path = arm.model.muscles()[muscle].path.points();
-            let whole = length(&points);
-            let spans = (whole / SAMPLE_STEP).ceil().max(1.0);
-            let step = whole / spans;
-            let places = along(&points, (0..=spans as usize).map(|k| k as f32 * step));
-            let start = samples.len();
-            for k in 0..places.len() {
-                let (before, after) = (k.saturating_sub(1), (k + 1).min(places.len() - 1));
-                samples.push(Sample {
-                    at: places[k],
-                    along: (places[after] - places[before]).normalize_or(Vec3::NEG_Y),
-                    thickness: 0.0,
-                    yields: 0.0,
-                    carriers: [(0, 0.0); MOST_CARRIERS],
-                });
-            }
-            lines.push(Line {
-                muscle,
-                samples: start..samples.len(),
-                step,
-                ease: (0, Vec::new()),
-                ends: [path.first(), path.last()].map(|point| {
+                let mut ends = [path.first(), path.last()].map(|point| {
                     let link = point.map(|p| p.link);
                     let body = arm.bodies.iter().rposition(|b| Some(b.link) == link);
                     body.unwrap_or(thorax)
-                }),
-            });
-            Ok(Some(lines.len() - 1))
-        };
+                });
+                if strand.is_some() {
+                    ends.reverse();
+                }
+                lines.push(Line {
+                    muscle,
+                    strand,
+                    samples: start..samples.len(),
+                    step,
+                    ease: (0, Vec::new()),
+                    ends,
+                });
+                Ok(Some(lines.len() - 1))
+            };
         let lines_of: Vec<Vec<usize>> = structures
             .iter()
             .map(|structure| {
-                structure
-                    .units
-                    .iter()
-                    .filter_map(|unit| line_of(&unit.muscle).transpose())
+                let muscles = arm.model.muscles();
+                let units = structure.units.iter();
+                units
+                    .filter_map(|unit| muscles.iter().position(|m| m.name == unit.muscle))
+                    .flat_map(|muscle| {
+                        let parts = muscles[muscle].path.parts().iter().enumerate();
+                        // A negative share takes some of the pull off the
+                        // path's own line, or rides on another tendon.
+                        let strands = parts.filter(|(_, part)| part.share > 0.0);
+                        std::iter::once(None)
+                            .chain(strands.map(|(k, _)| Some(k)))
+                            .map(move |strand| (muscle, strand))
+                    })
+                    .filter_map(|(muscle, strand)| line_of(muscle, strand).transpose())
                     .collect()
             })
             .collect::<Result<_, _>>()?;
@@ -699,7 +744,7 @@ impl Motion {
                 }
                 let on = |name: &String| arm.bodies.iter().rposition(|b| &b.name == name);
                 return match [&joins.bones[0], &joins.bones[1]].map(on) {
-                    [Some(one), Some(other)] if other == humerus => {
+                    [Some(one), Some(other)] if one != other && other == humerus => {
                         Carried::Round([one, other], Arc::clone(&balls), joins.along.clone())
                     }
                     // A band across a joint, not from bone to bone.
@@ -756,6 +801,15 @@ impl Motion {
             rest: structures.iter().map(|s| s.positions.clone()).collect(),
             nodes: nodes_on(structures, &carried),
             drape: Drape::of(structures),
+            films: shared_out(structures.len(), |k| {
+                let structure = &structures[k];
+                let covers = matches!(
+                    structure.system,
+                    System::Skin | System::Fat | System::Fascia
+                );
+                (covers && structure.region == Region::Along)
+                    .then(|| Film::of(&structure.positions, &structure.triangles))
+            }),
             rest_lengths: Vec::new(),
             arm,
             joints,
@@ -815,7 +869,7 @@ impl Motion {
                 return None;
             };
             let spread = match structures[index].system {
-                System::Skin | System::Fat | System::Fascia => NODE_SPREAD,
+                System::Skin | System::Fat | System::Fascia | System::Sheath => NODE_SPREAD,
                 _ => CORD_SPREAD,
             };
             let reach = -2.0 * spread * spread * LEAST_SHARE.ln();
@@ -838,6 +892,16 @@ impl Motion {
                     (Near::new(places), numbers)
                 })
             });
+            // A bursa is fused to its floor and slides under its roof.
+            let floor = &structures[index].lies_on;
+            let floor: Vec<u32> = self
+                .nodes
+                .iter()
+                .zip(0..)
+                .filter(|(n, _)| floor.contains(&structures[n.structure as usize].id))
+                .map(|(_, k)| k)
+                .collect();
+            let under = Near::new(floor.iter().map(|k| place(&self.nodes[*k as usize])));
             let positions = &structures[index].positions;
             let start = positions.first().copied().map_or(Vec3::ZERO, Vec3::from);
             let end = positions.last().copied().map_or(Vec3::ZERO, Vec3::from);
@@ -845,8 +909,10 @@ impl Motion {
             let (mut found, mut more) = (Vec::new(), Vec::new());
             // A nerve is a tube, and does not stretch across: every ring of
             // it is carried whole, by what its middle lies on.
+            // A nail is stiff, and goes whole with the skin it lies in.
             let ring = match structures[index].system {
                 System::Nerve => TUBE_SIDES as usize,
+                System::Skin if structures[index].region == Region::Hand => positions.len(),
                 _ => 1,
             };
             for ring in positions.chunks(ring) {
@@ -857,7 +923,12 @@ impl Motion {
                     None => 1.0,
                     Some(_) => fade(point.distance(start), 0.0, LEAVING),
                 };
-                if free > 0.0 {
+                if !floor.is_empty() {
+                    find(&under, point, free, &mut found);
+                    for (k, _) in &mut found {
+                        *k = floor[*k as usize];
+                    }
+                } else if free > 0.0 {
                     find(&near, point, free, &mut found);
                 }
                 let tied = (1.0 - free) * fade(point.distance(end), 0.0, LEAVING);
@@ -949,8 +1020,8 @@ impl Motion {
         let muscles = self.arm.model.muscles();
         let mut samples = Vec::with_capacity(self.samples.len());
         for line in &self.lines {
-            let state = muscles[line.muscle].path.state(skeleton, &q);
-            let points: Vec<Vec3> = state.map_err(model)?.points.iter().map(vec).collect();
+            let path = &muscles[line.muscle].path;
+            let points = strand_points(path, line.strand, skeleton, &q)?;
             let thickness: Vec<f32> = self.samples[line.samples.clone()]
                 .iter()
                 .map(|s| s.yields)
@@ -1023,6 +1094,8 @@ impl Motion {
             }
             (at, Quat::from_vec4(sum.normalize_or(Vec4::W)))
         });
+        let mut carried = carried;
+        drape.even_out(&mut carried);
         let places: Vec<(Vec3, Vec3)> = carried
             .iter()
             .zip(&drape.places)
@@ -1141,20 +1214,28 @@ impl Motion {
             let index = wanted[k];
             match pose {
                 None => self.rest[index].clone(),
-                Some(pose) => (0..self.rest[index].len())
-                    .map(|point| {
+                Some(pose) => {
+                    let moved = (0..self.rest[index].len()).map(|point| {
                         let at = self.carry(index, point, pose).0;
                         let to = match &self.drape {
-                            Some(drape) if drape.cords[index] => {
+                            Some(drape) if drape.along[index] => {
                                 let was = Vec3::from_array(self.rest[index][point]);
                                 drape.along((index, point), was, at, &pose.sheet)
                             }
-                            Some(drape) => at + drape.lift(index, point, &pose.lifts),
-                            None => at,
+                            _ => at,
                         };
                         to.to_array()
-                    })
-                    .collect(),
+                    });
+                    let mut moved: Vec<[f32; 3]> = moved.collect();
+                    if let (Some(film), Some(drape)) = (&self.films[index], &self.drape) {
+                        film.settle(
+                            &mut moved,
+                            |k| drape.out((index, k), &pose.sheet),
+                            |k| drape.lift(index, k, &pose.lifts).length(),
+                        );
+                    }
+                    moved
+                }
             }
         })
     }
@@ -1170,6 +1251,29 @@ pub(super) fn share(square: f32, spread: f32) -> f32 {
 pub(super) fn fade(x: f32, whole: f32, none: f32) -> f32 {
     let t = ((x - whole) / (none - whole)).clamp(0.0, 1.0);
     1.0 - t * t * (3.0 - 2.0 * t)
+}
+
+/// The path of one strand of a muscle, or its own line without the others.
+fn strand_of(path: &MusclePath, strand: Option<usize>) -> &MusclePath {
+    strand.map_or(path, |k| &path.parts()[k].path)
+}
+
+/// Where a strand runs, from the muscle's origin to its insertion. The
+/// model's state of a path with parts draws them one after another, out and
+/// back; a part itself is laid from the insertion.
+fn strand_points(
+    path: &MusclePath,
+    strand: Option<usize>,
+    skeleton: &Multibody,
+    q: &DVector<f64>,
+) -> Result<Vec<Vec3>, CatalogueError> {
+    let alone = strand_of(path, strand).clone().with_parts(Vec::new());
+    let state = alone.state(skeleton, q).map_err(model)?;
+    let mut points: Vec<Vec3> = state.points.iter().map(vec).collect();
+    if strand.is_some() {
+        points.reverse();
+    }
+    Ok(points)
 }
 
 /// Which way a line goes at its place `k`.

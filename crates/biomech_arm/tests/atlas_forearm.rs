@@ -2552,12 +2552,12 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
         }
         let path = note("path")?;
         // A muscle the atlas does not draw (latissimus dorsi) has the fibre
-        // length of the model its path is borrowed from, and its peak force
+        // length of another model (seth2019), and its peak force
         // from the whole muscle's volume measured in living adults
         // (holzbaur2007vol, 262.3 cm³), shared among the bundles as that
         // model's peak forces times fibre lengths are (modelling round M-A).
         if path.note.starts_with("Not from the atlas") {
-            assert_eq!(path.source, "seth2019", "{}", muscle.name);
+            assert_eq!(path.source, "veeger2024-4tu", "{}", muscle.name);
             let bundle = muscle
                 .name
                 .strip_prefix("latissimus_dorsi_")

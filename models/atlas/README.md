@@ -5,7 +5,7 @@ BodyParts3D atlas, release 4.0 (Database Center for Life Science), licensed
 CC BY 4.0. The exact terms and the required attribution are in
 `bodyparts3d/LICENSE-AND-ATTRIBUTION.md`.
 
-- `bodyparts3d/original/release4.0_isa_obj99/` — 138 OBJ files, byte for byte
+- `bodyparts3d/original/release4.0_isa_obj99/` — 145 OBJ files, byte for byte
   as distributed (bones, muscles, the forearm interosseous membrane and the
   wrist flexor retinaculum). Units are millimetres; x is the subject's left,
   y posterior, z up.

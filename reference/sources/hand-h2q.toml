@@ -27,7 +27,7 @@ read = "full"
 verified = "2026-11-30"
 licence = "US government work"
 licence_class = "open"
-notes = "H2q helper (definitions and summary tables): 1304 women and 1003 men, US Army (ANSUR 1988), right hand, landmarks digitised on photographs; surface 'link' lengths from crease to crease, not joint centres. Thumb length (tip to MCP crease) women 63.5 (4.8), men 69.7 (4.8) mm; index length women 69.6 (4.6), men 75.3 (4.9) mm; hand length women 180.7 (9.8), men 194.1 (9.9) mm. Hand H2q: the thumb-to-index length ratio by sex (0.91 women, 0.93 men; derived, ratio of means), a check of the model's proportions."
+notes = "H2q helper (definitions and summary tables): 1304 women and 1003 men, US Army (ANSUR 1988), right hand, landmarks digitised on photographs; surface 'link' lengths from crease to crease, not joint centres. Thumb length (tip to MCP crease) women 63.5 (4.8), men 69.7 (4.8) mm; index length women 69.6 (4.6), men 75.3 (4.9) mm; hand length women 180.7 (9.8), men 194.1 (9.9) mm. Hand H2q: the thumb-to-index length ratio by sex (0.91 women, 0.93 men; derived, ratio of means), a check of the model's proportions. Read again 2026-12-25 for the breadth and circumference of every finger joint and Table 11, the men's regressions of each on hand length: they size the fingers of models/arm/volume/finger-spec.toml. The circumferences are computed from the breadths by lines fitted to 283 men and 554 women (thumb 543 and 571)."
 
 [hamilton2002]
 citation = "Hamilton R, Dunsmuir RA (2002). Radiographic assessment of the relative lengths of the bones of the fingers of the human hand. Journal of Hand Surgery (British) 27(6):546-548."

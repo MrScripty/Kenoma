@@ -18,6 +18,7 @@ pub mod arrangement;
 mod ball;
 pub mod catalogue;
 mod drape;
+mod film;
 pub mod motion;
 pub mod near;
 pub mod peel;

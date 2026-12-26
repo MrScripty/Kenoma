@@ -89,18 +89,33 @@ fn everything_the_project_has_is_in_the_catalogue() -> TestResult {
         .ok_or("no cartilage")?
         .len();
     expected += 8; // the nerve lines of models/arm/nerves
-    for file in ["branches", "shoulder-nerves"] {
+    for file in ["branches", "shoulder-nerves", "muscle-nerves"] {
         expected += read(&format!("arm/nerves/{file}.json"))?["branches"]
             .as_array()
             .ok_or("no nerve branches")?
             .len();
     }
-    for file in ["shoulder", "hand"] {
-        expected += read(&format!("arm/ligaments/{file}-ligaments.json"))?["bodies"]
+    for file in [
+        "shoulder-ligaments",
+        "hand-ligaments",
+        "wrist-ligaments",
+        "collarbone-ligaments",
+        "joint-cartilage",
+        "bursae",
+        "extensor-hoods",
+        "finger-flexors",
+        "finger-retinacula",
+        "../volume/finger-nails",
+    ] {
+        expected += read(&format!("arm/ligaments/{file}.json"))?["bodies"]
             .as_array()
-            .ok_or("no ligaments of the shoulder or hand")?
+            .ok_or("no ligaments or cartilage of the shoulder or hand")?
             .len();
     }
+    expected += read("arm/muscles/latissimus.json")?["bodies"]
+        .as_array()
+        .ok_or("no latissimus dorsi")?
+        .len();
     expected += 6; // the skin, the fat and the deep fascia of models/arm/volume
     assert_eq!(catalogue.structures.len(), expected);
 
@@ -120,12 +135,9 @@ fn every_muscle_of_the_model_is_described_or_owned_up_to() -> TestResult {
     let (catalogue, _) = arm()?;
     let units: usize = catalogue.structures.iter().map(|s| s.units.len()).sum();
     // 48 muscles of the arm and 10 of the shoulder blade.
-    assert_eq!(units + catalogue.unseen_muscles.len(), 58);
+    assert_eq!(units, 58);
     assert!(
-        catalogue
-            .unseen_muscles
-            .iter()
-            .all(|name| name.starts_with("Latissimus dorsi")),
+        catalogue.unseen_muscles.is_empty(),
         "{:?}",
         catalogue.unseen_muscles
     );
@@ -216,9 +228,9 @@ fn the_peel_order_agrees_with_the_layers_a_dissection_finds() -> TestResult {
     // being told so.
     for (over, under) in [
         ("Skin", "Fat under the skin"),
-        ("Fat under the skin", "Deep fascia of the arm"),
-        ("Deep fascia of the arm", "Biceps brachii: short head"),
-        ("Deep fascia of the arm", "Brachioradialis"),
+        ("Fat under the skin", "Deep fascia"),
+        ("Deep fascia", "Biceps brachii: short head"),
+        ("Deep fascia", "Brachioradialis"),
         ("Deltoid: acromial part", "Supraspinatus"),
         ("Deltoid: spinal part", "Teres minor"),
         ("Trapezius: transverse part", "Rhomboid major"),
@@ -681,6 +693,10 @@ fn moved_muscles_keep_their_volume_and_their_hold_on_the_bones() -> TestResult {
         assert!((after / before - 1.0).abs() < 0.05);
         assert!(kept * 10 >= volumes.len() * 8, "{volumes:?}");
         assert!(volumes[volumes.len() / 2].0 < 0.02);
+        // No single one may be far off either: a muscle that changes by half
+        // has been carried by the wrong thing, as the long head of biceps
+        // once was, with three times its volume.
+        assert!(volumes[volumes.len() - 1].0 < 0.5, "{volumes:?}");
         assert!(slips[0].0 < 2.0, "{slips:?}");
     }
     Ok(())
@@ -777,14 +793,14 @@ fn the_coverings_lie_over_the_muscles() -> TestResult {
     let fat: std::collections::HashSet<[u32; 3]> = fat.positions.iter().map(bits).collect();
     // Per cent through the fascia and through the skin, at most.
     let bent = [
-        (&[("elbow_flexion", 60.0)], [2.5, 1.0]),
-        (&[("elbow_flexion", 130.0)], [4.5, 3.5]),
-        (&[("forearm_pronation", 60.0)], [6.0, 3.5]),
-        (&[("shoulder_abduction", 90.0)], [4.0, 2.0]),
-        (&[("wrist_flexion", 60.0)], [3.0, 1.5]),
+        (&[("elbow_flexion", 60.0)], [0.5, 0.5]),
+        (&[("elbow_flexion", 130.0)], [2.0, 1.5]),
+        (&[("forearm_pronation", 60.0)], [1.5, 1.5]),
+        (&[("shoulder_abduction", 90.0)], [1.0, 0.5]),
+        (&[("wrist_flexion", 60.0)], [0.5, 0.5]),
     ];
-    let mut poses = vec![("as drawn".to_owned(), None, [2.0, 0.5])];
-    poses.push(("at rest".into(), Some(motion.resting()), [2.0, 1.0]));
+    let mut poses = vec![("as drawn".to_owned(), None, [0.5, 0.5])];
+    poses.push(("at rest".into(), Some(motion.resting()), [0.5, 0.5]));
     for (moved, most) in bent {
         poses.push((format!("{moved:?}"), Some(angles(&motion, moved)?), most));
     }
@@ -848,8 +864,8 @@ fn vessels_lie_under_the_skin_and_the_veins_of_the_elbow_as_deep_as_measured() -
     let (catalogue, _) = arm()?;
     // The skin's outside: its points that are not the fat's.
     let bits = |p: &[f32; 3]| p.map(f32::to_bits);
-    let fat = named(catalogue, "Fat under the skin")?;
-    let fat: std::collections::HashSet<[u32; 3]> = fat.positions.iter().map(bits).collect();
+    let fat_under = named(catalogue, "Fat under the skin")?;
+    let fat: std::collections::HashSet<[u32; 3]> = fat_under.positions.iter().map(bits).collect();
     let skin = named(catalogue, "Skin")?;
     let ways = ways_out(&skin.positions, &skin.triangles);
     let outside: Vec<(glam::Vec3, glam::Vec3)> = skin
@@ -885,8 +901,22 @@ fn vessels_lie_under_the_skin_and_the_veins_of_the_elbow_as_deep_as_measured() -
             .filter(|(height, _)| *height > wrist)
             .filter_map(|(height, p)| Some((height, depth(p)?)))
             .collect();
-        let out = depths.iter().filter(|d| d.1 < 0.0).count() as f64 / depths.len() as f64;
-        let least = depths.iter().map(|d| d.1).fold(f64::INFINITY, f64::min);
+        // Whether it is out is counted by what the skin goes round: at the
+        // top of the armpit's fold the nearest place says nothing of it.
+        let above = |p: &&[f32; 3]| f64::from(p[1]) * 1e3 > wrist;
+        let points: Vec<glam::Vec3> = structure
+            .positions
+            .iter()
+            .filter(above)
+            .map(|p| glam::Vec3::from_array(*p))
+            .collect();
+        let outside = outside_of(skin, &skin.positions, fat_under, &points);
+        let out: Vec<f64> = (points.iter().zip(outside))
+            .filter(|(_, outside)| *outside)
+            .filter_map(|(p, _)| depth(*p))
+            .collect();
+        let least = out.iter().copied().fold(0.0, f64::min);
+        let out = out.len() as f64 / points.len() as f64;
         let at_elbow = depths.iter().filter(|d| (d.0 - elbow).abs() < 3.0);
         let near_wall = at_elbow.map(|d| d.1).fold(f64::INFINITY, f64::min);
         println!(
@@ -949,7 +979,12 @@ fn every_muscle_says_what_drives_it_and_every_nerve_what_it_drives() -> TestResu
     );
     assert_eq!(
         partners("Brachialis")?,
-        ["Radial nerve", "Musculocutaneous nerve"]
+        [
+            "Nerve to brachialis",
+            "Radial nerve's twig to brachialis",
+            "Radial nerve",
+            "Musculocutaneous nerve"
+        ]
     );
     // A branch's muscles are its trunk's too.
     let radial = partners("Radial nerve")?;
@@ -965,6 +1000,7 @@ fn every_muscle_says_what_drives_it_and_every_nerve_what_it_drives() -> TestResu
         ),
         ("Lower subscapular nerve", &["Subscapularis", "Teres major"]),
         ("Axillary nerve", &["Deltoid", "Teres minor"]),
+        ("Thoracodorsal nerve", &["Latissimus dorsi"]),
     ] {
         let mut driven = partners(nerve)?;
         driven.retain(|name| !muscles.iter().any(|muscle| name.starts_with(muscle)));
@@ -1063,6 +1099,58 @@ fn nerve_branches_leave_their_nerve_and_run_beside_the_bones() -> TestResult {
     Ok(())
 }
 
+/// A nerve is drawn into every muscle, and those that go by their own branch
+/// end inside it.
+#[test]
+fn a_nerve_reaches_every_muscle() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let nerves: Vec<(&Structure, glam::Vec3)> = catalogue
+        .structures
+        .iter()
+        .filter(|s| s.system == System::Nerve)
+        .filter_map(|s| {
+            let ring = s.positions.last_chunk::<12>()?;
+            let sum: glam::Vec3 = ring.iter().map(|&p| glam::Vec3::from(p)).sum();
+            Some((s, sum / 12.0))
+        })
+        .collect();
+    // A nerve that runs on under a muscle, as the accessory does under
+    // trapezius, gives twigs too short to draw.
+    let (mut branches, mut inside, mut far) = (0, 0, Vec::new());
+    for muscle in &catalogue.structures {
+        if muscle.system != System::Muscle {
+            continue;
+        }
+        let off = |at: glam::Vec3| {
+            if holds(muscle, at) {
+                0.0
+            } else {
+                1e3 * off_surface(&muscle.positions, &muscle.triangles, at)
+            }
+        };
+        let own = nerves.iter().filter(|(n, _)| n.into.contains(&muscle.id));
+        let own: Vec<f32> = own.map(|(_, end)| off(*end)).collect();
+        branches += own.len();
+        inside += own.iter().filter(|off| **off < 0.5).count();
+        for off in &own {
+            assert!(*off < 2.5, "{}: {off}", muscle.name);
+        }
+        let any = |(nerve, _): &&(&Structure, glam::Vec3)| {
+            let mut points = nerve.positions.iter().step_by(12);
+            points.any(|&p| off(p.into()) < 3.0)
+        };
+        if own.is_empty() && !nerves.iter().any(|n| any(&n)) {
+            far.push(muscle.name.as_str());
+        }
+    }
+    report(&format!(
+        "{branches} branches into muscles, {inside} ending inside; no nerve at {far:?}"
+    ));
+    assert_eq!(branches, 57);
+    assert!(far.is_empty(), "{far:?}");
+    Ok(())
+}
+
 /// With the arm raised, the shoulder's nerves neither swell nor leave the
 /// muscles and bones they lie on, whatever slides over them.
 #[test]
@@ -1115,7 +1203,8 @@ fn the_shoulders_nerves_stay_on_their_muscles_when_the_arm_is_raised() -> TestRe
         // As far as the muscles' own places are apart, at most.
         assert!(off < 0.004, "{} leaves its muscle", nerve.name);
     }
-    assert_eq!(seen, 9);
+    // Ten nerves, and the second branch of the one to latissimus dorsi.
+    assert_eq!(seen, 11);
     Ok(())
 }
 
@@ -1138,7 +1227,9 @@ fn the_shoulders_ligaments_join_their_bones_and_go_with_them() -> TestResult {
     };
     let mut seen = 0;
     for (index, body) in structures.iter().enumerate() {
-        let Some(joins) = body.joins.as_ref().filter(|j| j.bones[1] != "hand") else {
+        let Some(joins) = body.joins.as_ref().filter(|_| {
+            body.region == Region::Shoulder && !is_layer(body) && !is_of_breastbone(body)
+        }) else {
             continue;
         };
         seen += 1;
@@ -1309,6 +1400,257 @@ fn tendons_stay_in_their_sheaths_when_the_wrist_bends() -> TestResult {
     Ok(())
 }
 
+/// Whether a structure is one of those at the collar bone's inner end.
+fn is_of_breastbone(structure: &Structure) -> bool {
+    let joins = structure.joins.as_ref();
+    structure.id == "sternoclavicular_disc" || joins.is_some_and(|j| j.bones[1] == "thorax")
+}
+
+/// The ligaments of the collar bone's inner end reach the collar bone and
+/// the breastbone or the first rib's cartilage, and stay on both when the arm
+/// is raised. The disc goes with the collar bone.
+#[test]
+fn the_collar_bones_inner_ligaments_join_it_to_the_chest() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let structures = &catalogue.structures;
+    let motion = Motion::of(structures, &catalogue.axis)?;
+    let raised = motion.pose(&angles(&motion, &[("shoulder_abduction", 80.0)])?)?;
+    let bone = |id: &str| {
+        let place = structures.iter().position(|s| s.id == id);
+        place.ok_or_else(|| format!("no bone {id}"))
+    };
+    let clavicle = bone("FJ3362")?;
+    let mut seen = 0;
+    for (index, body) in structures.iter().enumerate() {
+        if !is_of_breastbone(body) {
+            continue;
+        }
+        seen += 1;
+        assert_eq!(body.region, Region::Shoulder, "{}", body.name);
+        let along = &body.joins.as_ref().ok_or("no joins")?.along;
+        let disc = body.id == "sternoclavicular_disc";
+        assert_eq!(body.system == System::Cartilage, disc);
+        let chest = if body.id == "costoclavicular" {
+            bone("FJ3333")?
+        } else {
+            bone("FJ3290")?
+        };
+        for (end, bone) in [(0.0, clavicle), (1.0, chest)] {
+            if disc && end > 0.0 {
+                continue;
+            }
+            let ends: Vec<usize> = (0..body.positions.len())
+                .filter(|&k| along.get(k).is_none_or(|&far| far == end))
+                .collect();
+            let off = |pose| {
+                let moved = motion.surfaces(&[index, bone], pose);
+                let faces = &structures[bone].triangles;
+                let away = ends.iter().map(|&k| moved[0][k].into());
+                away.map(|at| off_surface(&moved[1], faces, at))
+                    .collect::<Vec<_>>()
+            };
+            let (before, after) = (off(None), off(Some(&raised)));
+            let least = before.iter().copied().fold(f32::MAX, f32::min);
+            let slip = before.iter().zip(&after).map(|(b, a)| (a - b).abs());
+            let slip = slip.fold(0.0, f32::max);
+            report(&format!(
+                "{}: {:.1} mm off the {}, {:.2} mm more or less raised",
+                body.name,
+                1e3 * least,
+                structures[bone].name,
+                1e3 * slip
+            ));
+            assert!(least < 0.001, "{} is {least} m off", body.name);
+            assert!(slip < 0.001, "{} slips {slip} m", body.name);
+        }
+        // The middle strand, to set beside when each was found taut.
+        let across = along.iter().take_while(|&&far| far == 0.0).count();
+        if across > 0 {
+            let strand = |pose| {
+                let moved = motion.surfaces(&[index], pose);
+                let row = (across / 2..along.len() / 2).step_by(across);
+                let row: Vec<glam::Vec3> = row.map(|k| moved[0][k].into()).collect();
+                1e3 * row.windows(2).map(|w| w[0].distance(w[1])).sum::<f32>()
+            };
+            report(&format!(
+                "{}: middle strand {:.1} mm, {:.1} mm raised",
+                body.name,
+                strand(None),
+                strand(Some(&raised))
+            ));
+        }
+    }
+    assert_eq!(seen, 5);
+    Ok(())
+}
+
+/// The bursae lie on what they are fused to, at rest and, to a few
+/// millimetres, in other poses.
+#[test]
+fn the_bursae_stay_on_their_floors() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let structures = &catalogue.structures;
+    let motion = Motion::of(structures, &catalogue.axis)?;
+    let poses = [
+        vec![("shoulder_abduction", 80.0)],
+        vec![("shoulder_flexion", 80.0)],
+        vec![("elbow_flexion", 90.0)],
+        vec![("elbow_flexion", 90.0), ("forearm_pronation", 60.0)],
+    ];
+    let mut seen = 0;
+    for (index, body) in structures.iter().enumerate() {
+        if body.lies_on.is_empty() {
+            continue;
+        }
+        seen += 1;
+        let floor: Vec<usize> = (0..structures.len())
+            .filter(|&k| body.lies_on.contains(&structures[k].id))
+            .collect();
+        assert_eq!(floor.len(), body.lies_on.len(), "{}", body.name);
+        let away = |pose: Option<&Pose>| {
+            let wanted: Vec<usize> = std::iter::once(index).chain(floor.clone()).collect();
+            let moved = motion.surfaces(&wanted, pose);
+            let each = moved[0].iter().step_by(9).map(|&at| {
+                let on = floor.iter().zip(&moved[1..]);
+                let far = on.map(|(&k, v)| off_surface(v, &structures[k].triangles, at.into()));
+                1e3 * far.fold(f32::MAX, f32::min)
+            });
+            each.collect::<Vec<_>>()
+        };
+        let before = away(None);
+        for pose in &poses {
+            let posed = motion.pose(&angles(&motion, pose)?)?;
+            let after = away(Some(&posed));
+            let mut slip: Vec<f32> = before.iter().zip(&after).map(|(b, a)| a - b).collect();
+            slip.sort_by(f32::total_cmp);
+            let at = |share: usize| slip[(slip.len() - 1) * share / 100];
+            report(&format!(
+                "{} {pose:?}: farther off by {:.1} (5 %), {:.1} (middle), {:.1} mm (95 %)",
+                body.name,
+                at(5),
+                at(50),
+                at(95)
+            ));
+            assert!(at(95) < 5.0, "{} leaves its floor", body.name);
+        }
+    }
+    assert_eq!(seen, 5);
+    Ok(())
+}
+
+/// The nails are as long, broad and round as measured (`jung2015nail`), show
+/// over the skin they lie in, and stay on it when the arm moves.
+#[test]
+fn the_nails_lie_in_the_skin_of_the_fingers() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let structures = &catalogue.structures;
+    let spec: toml::Value = toml::from_str(&std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../models/arm/volume/finger-spec.toml"
+    ))?)?;
+    let motion = Motion::of(structures, &catalogue.axis)?;
+    let skin = structures.iter().position(|s| s.id == "skin");
+    let skin = skin.ok_or("no skin")?;
+    let poses = [
+        vec![],
+        vec![("wrist_flexion", 60.0)],
+        vec![("elbow_flexion", 90.0), ("forearm_pronation", 60.0)],
+        vec![("shoulder_abduction", 90.0)],
+    ];
+    for finger in ["thumb", "index", "middle", "ring", "little"] {
+        let id = format!("{finger}_nail");
+        let index = structures.iter().position(|s| s.id == id);
+        let index = index.ok_or("a finger has no nail")?;
+        let nail = &structures[index];
+        assert_eq!(nail.system, System::Skin);
+        let at = |k: usize| glam::Vec3::from(nail.positions[k]);
+        // Rows across it from the fold to the edge, first the outside of the
+        // plate, then the inside.
+        let across = 25;
+        let sheet = nail.positions.len() / 2;
+        let rows = sheet / across;
+        let crown = across / 2;
+        let long = 1e3 * at(crown).distance(at((rows - 1) * across + crown));
+        let middle = rows / 2 * across;
+        let (one, top, other) = (at(middle), at(middle + crown), at(middle + across - 1));
+        let broad = 1e3 * one.distance(other);
+        // Square to the finger: the rows are curved as the fold is.
+        let way = (at((rows - 1) * across + crown) - at(crown)).normalize();
+        let high = 1e3 * (top - 0.5 * (one + other)).reject_from(way).length();
+        let radius = 0.5 * (0.25 * broad * broad + high * high) / high;
+        let size = |key: &str| {
+            let value = spec["nail"][finger][key].as_float();
+            value.map(|v| v as f32).ok_or("no size")
+        };
+        report(&format!(
+            "{}: {long:.1} mm long, {broad:.1} broad, {radius:.1} in radius",
+            nail.name
+        ));
+        for (drawn, key) in [(long, "length"), (broad, "breadth"), (radius, "radius")] {
+            let measured = size(key)?;
+            assert!((drawn - measured).abs() < 0.1, "{key} {drawn}, {measured}");
+        }
+        for pose in &poses {
+            let posed = motion.pose(&angles(&motion, pose)?)?;
+            let moved = motion.surfaces(&[index, skin], Some(&posed));
+            let points: Vec<glam::Vec3> = moved[0].iter().map(|p| (*p).into()).collect();
+            // Its outside shows, but for the edges in the grooves: straight
+            // out from it there is no skin for 3 mm. In the first millimetre
+            // the skin of the fold may lie over it.
+            let triangles: Vec<[glam::Vec3; 3]> = structures[skin]
+                .triangles
+                .iter()
+                .map(|t| t.map(|k| glam::Vec3::from(moved[1][k as usize])))
+                .filter(|t| t[0].distance(points[middle + crown]) < 0.02)
+                .collect();
+            let looked: Vec<usize> = (rows / 10 * across..sheet)
+                .filter(|k| (across / 3..=across - 1 - across / 3).contains(&(k % across)))
+                .collect();
+            let shows = looked.iter().filter(|&&k| {
+                let out = (points[k] - points[sheet + k]).normalize();
+                !triangles.iter().any(|[a, b, c]| {
+                    let (one, two) = (*b - *a, *c - *a);
+                    let side = out.cross(two);
+                    let size = one.dot(side);
+                    if size.abs() < 1e-12 {
+                        return false;
+                    }
+                    let off = points[k] - *a;
+                    let u = off.dot(side) / size;
+                    let turned = off.cross(one);
+                    let v = out.dot(turned) / size;
+                    let far = two.dot(turned) / size;
+                    u >= 0.0 && v >= 0.0 && u + v <= 1.0 && far > 0.0 && far < 0.003
+                })
+            });
+            let shows = 100.0 * shows.count() as f32 / looked.len() as f32;
+            // The skin's 2 mm cells round off the finger's tip, so the last
+            // of the nail stands a little free there.
+            let ends = (rows - 1 - rows / 6) * across;
+            let farthest = |under: &[glam::Vec3]| {
+                let each = under.iter().step_by(3);
+                each.map(|p| 1e3 * off_surface(&moved[1], &structures[skin].triangles, *p))
+                    .fold(0.0, f32::max)
+            };
+            let (bed, edge) = points[sheet..].split_at(ends);
+            let (gap, edge) = (farthest(bed), farthest(edge));
+            report(&format!(
+                "   {pose:?}: {shows:.0} % of the middle half of its breadth shows; its underside is at most \
+                 {gap:.1} mm from the skin, {edge:.1} at the free edge"
+            ));
+            assert!(shows > 95.0, "{} is buried", nail.name);
+            // One of the cells that the skin is drawn in; not a measurement.
+            assert!(gap < 2.0, "{} stands off the skin", nail.name);
+        }
+    }
+    Ok(())
+}
+
+/// Whether a structure is one of the drawn layers of joint cartilage.
+fn is_layer(structure: &Structure) -> bool {
+    structure.joins.is_some() && structure.id.starts_with("cartilage_")
+}
+
 #[test]
 fn the_hands_ligaments_and_pulleys_lie_on_its_bones() -> TestResult {
     let (catalogue, _) = arm()?;
@@ -1321,7 +1663,7 @@ fn the_hands_ligaments_and_pulleys_lie_on_its_bones() -> TestResult {
     let (mut seen, mut worst) = (0, (0.0_f32, ""));
     for body in structures.iter().filter(|s| {
         let joins = s.joins.as_ref();
-        joins.is_some_and(|j| j.bones.iter().all(|b| b == "hand"))
+        !is_layer(s) && joins.is_some_and(|j| j.bones.iter().all(|b| b == "hand"))
     }) {
         seen += 1;
         assert_eq!(body.region, Region::Hand, "{}", body.name);
@@ -1350,7 +1692,946 @@ fn the_hands_ligaments_and_pulleys_lie_on_its_bones() -> TestResult {
         1e3 * worst.0,
         worst.1
     ));
-    assert_eq!(seen, 77);
+    // 109 ligaments, pulleys and sheaths, and of each finger three parts of
+    // the extensor hood and three vincula.
+    assert_eq!(seen, 145);
     assert!(worst.0 < 0.001, "{worst:?}");
+    Ok(())
+}
+
+/// The extensor tendons on the fingers lie on the bones, end where they end in
+/// a hand, and have the lateral bands as far apart as measured.
+#[test]
+fn the_extensor_hoods_lie_on_the_fingers_as_measured() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let points = |s: &Structure| -> Vec<glam::Vec3> {
+        s.positions.iter().map(|p| glam::Vec3::from(*p)).collect()
+    };
+    let nearest = |body: &Structure, bone: &Structure| {
+        let each = body.positions.iter();
+        each.map(|p| 1e3 * off_surface(&bone.positions, &bone.triangles, (*p).into()))
+            .fold(f32::INFINITY, f32::min)
+    };
+    for finger in ["index", "middle", "ring", "little"] {
+        let bone = |part: &str| named(catalogue, &format!("{part} phalanx of {finger} finger"));
+        let (proximal, middle, distal) = (bone("Proximal")?, bone("Middle")?, bone("Distal")?);
+        let along = (middle.centre - proximal.centre).normalize();
+
+        // Over the shaft of the first bone the common extensor is no higher
+        // than the thickest the hood was measured there (2.21 mm over the
+        // knuckle), and what the drawing leaves between two surfaces.
+        let slip = named(catalogue, "Extensor digitorum")?;
+        let own = |p: &&glam::Vec3| {
+            let off = **p - proximal.centre;
+            off.dot(along).abs() < 0.010 && off.reject_from(along).length() < 0.015
+        };
+        let slips = points(slip);
+        let over: Vec<&glam::Vec3> = slips.iter().filter(own).collect();
+        assert!(over.len() > 10, "{finger}: {} points", over.len());
+        let height =
+            |p: &&glam::Vec3| 1e3 * off_surface(&proximal.positions, &proximal.triangles, **p);
+        let top = over.iter().map(height).fold(0.0, f32::max);
+        assert!(top < 2.21 + 0.5, "{finger}: {top} mm over the bone");
+
+        // The bands end on the last bone, which the atlas's tendons did not
+        // reach; the slip ends on the middle one.
+        let bands = catalogue
+            .structures
+            .iter()
+            .find(|s| s.id == format!("lateral_bands_{finger}"))
+            .ok_or("no lateral bands")?;
+        let (end, slip_end) = (nearest(bands, distal), nearest(slip, middle));
+        assert!(end < 0.5, "{finger}: {end} mm from the last bone");
+        assert!(
+            slip_end < 0.5,
+            "{finger}: {slip_end} mm from the middle bone"
+        );
+        let whole = nearest(slip, distal);
+        assert!(
+            whole > 5.0,
+            "{finger}: the slip still reaches the last bone"
+        );
+
+        // Across the middle joint, between the two outer margins.
+        let reach = |s: &Structure, way: glam::Vec3| {
+            let far = s.positions.iter().map(|p| glam::Vec3::from(*p).dot(way));
+            far.fold(f32::MIN, f32::max)
+        };
+        let joint = 0.5 * (reach(proximal, along) - reach(middle, -along));
+        let ring: Vec<glam::Vec3> = points(bands)
+            .into_iter()
+            .filter(|p| (p.dot(along) - joint).abs() < 0.0008)
+            .collect();
+        let apart = ring
+            .iter()
+            .flat_map(|a| {
+                ring.iter()
+                    .map(move |b| 1e3 * (*a - *b).reject_from(along).length())
+            })
+            .fold(0.0, f32::max);
+        report(&format!(
+            "{finger}: extensor {top:.1} mm over the first bone at most; lateral bands {apart:.1} mm apart at \
+             the middle joint, outside"
+        ));
+        // 12.2 ± 1.6 mm in middle and ring fingers (`houston2021`).
+        if matches!(finger, "middle" | "ring") {
+            assert!((apart - 12.2).abs() < 1.6, "{finger}: {apart} mm");
+        }
+    }
+    Ok(())
+}
+
+/// The retinacular ligaments of a finger's middle joint: an oblique one on
+/// each side from the first bone to the lateral band (`elgammal1993`), and a
+/// transverse one from band to band, in front of the A3 pulley
+/// (`balakrishnan2019`).
+#[test]
+fn the_retinacular_ligaments_tie_the_hood_to_the_front_of_the_finger() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let least = |body: &Structure, other: &Structure| {
+        let each = body.positions.iter();
+        each.map(|p| 1e3 * off_surface(&other.positions, &other.triangles, (*p).into()))
+            .fold(f32::INFINITY, f32::min)
+    };
+    for finger in ["Index", "Middle", "Ring", "Little"] {
+        let of = |part: &str| named(catalogue, &format!("{finger} finger: {part}"));
+        let bone = |part: &str| {
+            let name = format!("{part} phalanx of {} finger", finger.to_lowercase());
+            named(catalogue, &name)
+        };
+        let (bands, a3) = (of("lateral bands and end tendon")?, of("A3 pulley")?);
+        let (first, second) = (bone("Proximal")?, bone("Middle")?);
+        let along = (second.centre - first.centre).normalize();
+        let palm = (a3.centre - first.centre).reject_from(along).normalize();
+        for side in ["thumb's side", "little finger's side"] {
+            let oblique = of(&format!("oblique retinacular ligament, {side}"))?;
+            let (at_bone, at_band) = (least(oblique, first), least(oblique, bands));
+            report(&format!(
+                "{finger}, {side}: {at_bone:.2} mm off the first bone, {at_band:.2} off the lateral band"
+            ));
+            assert!(at_bone < 1.0 && at_band < 0.5, "{at_bone} {at_band}");
+        }
+        let across = of("transverse retinacular ligament")?;
+        let (at_band, at_pulley) = (least(across, bands), least(across, a3));
+        let front = |s: &Structure| {
+            let each = s.positions.iter().map(|p| glam::Vec3::from(*p).dot(palm));
+            1e3 * each.fold(f32::MIN, f32::max)
+        };
+        let before = front(across) - front(a3);
+        report(&format!(
+            "{finger}, transverse: {at_band:.2} mm off the lateral bands, {at_pulley:.2} off A3, \
+             {before:.2} in front of it"
+        ));
+        assert!(at_band < 0.5 && at_pulley < 0.5, "{at_band} {at_pulley}");
+        assert!(before > 0.0, "{before}");
+    }
+    Ok(())
+}
+
+/// The deep flexor passes through the superficial one: that lies in front of it
+/// at the knuckle and behind it at the middle joint, and each ends on its own
+/// bone (`gray1918`, p. 448).
+#[test]
+fn the_deep_flexor_passes_through_the_superficial_one() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let shallow = named(
+        catalogue,
+        "Flexor digitorum superficialis: humero-ulnar head",
+    )?;
+    let deep = named(catalogue, "Flexor digitorum profundus")?;
+    let nearest = |body: &Structure, bone: &Structure| {
+        let each = body.positions.iter();
+        each.map(|p| 1e3 * off_surface(&bone.positions, &bone.triangles, (*p).into()))
+            .fold(f32::INFINITY, f32::min)
+    };
+    for finger in ["index", "middle", "ring", "little"] {
+        let bone = |part: &str| named(catalogue, &format!("{part} phalanx of {finger} finger"));
+        let (proximal, middle, distal) = (bone("Proximal")?, bone("Middle")?, bone("Distal")?);
+        let along = (middle.centre - proximal.centre).normalize();
+        let end = |s: &Structure, way: glam::Vec3| {
+            let far = s.positions.iter().map(|p| glam::Vec3::from(*p).dot(way));
+            far.fold(f32::MIN, f32::max)
+        };
+        let joint = 0.5 * (end(proximal, along) - end(middle, -along));
+        let start = -end(proximal, -along);
+        // The middle of a tendon where it crosses a level of this finger.
+        let at = |tendon: &Structure, level: f32| -> Result<glam::Vec3, String> {
+            let axis = proximal.centre + along * (level - proximal.centre.dot(along));
+            let points: Vec<glam::Vec3> = tendon
+                .positions
+                .iter()
+                .map(|p| glam::Vec3::from(*p))
+                .filter(|p| (p.dot(along) - level).abs() < 0.0008 && (*p - axis).length() < 0.0145)
+                .collect();
+            if points.is_empty() {
+                return Err(format!("{} is not at {finger} {level}", tendon.name));
+            }
+            Ok(points.iter().sum::<glam::Vec3>() / points.len() as f32)
+        };
+        let palm = (at(deep, start + 0.008)? - proximal.centre)
+            .reject_from(along)
+            .normalize();
+        let in_front = |level: f32| -> Result<f32, String> {
+            Ok(1e3 * (at(shallow, level)? - at(deep, level)?).dot(palm))
+        };
+        let (before, after) = (in_front(start + 0.004)?, in_front(joint - 0.004)?);
+        report(&format!(
+            "{finger}: the superficial flexor's middle lies {before:.1} mm in front of the deep one's near the \
+             knuckle and {after:.1} at the middle joint"
+        ));
+        assert!(before > 0.5, "{finger}: {before} mm");
+        assert!(after < -0.5, "{finger}: {after} mm");
+        for (tendon, on, not_on) in [(shallow, middle, distal), (deep, distal, proximal)] {
+            let (near, off) = (nearest(tendon, on), nearest(tendon, not_on));
+            assert!(near < 0.5, "{}, {finger}: {near} mm", tendon.name);
+            assert!(off > 0.5, "{}, {finger}: {off} mm", tendon.name);
+        }
+    }
+    Ok(())
+}
+
+/// How long the strands of a ligament are in a pose, mm, on average: strings
+/// from its one end to the other, pulled taut over the bones it passes. The
+/// studies of living wrists laid their fibres over the bones too.
+fn wrapped_length(
+    structures: &[Structure],
+    motion: &Motion,
+    id: &str,
+    pose: &Pose,
+) -> Result<f32, String> {
+    let over: &[&str] = match id {
+        "radioscaphocapitate" => &["Radius", "Scaphoid", "Lunate", "Capitate"],
+        "long_radiolunate" => &["Radius", "Scaphoid", "Lunate"],
+        "ulnolunate" => &["Ulna", "Lunate"],
+        "ulnocapitate" => &["Ulna", "Lunate", "Triquetral", "Capitate"],
+        "dorsal_radiocarpal" => &["Radius", "Lunate", "Triquetral"],
+        "dorsal_intercarpal_trapezoid" => {
+            &["Triquetral", "Lunate", "Hamate", "Capitate", "Trapezoid"]
+        }
+        _ => return Err(format!("no bones for {id}")),
+    };
+    let find = |same: &dyn Fn(&Structure) -> bool, what: &str| {
+        let place = structures.iter().position(same);
+        place.ok_or_else(|| format!("no {what}"))
+    };
+    let mut wanted = vec![find(&|s| s.id == id, id)?];
+    for name in over {
+        wanted.push(find(&|s| s.name == *name, name)?);
+    }
+    let along = structures[wanted[0]].joins.as_ref().map(|j| &j.along);
+    let along = along.ok_or("it joins nothing")?;
+    let moved = motion.surfaces(&wanted, Some(pose));
+    // The way out of the wrist: to the palm or the back at rest
+    // (`Wrist.palm` of `tools/meshes/wrist_ligaments.py`), turned as the first and
+    // the last bone turn, half and half.
+    let palm = glam::Vec3::new(0.951, 0.277, -0.136);
+    let side = if id.starts_with("dorsal") {
+        -palm
+    } else {
+        palm
+    };
+    let rest = motion.surfaces(&wanted, None);
+    let frame = |points: &[[f32; 3]]| {
+        let [a, b, c] =
+            [0, points.len() / 3, 2 * points.len() / 3].map(|k| glam::Vec3::from(points[k]));
+        let (one, two) = (b - a, c - a);
+        let (x, z) = (one.normalize(), one.cross(two).normalize());
+        glam::Mat3::from_cols(x, z.cross(x), z)
+    };
+    let turned = |bone: usize| frame(&moved[bone]) * frame(&rest[bone]).transpose() * side;
+    let out = (turned(1) + turned(moved.len() - 1)).normalize();
+    // Its strands, by their places at the two ends.
+    let half = along.len() / 2;
+    let end = |far: f32| (0..half).filter(move |&k| along[k] == far);
+    let place =
+        |k: usize| 0.5 * (glam::Vec3::from(moved[0][k]) + glam::Vec3::from(moved[0][k + half]));
+    let strands: Vec<_> = end(0.0)
+        .zip(end(1.0))
+        .map(|(a, b)| (place(a), place(b)))
+        .collect();
+    let count = strands.len() as f32;
+    let mut whole = 0.0;
+    for (start, stop) in strands {
+        let line = (stop - start).normalize();
+        // The bones' height over the line, and the least roof over them.
+        let long = start.distance(stop);
+        let steps = 60;
+        let mut roof: Vec<(f32, f32)> = vec![(0.0, 0.0)];
+        for step in 1..=steps {
+            let across = long * step as f32 / steps as f32;
+            let from = start + line * across;
+            let mut high = if step == steps {
+                0.0
+            } else {
+                f32::NEG_INFINITY
+            };
+            for (points, &bone) in moved[1..].iter().zip(&wanted[1..]) {
+                for triangle in structures[bone].triangles.iter().filter(|_| step < steps) {
+                    let [a, b, c] = triangle.map(|k| glam::Vec3::from(points[k as usize]) - from);
+                    let normal = (b - a).cross(c - a);
+                    let slope = normal.dot(out);
+                    if slope.abs() < 1e-14 {
+                        continue;
+                    }
+                    let up = a.dot(normal) / slope;
+                    let hit = out * up;
+                    let within = [(a, b), (b, c), (c, a)]
+                        .iter()
+                        .all(|(p, q)| (*q - *p).cross(hit - *p).dot(normal) >= 0.0);
+                    if within {
+                        high = high.max(up);
+                    }
+                }
+            }
+            if high == f32::NEG_INFINITY {
+                continue;
+            }
+            while let [.., (x0, y0), (x1, y1)] = roof[..] {
+                if (high - y0) * (x1 - x0) < (y1 - y0) * (across - x0) {
+                    break;
+                }
+                roof.pop();
+            }
+            roof.push((across, high));
+        }
+        let at = |(across, high): (f32, f32)| line * across + out * high;
+        let pieces = roof.windows(2);
+        whole += pieces.map(|w| at(w[0]).distance(at(w[1]))).sum::<f32>();
+    }
+    Ok(1e3 * whole / count)
+}
+
+/// The ligaments between the forearm, the wrist and the hand lie on their
+/// bones.
+#[test]
+fn the_wrists_ligaments_lie_on_its_bones() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let structures = &catalogue.structures;
+    let bones: Vec<&Structure> = structures
+        .iter()
+        .filter(|s| s.system == System::Bone)
+        .collect();
+    let of_wrist = |s: &&Structure| {
+        let joins = s.joins.as_ref();
+        s.region == Region::Hand
+            && s.id != "extensor_retinaculum"
+            && !is_layer(s)
+            && joins.is_some_and(|j| j.wraps.is_empty() && j.bones.iter().any(|b| b != "hand"))
+    };
+    let mut seen = 0;
+    for body in structures.iter().filter(of_wrist) {
+        seen += 1;
+        assert!(!body.provenance.is_empty(), "{}", body.name);
+        let (mut nearest, mut deepest) = (f32::INFINITY, 0.0_f32);
+        for bone in &bones {
+            let apart = (0..3)
+                .any(|k| body.low[k] > bone.high[k] + 0.003 || body.high[k] < bone.low[k] - 0.003);
+            if apart {
+                continue;
+            }
+            for &p in &body.positions {
+                let off = off_surface(&bone.positions, &bone.triangles, p.into());
+                nearest = nearest.min(off);
+                if off > deepest && holds(bone, p.into()) {
+                    deepest = off;
+                }
+            }
+        }
+        assert!(nearest < 0.001, "{} is {nearest} m off", body.name);
+        assert!(deepest < 0.001, "{} is {deepest} m deep", body.name);
+    }
+    assert_eq!(seen, 25);
+    Ok(())
+}
+
+/// The ligaments that lengthened in living wrists lengthen here. Issue I65:
+/// three of the ten do not.
+#[test]
+fn the_wrists_ligaments_lengthen_where_living_ones_do() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let structures = &catalogue.structures;
+    let motion = Motion::of(structures, &catalogue.axis)?;
+    let mut against = Vec::new();
+    for (study, moved, longer, shorter) in [
+        // Six living wrists each, by CT: the abstracts give directions only.
+        (
+            "tan2014, 75 degrees back",
+            [("wrist_flexion", -75.0), ("wrist_deviation", 0.0)],
+            vec!["radioscaphocapitate", "long_radiolunate", "ulnolunate"],
+            vec!["dorsal_radiocarpal", "dorsal_intercarpal_trapezoid"],
+        ),
+        (
+            "xu2009, 40 degrees to the little finger",
+            [("wrist_flexion", 0.0), ("wrist_deviation", 40.0)],
+            vec![
+                "radioscaphocapitate",
+                "long_radiolunate",
+                "dorsal_intercarpal_trapezoid",
+            ],
+            vec![],
+        ),
+        (
+            "xu2009, 20 degrees to the thumb",
+            [("wrist_flexion", 0.0), ("wrist_deviation", -20.0)],
+            vec!["ulnocapitate", "dorsal_radiocarpal"],
+            vec![],
+        ),
+    ] {
+        let still = [("wrist_flexion", 0.0), ("wrist_deviation", 0.0)];
+        let neutral = motion.pose(&angles(&motion, &still)?)?;
+        let pose = motion.pose(&angles(&motion, &moved)?)?;
+        for (ids, sign) in [(longer, 1.0), (shorter, -1.0)] {
+            for id in ids {
+                let length = |pose| wrapped_length(structures, &motion, id, pose);
+                let (before, after) = (length(&neutral)?, length(&pose)?);
+                let change = after - before;
+                report(&format!(
+                    "{study}: {id} {before:.1} to {after:.1} mm, should be {}",
+                    if sign > 0.0 { "longer" } else { "shorter" }
+                ));
+                if change * sign <= 0.0 {
+                    against.push(format!("{study}: {id} by {change:.1} mm"));
+                }
+            }
+        }
+    }
+    assert!(against.is_empty(), "{against:?}");
+    Ok(())
+}
+
+/// How large the outer face of the drawn joint cartilage is beside what
+/// others measured. One number, how far every layer reaches, was fitted to the
+/// mean of the heads and joints; the thumb's base was not used.
+#[test]
+fn the_joints_cartilage_is_as_large_as_measured() -> TestResult {
+    let (catalogue, _) = arm()?;
+    // The first half of its corners are the outer face's.
+    let area = |id: &str| -> Result<f32, String> {
+        let layer = catalogue.structures.iter().find(|s| s.id == id);
+        let layer = layer.ok_or_else(|| format!("no {id}"))?;
+        let corner = |k: u32| glam::Vec3::from(layer.positions[k as usize]);
+        let outer = layer.positions.len() as u32 / 2;
+        let area: f32 = layer
+            .triangles
+            .iter()
+            .filter(|t| t.iter().all(|&k| k < outer))
+            .map(|t| {
+                let [a, b, c] = t.map(corner);
+                (b - a).cross(c - a).length() / 2.0
+            })
+            .sum();
+        Ok(area * 1e6)
+    };
+    // Metacarpal heads, thumb to little finger, mm2: mean and SD (hollenbeck2026).
+    let heads = [
+        ("thumb", 274.2, 62.0),
+        ("index", 340.7, 59.3),
+        ("middle", 379.5, 50.3),
+        ("ring", 287.9, 16.5),
+        ("little", 238.4, 51.3),
+    ];
+    for (digit, mean, spread) in heads {
+        let drawn = area(&format!("cartilage_{digit}_mcp_head"))?;
+        report(&format!("{digit} metacarpal {drawn:.0} mm2, {mean}"));
+        let off = (drawn - mean).abs();
+        assert!(off < 2.0 * spread, "{digit}: {drawn} mm2, not {mean}");
+    }
+    // Means of the four fingers (faymonville2017). It gives no spread; two of
+    // those of the metacarpal heads are about a third of their mean.
+    let joints = [
+        ("pip_head", 92.5),
+        ("pip_base", 52.4),
+        ("dip_head", 56.1),
+        ("dip_base", 30.9),
+    ];
+    for (joint, mean) in joints {
+        let mut drawn = 0.0;
+        for digit in ["index", "middle", "ring", "little"] {
+            drawn += area(&format!("cartilage_{digit}_{joint}"))? / 4.0;
+        }
+        report(&format!("{joint} {drawn:.0} mm2, {mean}"));
+        assert!((drawn / mean - 1.0).abs() < 0.33, "{joint}: {drawn} mm2");
+    }
+    // Between the women's mean and the men's (kovler2004).
+    let base = area("cartilage_first_metacarpal_base")?;
+    report(&format!("thumb's base {base:.0} mm2, 184 to 239"));
+    assert!(base > 184.0 && base < 239.0, "{base} mm2");
+    Ok(())
+}
+
+/// Each drawn layer of cartilage lies on one bone and stays on it.
+#[test]
+fn the_joints_cartilage_lies_on_its_bones_and_goes_with_them() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let structures = &catalogue.structures;
+    let motion = Motion::of(structures, &catalogue.axis)?;
+    let moved = motion.pose(&angles(
+        &motion,
+        &[
+            ("shoulder_abduction", 60.0),
+            ("elbow_flexion", 90.0),
+            ("wrist_flexion", 40.0),
+        ],
+    )?)?;
+    let bones: Vec<usize> = (0..structures.len())
+        .filter(|&k| structures[k].system == System::Bone)
+        .collect();
+    let mut seen = 0;
+    let mut worst = (0.0_f32, "");
+    for (index, layer) in structures.iter().enumerate().filter(|(_, s)| is_layer(s)) {
+        seen += 1;
+        assert_eq!(layer.system, System::Cartilage);
+        assert!(!layer.provenance.is_empty(), "{}", layer.name);
+        assert!(layer.volume().is_some_and(|v| v > 5e-9), "{}", layer.name);
+        let samples: Vec<usize> = (0..layer.positions.len()).step_by(37).collect();
+        let off = |bone: usize, k: usize| {
+            let on = &structures[bone];
+            off_surface(&on.positions, &on.triangles, layer.positions[k].into())
+        };
+        let far = |bone: usize| samples.iter().map(|&k| off(bone, k)).fold(0.0, f32::max);
+        let near = bones.iter().copied().filter(|&b| {
+            let bone = &structures[b];
+            (0..3)
+                .all(|k| layer.low[k] > bone.low[k] - 0.003 && layer.high[k] < bone.high[k] + 0.003)
+        });
+        let own = near
+            .min_by(|&a, &b| far(a).total_cmp(&far(b)))
+            .ok_or("a layer without a bone")?;
+        // No layer is measured thicker than this at any place drawn.
+        assert!(far(own) < 0.0027, "{}: {}", layer.name, far(own));
+        let there = motion.surfaces(&[index, own], Some(&moved));
+        for &k in &samples {
+            let after = off_surface(&there[1], &structures[own].triangles, there[0][k].into());
+            let slip = (after - off(own, k)).abs();
+            if slip > worst.0 {
+                worst = (slip, &layer.name);
+            }
+        }
+    }
+    report(&format!(
+        "{seen} layers; slip {:.3} mm, {}",
+        1e3 * worst.0,
+        worst.1
+    ));
+    assert_eq!(seen, 45);
+    assert!(worst.0 < 5e-5, "{worst:?}");
+    Ok(())
+}
+
+/// Which points lie outside a covering's outer surface when the covering's
+/// points stand at `now`: a line from each along x is counted out of the
+/// surface as often as it goes in, also where a bent joint folds it. The skin
+/// is open at the belly and the middle of the back, so one of the two ways
+/// from the point is enough.
+/// `inner` is what the covering lies on, as drawn.
+fn outside_of(
+    cover: &Structure,
+    now: &[[f32; 3]],
+    inner: &Structure,
+    points: &[glam::Vec3],
+) -> Vec<bool> {
+    const CELL: f32 = 0.002;
+    let bits = |p: [f32; 3]| p.map(f32::to_bits);
+    let within: std::collections::HashSet<[u32; 3]> =
+        inner.positions.iter().map(|p| bits(*p)).collect();
+    let cell = |v: f32| (v / CELL).floor() as i32;
+    let mut cells: std::collections::HashMap<(i32, i32), Vec<[glam::Vec3; 3]>> =
+        std::collections::HashMap::new();
+    for triangle in &cover.triangles {
+        let corners = triangle.map(|k| k as usize);
+        // The covering's own inside is the outside of the next.
+        if corners
+            .iter()
+            .all(|k| within.contains(&bits(cover.positions[*k])))
+        {
+            continue;
+        }
+        let corners = corners.map(|k| glam::Vec3::from(now[k]));
+        let low = corners[0].min(corners[1]).min(corners[2]);
+        let high = corners[0].max(corners[1]).max(corners[2]);
+        for y in cell(low.y)..=cell(high.y) {
+            for z in cell(low.z)..=cell(high.z) {
+                cells.entry((y, z)).or_default().push(corners);
+            }
+        }
+    }
+    let within = |at: glam::Vec3| {
+        let near = cells.get(&(cell(at.y), cell(at.z)));
+        let turns = near.into_iter().flatten().map(|corners| {
+            let [a, b, c] = corners.map(|p| p - at);
+            let turn = |p: glam::Vec3, q: glam::Vec3| p.y * q.z - p.z * q.y;
+            let (u, v, w) = (turn(b, c), turn(c, a), turn(a, b));
+            let way = if u > 0.0 && v > 0.0 && w > 0.0 {
+                1
+            } else if u < 0.0 && v < 0.0 && w < 0.0 {
+                -1
+            } else {
+                return (0, 0);
+            };
+            if (a.x * u + b.x * v + c.x * w) / (u + v + w) > 0.0 {
+                (way, 0)
+            } else {
+                (0, -way)
+            }
+        });
+        let (ahead, behind) = turns.fold((0, 0), |sum, turn| (sum.0 + turn.0, sum.1 + turn.1));
+        ahead > 0 || behind > 0
+    };
+    points.iter().map(|at| !within(*at)).collect()
+}
+
+/// Everything in the hand lies under its skin, to the tips of the fingers.
+#[test]
+fn the_hand_is_covered_to_the_finger_tips() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let skin = named(catalogue, "Skin")?;
+    let fat = named(catalogue, "Fat under the skin")?;
+    let fascia = named(catalogue, "Deep fascia")?;
+    let wrist = named(catalogue, "Capitate")?.centre.y;
+    let mut counts = [[0_usize; 2]; 2];
+    for structure in &catalogue.structures {
+        if matches!(
+            structure.system,
+            System::Skin | System::Fat | System::Fascia
+        ) {
+            continue;
+        }
+        let points: Vec<glam::Vec3> = structure
+            .positions
+            .iter()
+            .step_by((structure.positions.len() / 400).max(1))
+            .map(|p| glam::Vec3::from(*p))
+            .filter(|p| p.y < wrist)
+            .collect();
+        if points.is_empty() {
+            continue;
+        }
+        let solid = matches!(structure.system, System::Bone | System::Muscle);
+        for (k, (cover, inner)) in [(skin, fat), (fat, fascia)].into_iter().enumerate() {
+            // Vessels and nerves may lie in the fat.
+            if k == 1 && !solid {
+                continue;
+            }
+            let out = outside_of(cover, &cover.positions, inner, &points);
+            let out = out.iter().filter(|out| **out).count();
+            counts[k][0] += out;
+            counts[k][1] += points.len();
+            if out > 0 {
+                report(&format!(
+                    "{}: {out} of {} points outside the {}",
+                    structure.name,
+                    points.len(),
+                    cover.name
+                ));
+            }
+        }
+    }
+    let share = counts.map(|[out, all]| 100.0 * out as f64 / all as f64);
+    report(&format!(
+        "the hand's points outside the skin {:.2} %, outside the fat {:.2} %",
+        share[0], share[1]
+    ));
+    // The limit the arm's muscles are held to as drawn.
+    assert!(share[0] < 0.5, "{share:?}");
+    Ok(())
+}
+
+/// Nothing of the arm below the top of the armpit comes out through its skin, muscle or
+/// bone, vessel or nerve, whichever way it is held. The palm's sheet once
+/// swung through the bent hand (issue I69), and the skin of the turned
+/// forearm tore between muscles that slide past each other (I70), as that of
+/// the chest and the armpit did under a raised arm (I72).
+#[test]
+fn the_arm_stays_in_its_skin_in_every_pose() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let structures = &catalogue.structures;
+    let motion = Motion::of(structures, &catalogue.axis)?;
+    let all: Vec<usize> = (0..structures.len()).collect();
+    let skin = structures.iter().position(|s| s.id == "skin");
+    let skin = skin.ok_or("no skin")?;
+    let fat = named(catalogue, "Fat under the skin")?;
+    // Up to the top of the armpit; higher the skin is open at the neck.
+    let armpit = 1.30;
+    let mut inside: Vec<(usize, usize)> = Vec::new();
+    for (index, structure) in structures.iter().enumerate() {
+        // Of the trunk, what the skin goes on over: its bones have none in
+        // front.
+        let trunk = ["Latissimus dorsi", "Trapezius"];
+        if matches!(
+            structure.system,
+            System::Skin | System::Fat | System::Fascia
+        ) || (structure.region == Region::Trunk
+            && !trunk.iter().any(|name| structure.name.starts_with(name)))
+        {
+            continue;
+        }
+        let points = structure.positions.iter().enumerate();
+        let low = points.filter(|(_, p)| p[1] < armpit).step_by(3);
+        inside.extend(low.map(|(point, _)| (index, point)));
+    }
+    let mut worst = 0.0_f64;
+    for moved in [
+        ("elbow_flexion", 0.0),
+        ("elbow_flexion", 60.0),
+        ("elbow_flexion", 130.0),
+        ("forearm_pronation", 60.0),
+        ("forearm_pronation", 75.0),
+        ("forearm_pronation", -60.0),
+        ("wrist_flexion", 60.0),
+        ("wrist_flexion", -60.0),
+        ("wrist_deviation", 20.0),
+        ("wrist_deviation", -20.0),
+        ("shoulder_abduction", 90.0),
+        ("shoulder_flexion", 90.0),
+    ] {
+        let start = Instant::now();
+        let pose = motion.pose(&angles(&motion, &[moved])?)?;
+        let posed = start.elapsed();
+        let surfaces = motion.surfaces(&all, Some(&pose));
+        let drawn = start.elapsed() - posed;
+        let points: Vec<glam::Vec3> = inside
+            .iter()
+            .map(|(index, point)| surfaces[*index][*point].into())
+            .collect();
+        let out = outside_of(&structures[skin], &surfaces[skin], fat, &points);
+        let mut of: std::collections::BTreeMap<&str, usize> = std::collections::BTreeMap::new();
+        for ((index, _), _) in inside.iter().zip(&out).filter(|(_, out)| **out) {
+            *of.entry(&structures[*index].name).or_default() += 1;
+        }
+        let outside: usize = of.values().sum();
+        let share = 100.0 * outside as f64 / points.len() as f64;
+        report(&format!(
+            "{moved:?}: {share:.3} % outside the skin, posed in {posed:.0?}, drawn in {drawn:.0?}: {of:?}"
+        ));
+        worst = worst.max(share);
+    }
+    // A check of the drawing, not a measurement: two points in a thousand.
+    assert!(worst < 0.2, "{worst}");
+    Ok(())
+}
+
+/// Lifting off the fat of a finger bares its fascia, not patches of what
+/// lies under that: tendons, their sheaths and pulleys, ligaments and bones.
+#[test]
+fn the_fascia_covers_the_fingers() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let fat = named(catalogue, "Fat under the skin")?;
+    let whole = named(catalogue, "Deep fascia")?;
+    // The fascia's outside is where the fat ends.
+    let bits = |p: &[f32; 3]| p.map(f32::to_bits);
+    let shared: std::collections::HashSet<[u32; 3]> = fat.positions.iter().map(bits).collect();
+    let mut fascia = whole.clone();
+    fascia.triangles.retain(|t| {
+        let mut corners = t.iter().map(|k| bits(&whole.positions[*k as usize]));
+        corners.all(|corner| shared.contains(&corner))
+    });
+    let none = Structure {
+        positions: Vec::new(),
+        ..whole.clone()
+    };
+    let bones = catalogue.structures.iter();
+    let bones = bones.filter(|s| s.system == System::Bone);
+    let bones = bones.flat_map(|s| {
+        let finger = s.name.contains("phalanx") && !s.name.contains("Proximal");
+        s.positions
+            .iter()
+            .map(move |p| (glam::Vec3::from(*p), finger))
+    });
+    let (at, finger): (Vec<_>, Vec<_>) = bones.unzip();
+    let near = Near::new(at);
+    let (mut through, mut all) = (0, 0);
+    for structure in &catalogue.structures {
+        if !matches!(
+            structure.system,
+            System::Bone | System::Muscle | System::Ligament
+        ) {
+            continue;
+        }
+        let points = structure.positions.iter().map(|p| glam::Vec3::from(*p));
+        let points: Vec<glam::Vec3> = points
+            .filter(|p| near.nearest(*p).is_some_and(|(k, _)| finger[k as usize]))
+            .collect();
+        if points.is_empty() {
+            continue;
+        }
+        let out = outside_of(&fascia, &fascia.positions, &none, &points);
+        let out = out.iter().filter(|out| **out).count();
+        if out * 20 > points.len() {
+            report(&format!(
+                "{}: {out} of {} points outside the fascia",
+                structure.name,
+                points.len()
+            ));
+        }
+        through += out;
+        all += points.len();
+    }
+    let share = 100.0 * through as f64 / all as f64;
+    report(&format!(
+        "{share:.2} % of the {all} points of the fingers stand through the fascia"
+    ));
+    assert!(share < 1.0, "{share}");
+    Ok(())
+}
+
+/// The fingers are as thick round as measured (`greiner1991`): at each joint
+/// the mean width over all directions, which times pi is the length of a
+/// tape drawn round it.
+#[test]
+fn the_fingers_are_as_thick_round_as_measured() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let skin = named(catalogue, "Skin")?;
+    let bone = |name: &str| named(catalogue, name);
+    let spec: toml::Value = toml::from_str(&std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../models/arm/volume/finger-spec.toml"
+    ))?)?;
+    let size = &spec["size"];
+    let number = |value: &toml::Value| value.as_float().ok_or("not a number");
+    // The atlas's hand is about 183 mm long (`finger_skin.py` prints it);
+    // the circumferences are the men's means, brought to that length by the
+    // report's own regressions.
+    let longer = 183.0 - number(&size["hand_length"]["men"])?;
+    let fingers = [
+        "thumb",
+        "index finger",
+        "middle finger",
+        "ring finger",
+        "little finger",
+    ];
+    let mut measured = Vec::new();
+    for finger in fingers {
+        let digit = &size[finger.trim_end_matches(" finger")];
+        let mut joint = |key: &str, upper, lower| -> TestResult {
+            let of = &digit[key];
+            let round = number(&of["round"])? + number(&of["slopes"][1])? * longer;
+            measured.push((finger, upper, lower, round));
+            Ok(())
+        };
+        if finger == "thumb" {
+            joint("middle", "Proximal", "Distal")?;
+        } else {
+            joint("middle", "Proximal", "Middle")?;
+            joint("end", "Middle", "Distal")?;
+        }
+    }
+    let mut off = Vec::new();
+    for (finger, upper, lower, round) in measured {
+        let upper = bone(&format!("{upper} phalanx of {finger}"))?;
+        let below = bone(&format!("{lower} phalanx of {finger}"))?;
+        let along = (below.centre - upper.centre).normalize();
+        let end = |s: &Structure, way: glam::Vec3| {
+            let far = |p: &[f32; 3]| glam::Vec3::from(*p).dot(way);
+            let most = s.positions.iter().map(far).fold(f32::MIN, f32::max);
+            let at_end = s.positions.iter().filter(|p| far(p) > most - 0.003);
+            let (sum, count) = at_end.fold((glam::Vec3::ZERO, 0.0), |(sum, n), p| {
+                (sum + glam::Vec3::from(*p), n + 1.0)
+            });
+            sum / count
+        };
+        let joint = (end(upper, along) + end(below, -along)) * 0.5;
+        // The skin round the joint that is nearer this finger's bones than
+        // another's.
+        let mut bones = Vec::new();
+        for other in fingers {
+            for part in ["Proximal", "Middle", "Distal"] {
+                if let Ok(found) = bone(&format!("{part} phalanx of {other}")) {
+                    let points = found.positions.iter().map(|p| glam::Vec3::from(*p));
+                    bones.push((other == finger, Near::new(points)));
+                }
+            }
+        }
+        let own = |at: glam::Vec3| {
+            let nearest = bones
+                .iter()
+                .filter_map(|(own, near)| Some((near.nearest(at)?.1, own)));
+            nearest
+                .min_by(|a, b| a.0.total_cmp(&b.0))
+                .is_some_and(|(_, own)| *own)
+        };
+        let ring: Vec<glam::Vec3> = skin
+            .positions
+            .iter()
+            .map(|p| glam::Vec3::from(*p) - joint)
+            .filter(|p| p.length() < 0.020 && p.dot(along).abs() < 0.001)
+            .filter(|p| own(*p + joint))
+            .collect();
+        let (u, v) = along.any_orthonormal_pair();
+        let width = |angle: f32| {
+            let way = u * angle.cos() + v * angle.sin();
+            let (low, high) = ring.iter().fold((f32::MAX, f32::MIN), |(low, high), p| {
+                (low.min(p.dot(way)), high.max(p.dot(way)))
+            });
+            high - low
+        };
+        let widths: Vec<f32> = (0..90)
+            .map(|n| width((n as f32 * 2.0).to_radians()))
+            .collect();
+        let mean = f64::from(widths.iter().sum::<f32>()) / 90.0;
+        let drawn = mean * std::f64::consts::PI * 1e3;
+        let expected = round;
+        report(&format!(
+            "{finger}, {} joint: {drawn:.1} mm round, measured {expected:.1}",
+            if lower == "Distal" { "end" } else { "middle" }
+        ));
+        off.push(drawn / expected - 1.0);
+    }
+    let worst = off.iter().fold(0.0_f64, |most, off| most.max(off.abs()));
+    assert!(worst < 0.06, "{off:?}");
+    Ok(())
+}
+
+/// The atlas has no latissimus dorsi, so its surface is built from what was
+/// measured. It must have that size, end where the muscle does and lie on
+/// the ribs, not in them.
+#[test]
+fn latissimus_dorsi_is_as_large_as_measured_and_lies_on_the_trunk() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let muscle = named(catalogue, "Latissimus dorsi")?;
+    let at = |k: u32| glam::Vec3::from(muscle.positions[k as usize]);
+    let six: f32 = muscle
+        .triangles
+        .iter()
+        .map(|t| at(t[0]).dot(at(t[1]).cross(at(t[2]))))
+        .sum();
+    let volume = 1e6 * six / 6.0;
+
+    // Its strip on the humerus, along the bone.
+    let humerus = named(catalogue, "Humerus")?;
+    let near = Near::new(humerus.positions.iter().map(|&p| p.into()));
+    let on: Vec<f32> = muscle
+        .positions
+        .iter()
+        .map(|&p| glam::Vec3::from(p))
+        .filter(|&p| near.nearest(p).is_some_and(|(_, off)| off < 0.003 * 0.003))
+        .map(|p| p.y)
+        .collect();
+    let low = on.iter().copied().fold(f32::MAX, f32::min);
+    let high = on.iter().copied().fold(f32::MIN, f32::max);
+    let width = 1e3 * (high - low);
+
+    let bones: Vec<&Structure> = catalogue
+        .structures
+        .iter()
+        .filter(|s| s.system == System::Bone)
+        .collect();
+    let tried: Vec<glam::Vec3> = muscle
+        .positions
+        .iter()
+        .step_by(23)
+        .map(|&p| p.into())
+        .collect();
+    let inside = tried
+        .iter()
+        .filter(|&&p| bones.iter().any(|bone| holds(bone, p)))
+        .count();
+    let share = 100.0 * inside as f32 / tried.len() as f32;
+    report(&format!(
+        "latissimus dorsi: {volume:.0} cm³ (262 ± 147 in ten living adults); {width:.0} mm along \
+         the humerus (48 ± 12 in 32 shoulders); {share:.1} % of its surface inside a bone"
+    ));
+    assert!((volume - 262.0).abs() < 15.0, "{volume} cm³");
+    assert!((width - 48.4).abs() < 11.7, "{width} mm");
+    assert!(share < 1.0, "{share} % inside a bone");
     Ok(())
 }

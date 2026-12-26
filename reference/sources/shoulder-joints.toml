@@ -1040,3 +1040,23 @@ verified = "2026-12-25"
 licence = "publisher copyright"
 licence_class = "closed"
 notes = "Read: abstract (Europe PMC). 17 fresh-frozen shoulders, linear transducers, 0 to 60 degrees of glenohumeral elevation in three planes with turning. The front band and the pouch strain with the arm raised sideways and turned outwards, not in the forward plane; the back band shows no strain sideways or in the plane of the blade, but does raised forwards and turned inwards. Used to choose the postures in which the drawn bands' lengths are compared with nourissat2024's (book, moving shoulder girdle)."
+
+[olivier2022sc]
+citation = "Olivier T, Kasprzak K, Herteleer M, Demondion X, Jacques T, Cotten A (2022). Anatomical study of the sternoclavicular joint using high-frequency ultrasound. Insights into Imaging 13:66."
+doi = "10.1186/s13244-022-01167-x"
+url = "https://doi.org/10.1186/s13244-022-01167-x"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "3 cadavers dissected and 59 people without complaints by ultrasound. Front sternoclavicular ligament 1.4 mm thick (SD 0.2), interclavicular 1.3 (0.2), front of the joint cartilage 0.5 (0.1), width of the joint 7.5 (1.5) mm. The interclavicular ligament was fixed to the notch of the breastbone in 36 of 59 (61 %). The costoclavicular could not be seen whole. Thickness of two bands in models/arm/ligaments/collarbone-spec.toml."
+
+[seocm2018]
+citation = "Seo CM, Kim K, Jeon A, Uhm CS, Lee JH, Han SH (2018). Clinical anatomy for the innervated pattern and boundary of the subdeltoid bursa. BioMed Research International 2018:4535031."
+doi = "10.1155/2018/4535031"
+url = "https://doi.org/10.1155/2018/4535031"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "18 shoulders of 11 Korean soft cadavers (mean 65 y, 43 to 88), gelatin injected 2 cm below the greater tubercle. Subdeltoid and subacromial bursa separate in 16 of 18 (89 %). Subdeltoid bursa from the greater tubercle: 1.9 +/- 0.6 cm forwards, 2.4 +/- 1.3 back, 2.1 +/- 0.7 up, 3.2 +/- 1.5 down (n 16); 6.1 ml injected on average. A check of models/arm/ligaments/bursa-spec.toml, not used to draw it. Not seo2018, which is another Seo (elbow tendinopathy)."

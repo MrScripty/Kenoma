@@ -1,0 +1,91 @@
+# Sources of the extensor hoods of the fingers (models/arm/ligaments/hood-spec.toml).
+
+[houston2021]
+citation = "Houston T, Shipley T, Bilderback K, Clark M, Barton RS, Cvek U, Kilgore P, Trutschl M, Solitro GF (2021). Experimental evaluation of the Elson test efficiency following central slip injury. Journal of Hand Surgery Global Online 3(6):335–342."
+doi = "10.1016/j.jhsg.2021.08.004"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8991862/"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "13 frozen middle and ring fingers of people 80 ± 7 years old, the extensor loaded. Table 3, before any damage: outer margins of the lateral bands 12.2 ± 1.6 mm apart at the middle joint, triangular ligament 5.9 ± 1.4 mm broad at its near end, the bands 19.8 ± 3.0 and 19.9 ± 2.6 mm long from the one to the other. The sexes are not given apart. Three means feed a drawing; no table is copied."
+
+[schweitzer2004]
+citation = "Schweitzer TP, Rayan GM (2004). The terminal tendon of the digital extensor mechanism: Part I, anatomic study. Journal of Hand Surgery 29(5):898–902."
+doi = "10.1016/j.jhsa.2004.04.022"
+url = "https://doi.org/10.1016/j.jhsa.2004.04.022"
+read = "abstract"
+verified = "2026-12-25"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 56 fingers dissected: the end tendon runs from where the lateral bands meet to the last bone, its insertion 1.4 mm on average from the nail's germinal matrix; the triangular ligament is a thin layer of transverse fibres between the bands before it; the ulnar bands are the thicker; tendon and ligament are largest most often in the middle finger, then the ring, index and little."
+
+[rayan1997]
+citation = "Rayan GM, Murray D, Chung KW, Rohrer M (1997). The extensor retinacular system at the metacarpophalangeal joint. Anatomical and histological study. Journal of Hand Surgery (Edinburgh) 22(5):585–590."
+doi = "10.1016/s0266-7681(97)80351-8"
+url = "https://doi.org/10.1016/s0266-7681(97)80351-8"
+read = "abstract"
+verified = "2026-12-25"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 56 fingers: the transverse and sagittal fibres with the palmar plate form a closed tube round the metacarpal's head, the oblique fibres a triangular sheet beyond the sagittal band; the band of the thumb's side is often thinner and longer than that of the little finger's. The abstract gives no sizes."
+
+[young2000]
+citation = "Young CM, Rayan GM (2000). The sagittal band: anatomic and biomechanical study. Journal of Hand Surgery 25(6):1107–1113."
+doi = "10.1053/jhsu.2000.18495"
+url = "https://doi.org/10.1053/jhsu.2000.18495"
+read = "abstract"
+verified = "2026-12-25"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 48 fingers of 12 hands: the sagittal band's fibres are square to the extensor tendon with the hand straight, and slant towards the finger's end by 25° at 45° of bending and by 55° at full bending. The abstract gives no sizes."
+
+[balakrishnan2019]
+citation = "Balakrishnan TM, Subbaraj H, Jaganmohan J (2019). Anatomy of Landsmeer Ligaments—Redefined. Indian Journal of Plastic Surgery 52(2):195–200."
+doi = "10.1055/s-0039-1695802"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6785317/"
+read = "full"
+verified = "2026-12-26"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "100 fingers, 25 of each, of 22 men and 20 women (28 fresh, 14 preserved). Oblique and transverse retinacular ligaments in every finger; Tables 1 and 2 give their mean dimensions by finger, without spreads. The text calls them thickness, but 1.25 to 6 mm by calliper can only be breadth, and they are used as such. It also describes the two oblique ones crossing in front of the A3 pulley, which no other study read does; that is not drawn."
+
+[elgammal1993]
+citation = "el-Gammal TA, Steyers CM, Blair WF, Maynard JA (1993). Anatomy of the oblique retinacular ligament of the index finger. The Journal of Hand Surgery 18(4):717–721."
+doi = "10.1016/0363-5023(93)90326-X"
+url = "https://doi.org/10.1016/0363-5023(93)90326-X"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 20 fresh index fingers: an oblique ligament on the thumb's side in 95 % and on the other in 90 %, from the middle third of the first bone and the A2 pulley to the lateral band, by a fan centred 4 to 6 mm beyond the middle joint's line; palmar to the joint's axis only when the joint is bent."
+
+[borgstrom2024]
+citation = "Borgström T, Dahlin LB, Tranum-Jensen J (2024). The retinacular ligaments of the digital extensor expansion revisited: An anatomical and biomechanical study. Clinical Anatomy 37(8):849–858."
+doi = "10.1002/ca.24114"
+url = "https://doi.org/10.1002/ca.24114"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 48 fingers: an oblique ligament on both sides of all, from the middle third of the first bone in 70 of 96, the last in 7 and the first in 19; 29 % strong, 51 % well defined, 20 % thin. With the middle joint straight the end joint bent further once it was cut."
+
+[ueba2011]
+citation = "Ueba H, Moradi N, Erne HC, Gardner TR, Strauch RJ (2011). An anatomic and biomechanical study of the oblique retinacular ligament and its role in finger extension. The Journal of Hand Surgery 36(12):1959–1964."
+doi = "10.1016/j.jhsa.2011.09.033"
+url = "https://doi.org/10.1016/j.jhsa.2011.09.033"
+read = "abstract"
+verified = "2026-12-26"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only. 40 fresh fingers; the oblique ligament on both sides of all but 2. Its share of the force needed to bend the end joint: 25 % with the middle joint straight, 31 % at 30 degrees, 18 % at 60 and 3 % at 90."
+
+[adkinson2014]
+citation = "Adkinson JM, Johnson SP, Chung KC (2014). The clinical implications of the oblique retinacular ligament. The Journal of Hand Surgery 39(3):535–541."
+doi = "10.1016/j.jhsa.2013.12.011"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3977782/"
+read = "full"
+verified = "2026-12-26"
+licence = "NIH author manuscript, no reuse licence"
+licence_class = "unknown"
+notes = "A review. Quotes Shrewsbury and Johnson (1977) for a thickness of about 2 mm and a mean length of 15 mm, and studies that found the ligament in 40 to 50 % of fingers against those that found it in nearly all."

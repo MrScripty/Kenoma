@@ -377,6 +377,80 @@ def courses(at, spec):
         stops.append(beneath(max(z, at.inferior_angle[2] + 3.0), m["from_spine"])[0] if z > at.inferior_angle[2] else
                      under[np.argmin(np.linalg.norm(under - (stops[-1] + [0, 0, z - stops[-1][2]]), axis=1))])
     out["accessory"] = *at.lay(stops), {"above_clavicle": float(m["above_clavicle"]), "from_spine": a}
+
+    out.update(thoracodorsal(at, spec, cord["lower_subscapular"]))
+    return out
+
+
+def thoracodorsal(at, spec, cord):
+    """The nerve of latissimus dorsi, on the muscle that latissimus.py builds: down the back wall of the armpit to its
+    fork, and each branch to the muscle's deep face and on inside it."""
+    built = load("latissimus")
+    with open(os.path.join(built.MODELS, built.SPEC), "rb") as fh:
+        muscle = built.Muscle(tomllib.load(fh))
+    sheet = muscle.lay()  # steps from the origin to the humerus, strands from the top down
+    thick = muscle.thickness(sheet)[0]
+    deep = np.cross(np.gradient(sheet, axis=0), np.gradient(sheet, axis=1))
+    deep /= np.linalg.norm(deep, axis=2)[..., None]
+    inwards = -muscle.wall.out(sheet.reshape(-1, 3)).reshape(sheet.shape)
+    deep *= np.sign((deep * inwards).sum(axis=2))[..., None]
+    face = sheet + deep * thick[..., None] / 2
+    body = base.read_json(built.MODELS, "arm/muscles/latissimus.json")["bodies"][0]
+    filled = fill(np.array(body["points_mm"]), np.array(body["triangles"]), at.shape)
+    at.names.append("latissimus dorsi")
+    at.muscle[filled & (at.muscle == 0) & ~at.bone] = len(at.names) - 1
+
+    nerve, branch = (next(n for n in spec["nerve"] if n["id"] == name) for name in ("thoracodorsal", "thoracodorsal_medial"))
+    level = sheet[-1, :, 2].mean() - nerve["measured"]["fork_below_insertion"]["mm"]
+    # At a level, the strand so far behind the front border, measured across the sheet.
+    def strand(z):
+        steps = np.argmin(np.abs(sheet[:, :, 2] - z), axis=0)
+        ring = sheet[steps, np.arange(sheet.shape[1])]
+        behind = np.cumsum(np.linalg.norm(np.diff(ring[::-1], axis=0), axis=1))
+        k = sheet.shape[1] - 2 - int(np.argmin(np.abs(behind - nerve["behind_border"])))
+        return steps[k], k
+    step, k = strand(level)
+    fork = face[step, k] + 3.0 * deep[step, k]
+
+    neck = np.array([at.head[0] + 24.0, at.head[1], at.head[2] - 25.0])  # its inner side, below the head
+    spine = at.vertices["thoracic vertebra 5"]
+    spine = spine[np.argmax(spine[:, 1])]
+    hip = muscle.atlas.of("hip bone")[0]
+    crest = hip[np.argmax(hip[:, 2])]
+    def share(place):  # how far along the way to that line, square to it
+        line = unit(crest - spine)
+        square = lambda p: np.linalg.norm((p - spine) - (p - spine) @ line * line)
+        return 100.0 * (1.0 - square(place) / square(neck))
+
+    def within(step, k):
+        """On along the strand towards the origin, as deep as measured."""
+        run = sheet[step::-1, k]
+        gone = np.r_[0, np.cumsum(np.linalg.norm(np.diff(run, axis=0), axis=1))]
+        depth = np.interp(gone, nerve["depth_at"], nerve["depth"])
+        places = run + deep[step::-1, k] * ((depth - 0.5) * thick[step::-1, k])[:, None]
+        return places[gone <= nerve["depth_at"][-1]]
+
+    out, trunk = {}, None
+    for n in (nerve, branch):
+        long = n["measured"]["length_to_muscle"]["mm"]
+        off = np.linalg.norm(face - fork, axis=2)
+        if n is nerve:  # down the same strand
+            below = np.arange(step)
+            enter, on = below[np.argmin(np.abs(off[below, k] - long))], k
+        else:  # as far towards the backbone as the branch is long
+            inner = np.where(np.abs(off - long) < 2.0, face[..., 0], -np.inf)
+            enter, on = np.unravel_index(np.argmax(inner), inner.shape)
+        points, moved = at.lay(([cord] if n is nerve else []) + [fork, face[enter, on] + 0.5 * deep[enter, on]])
+        reached = reaches(points, face[enter, on])[2] - (reaches(points, fork)[2] if n is nerve else 0.0)
+        reads = {"length_to_muscle": reached, "entry_share": share(face[enter, on])}
+        if n is nerve:
+            reads["fork_below_insertion"] = float(sheet[-1, :, 2].mean() - fork[2])
+        points = base.smooth(np.vstack([points, within(enter, on)]), clear=at)
+        if n is nerve:
+            trunk = points
+        else:
+            points[0] = reaches(trunk, points[0])[0]
+        out[n["id"]] = points, moved, reads
     return out
 
 
@@ -393,7 +467,7 @@ def main():
     for nerve in spec["nerve"]:
         points, moved, reads = laid[nerve["id"]]
         entry = {"id": nerve["id"], "name": nerve["name"]}
-        for key in ("leaves", "from", "called", "page"):
+        for key in ("parent", "leaves", "from", "called", "page"):
             if key in nerve:
                 entry[key] = nerve[key]
         entry["deep"] = True
@@ -406,10 +480,18 @@ def main():
                 said.append({"of": "thickness", "kind": "measured", "source": m["source"], "note": f"{m['mm']} \u00b1 {m['sd']} mm: {m['note']}."})
                 continue
             here = round(reads[name], 1)
-            within = abs(here - m["mm"]) / m["sd"]
+            unit_of = m.get("unit", "mm")
+            if "sd" in m:
+                spread, within = f"{m['mm']} \u00b1 {m['sd']} mm", f"{abs(here - m['mm']) / m['sd']:.1f} SD"
+            else:
+                low, high = m["range"]
+                spread = f"{m['mm']} mm ({low} to {high})" if m["use"] == "place" else f"{low} to {high} {unit_of}"
+                within = "in the range" if low <= here <= high else "OUT OF THE RANGE"
             said.append({"of": "place" if m["use"] == "place" else "comparison", "kind": "measured", "source": m["source"],
-                         "note": f"{m['mm']} \u00b1 {m['sd']} mm {m['note']}. Here {here} mm" + ("." if m["use"] == "place" else ", not used to place it.")})
-            print(f"  {nerve['id']:20s} {name:32s} {m['use']:6s} measured {m['mm']:6.1f} ({m['sd']:.1f})  here {here:6.1f}  {within:.1f} SD")
+                         "note": f"{spread} {m['note']}. Here {here} {unit_of}" + ("." if m["use"] == "place" else ", not used to place it.")})
+            print(f"  {nerve['id']:20s} {name:32s} {m['use']:6s} measured {spread}  here {here:6.1f}  {within}")
+        if "depth_note" in nerve:
+            said.append({"of": "depth in the muscle", "kind": "measured", "source": nerve["depth_source"], "note": nerve["depth_note"]})
         if "judged" in nerve:
             said.append({"of": "course", "kind": "judged", "source": "", "note": nerve["judged"]})
         entry["provenance"] = said

@@ -185,6 +185,17 @@ def pooled(studies, key, finger):
     return sum(v * n for v, n in those) / sum(n for _, n in those)
 
 
+def pulley_places(pulleys, digit, i):
+    """The pulleys' lengths in finger `i`, and where along it A2 begins and ends, A1 ends, A4 begins and A5 ends."""
+    near, far = digit.span(1)
+    place, by = pulleys["place"], {key: pooled(pulleys["lengths"], key, i) for key in ("a1", "a2", "c1", "a3", "a4", "a5", "gap")}
+    share = (far - near) / place["a2_end"]["of"]
+    a2_end = far - place["a2_end"]["mm"] * share
+    a2 = a2_end - by["a2"]
+    a4 = a2_end + place["a4_start"]["mm"] * share
+    return by, a2, a2_end, a2 - by["gap"], a4, a4 + by["a4"] + place["a5_end"]["mm"][i]
+
+
 def swell(points, by):
     turn = np.linspace(0, 2 * np.pi, 12, endpoint=False)
     return (points[:, None] + by * np.stack([np.cos(turn), np.sin(turn)], axis=1)[None]).reshape(-1, 2)
@@ -456,12 +467,8 @@ def wrist(atlas, spec, everything, add, described, judged, measured):
         kind="sheath", bones=("radius", "hand"), wraps=thumb["tendons"])
 
 
-def main():
-    arguments = [a for a in sys.argv[1:] if not a.startswith("--")]
-    out, = arguments
-    with open(os.path.join(HERE, "../..", SPEC), "rb") as fh:
-        spec = tomllib.load(fh)
-    atlas = Atlas()
+def digits_of(atlas, laid=True):
+    """Every digit with its own tendons, read along its line: the fingers' flexors as `finger_flexors.py` lays them, or as the atlas has them."""
     deep, shallow = atlas.bone("flexor digitorum profundus"), atlas.bone(next(n for n in atlas.parts if n.startswith("flexor digitorum superficialis: hum")))
     long_thumb = atlas.bone("flexor pollicis longus")
     digits = {}
@@ -478,9 +485,29 @@ def main():
         digit.tendons = mine
         digit.p = digit.palm(mine)
         digit.r = np.cross(digit.t, digit.p)
+    if laid:  # the way to the palm stays the atlas's, so that places mean the same to both tools
+        flexors = load("finger_flexors").Reshaped()
+        clouds = []
+        for part in ("flexor digitorum profundus", next(n for n in atlas.parts if n.startswith("flexor digitorum superficialis: hum"))):
+            clouds.append(lay.Bone(*flexors.mesh(atlas.id(part), *lay.nerves.mesh(atlas.parts[part]))).points)
+        for name in list(DIGITS)[1:]:
+            digits[name].tendons = []
+            for cloud in clouds:
+                far = np.stack([lines[other].query(cloud)[0] for other in DIGITS if other != "thumb"], axis=1)
+                digits[name].tendons.append(cloud[far.argmin(axis=1) == list(DIGITS)[1:].index(name)])
     first, last = (digits[n].bones[0].points.mean(axis=0) for n in ("index", "little"))
     for name, digit in digits.items():
         digit.settle(first - last if name != "thumb" else digit.bones[0].points.mean(axis=0) - first)
+    return digits
+
+
+def main():
+    arguments = [a for a in sys.argv[1:] if not a.startswith("--")]
+    out, = arguments
+    with open(os.path.join(HERE, "../..", SPEC), "rb") as fh:
+        spec = tomllib.load(fh)
+    atlas = Atlas()
+    digits = digits_of(atlas)
     bodies = []
     pulleys, cords, plates, sheaths, cross = (spec[k] for k in ("pulleys", "collaterals", "plates", "sheaths", "cross_ligament"))
 
@@ -554,15 +581,9 @@ def main():
             print(f"  thumb: A2 ends {far - rows[-1][3]:.1f} mm before the end of the proximal phalanx ({far - near:.1f} long)")
         else:
             i = number - 1
-            place, by = pulleys["place"], {key: pooled(pulleys["lengths"], key, i) for key in ("a1", "a2", "c1", "a3", "a4", "a5", "gap")}
-            share = (far - near) / place["a2_end"]["of"]
-            a2_end = far - place["a2_end"]["mm"] * share
-            a2 = a2_end - by["a2"]
-            a1_end = a2 - by["gap"]
-            a4 = a2_end + place["a4_start"]["mm"] * share
-            a5_end = a4 + by["a4"] + place["a5_end"]["mm"][i]
+            by, a2, a2_end, a1_end, a4, a5_end = pulley_places(pulleys, digit, i)
             tip = digit.flat(digit.tendons[0])[:, 0].max()
-            sizes = pulleys["thickness"]
+            place, sizes = pulleys["place"], pulleys["thickness"]
             rows = [("a1", "A1 pulley", a1_end - by["a1"], a1_end, thick), ("a2", "A2 pulley", a2, a2_end, sizes["a2"][i]), ("c1", "C1 pulley, cross-shaped", a2_end, a2_end + by["c1"], thick),
                     ("a3", "A3 pulley", joints[1] - 0.5 * by["a3"], joints[1] + 0.5 * by["a3"], thick), ("a4", "A4 pulley", a4, a4 + by["a4"], sizes["a4"][i]),
                     ("a5", "A5 pulley", a5_end - by["a5"], a5_end, thick)]

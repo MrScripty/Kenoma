@@ -1,0 +1,73 @@
+# The ligaments and the disc of the collar bone's inner end, at the
+# breastbone and the first rib: drawings for the dissection view. No
+# calculation reads the result.
+#
+# `tools/meshes/collarbone_ligaments.py` reads this file and the atlas's bones
+# and writes `collarbone-ligaments.json`. The atlas has none of these. What no
+# study read gives is marked `chosen`. Lengths are mm, areas mm2.
+#
+# An attachment's area over the band's breadth is how far the band runs onto
+# the bone: that places the ends of the front and the back bands.
+
+[anterior]
+name = "Sternoclavicular ligament: front"
+page = 313
+text = "The anterior sternoclavicular ligament is a broad band of fibers, covering the anterior surface of the articulation; it is attached above to the upper and front part of the sternal end of the clavicle, and, passing obliquely downward and medialward, is attached below to the front of the upper part of the manubrium sterni."
+clavicle_area = 64.7
+breastbone_area = 85.3
+area_source = "leejt2014"
+thickness_mm = 1.4
+source = "olivier2022sc"
+note = "1.4 ± 0.2 mm thick by ultrasound in 59 people"
+down = 0.6
+chosen = "How steeply it runs down towards the middle was not measured in what was read. It is as broad as the front of the joint."
+
+[posterior]
+name = "Sternoclavicular ligament: back"
+page = 313
+text = "The posterior sternoclavicular ligament is a similar band of fibers, covering the posterior surface of the articulation; it is attached above to the upper and back part of the sternal end of the clavicle, and, passing obliquely downward and medialward, is fixed below to the back of the upper part of the manubrium sterni."
+clavicle_area = 90.9
+breastbone_area = 102.7
+area_source = "leejt2014"
+thickness_mm = 1.4
+source = "vantongel2012"
+note = "In 25 joints the back was a thick capsule without a clear ligament of its own (abstract). It is drawn as one band"
+down = 0.6
+chosen = "No thickness of its own was found; it is given that of the front, though the capsule is described as thicker behind. How steeply it runs is chosen."
+
+[interclavicular]
+name = "Interclavicular ligament"
+page = 314
+text = "This ligament is a flattened band, which varies considerably in form and size in different individuals, it passes in a curved direction from the upper part of the sternal end of one clavicle to that of the other, and is also attached to the upper margin of the sternum."
+width_mm = 7.2
+thickness_mm = 1.3
+source = "olivier2022sc"
+note = "1.3 ± 0.2 mm thick by ultrasound in 59 people; it was fixed to the breastbone's notch in 61 % of them"
+other_source = "tubbs2007icl"
+other_note = "21 mm long, 7.2 wide and 3.6 thick in 45 of 50 embalmed people, on the back of the top of the collar bone (abstract). Its breadth is used; it is nearly three times as thick as by ultrasound in living people, which is drawn"
+chosen = "It is drawn to the middle of the notch, for the other collar bone is not in the model."
+
+[costoclavicular]
+name = "Costoclavicular ligament"
+page = 314
+text = "This ligament is short, flat, strong, and rhomboid in form. Attached below to the upper and medial part of the cartilage of the first rib, it ascends obliquely backward and lateralward, and is fixed above to the costal tuberosity on the under surface of the clavicle."
+source = "tubbs2009cc"
+width_mm = 12.0
+thickness_mm = 3.4
+note = "12 mm wide and 3.4 mm thick on 16 of 17 sides of 10 embalmed people, just beside the joint (abstract)"
+length_note = "Its inner edge was 10 mm long and its outer 20"
+other_source = "leejt2014"
+other_note = "Attachments of 183 mm² on the collar bone and 161 on the rib in 11 fresh joints: about four times what this width and thickness give. The two studies do not agree, and the smaller is drawn"
+chosen = "It is fixed as far towards the middle on the rib's cartilage as the cartilage reaches."
+
+[disc]
+name = "Disc of the sternoclavicular joint"
+page = 314
+text = "The articular disk is flat and nearly circular, interposed between the articulating surfaces of the sternum and clavicle. It is attached, above, to the upper and posterior border of the articular surface of the clavicle; below, to the cartilage of the first rib, near its junction with the sternum."
+diameter_mm = 18.0
+thickness_mm = 5.4
+source = "leejt2014"
+note = "18 mm across and 5.4 mm thick in 11 fresh joints of 4 men and 7 women; whole in 10 of them"
+other_source = "vantongel2012"
+other_note = "56 % of 25 discs had a hole in the middle, with signs of wear (abstract). It is drawn whole"
+chosen = "It is drawn evenly thick with a rounded edge and goes with the collar bone. The atlas leaves it no room (issue I67): its bones overlap where a disc and two layers of cartilage belong, so it is set into both and seen when one is taken away."

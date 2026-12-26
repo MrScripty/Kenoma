@@ -114,10 +114,10 @@ notes = "Read in full by R39a's helper (Europe PMC XML). Four fresh-frozen shoul
 [kennedy2022]
 citation = "Kennedy MS, Nicholson HD, Woodley SJ (2022). The morphology of the subacromial and related shoulder bursae. An anatomical and histological study. Journal of Anatomy 240:941-958."
 doi = "10.1111/joa.13603"
-read = "abstract"
-verified = "2026-11-28"
+read = "full"
+verified = "2026-12-25"
 licence_class = "unknown"
-notes = "Abstract (via R39a's helper). 16 embalmed shoulders of 8 donors (5 F, 3 M; 78.6 +/- 7.9 y), dissection and histology: lining mostly areolar; subintimal vessel area median 3 %. Extent 5.6 +/- 1.6 by 6.0 +/- 1.6 cm (n 14) is from a search snippet of Table 1, not verified (listed in data-requests.md)."
+notes = "Read in part on 2026-12-25 (PMC9005683: abstract, methods, results on the subacromial bursa, Tables 1 and 2; not the later results). 16 embalmed shoulders of 8 donors (5 F, 3 M; 78.6 +/- 7.9 y), dissection and histology. Subacromial bursa 5.6 +/- 1.6 cm front to back by 6.0 +/- 1.6 across (n 14; subdeltoid part separate in 1); coracobrachial 2.3 +/- 1.0 by 2.6 +/- 0.9 (15 of 16); subcoracoid 1.5 +/- 0.5 by 1.6 +/- 0.5 (5 of 16); subtendinous bursa of subscapularis 2.8 +/- 1.0 by 2.6 +/- 1.1 (all 16, measured in 15). Floor of the subacromial bursa outwards of the acromion: 4.1 +/- 1.1 cm from its anterolateral tip, 3.4 +/- 0.7 from its midpoint; inwards 2.4 +/- 1.1 and 2.1 +/- 1.0; roof along the acromion 2.9 +/- 1.0. This settles the unverified extent R39a had from a search snippet. Used for models/arm/ligaments/bursa-spec.toml."
 
 [soker2017]
 citation = "Soker G, Gulek B, Soker E, Kaya O, Inan I, Arslan MS, Esen K, Memis D (2017). Sonographic assessment of subacromial bursa distension during arm abduction: establishing a threshold value in the diagnosis of subacromial impingement syndrome. Journal of Medical Ultrasonics 45:287-294."

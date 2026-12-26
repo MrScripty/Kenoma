@@ -2,8 +2,12 @@
 //! the arm that is not measured from the atlas surfaces.
 
 use std::collections::BTreeMap;
+use std::path::Path;
 
+use nalgebra::Vector3;
 use serde::Deserialize;
+
+use crate::BuildError;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -118,6 +122,31 @@ impl ShoulderSitesSpec {
 }
 
 impl Spec {
+    /// Reads `spec.toml` and the files it names for the lines of muscles that
+    /// are not the atlas's.
+    pub fn read(arm_directory: &Path) -> Result<Self, BuildError> {
+        let mut spec: Self = toml::from_str(&crate::read(&arm_directory.join("spec.toml"))?)?;
+        for muscle in &mut spec.muscles {
+            let Some(path) = &mut muscle.borrowed else {
+                continue;
+            };
+            let file = arm_directory.join(&path.trunk);
+            let built: BuiltMuscles =
+                serde_json::from_str(&crate::read(&file)?).map_err(|source| BuildError::Json {
+                    path: file.clone(),
+                    source,
+                })?;
+            let mut lines = built.bodies.into_iter().flat_map(|body| body.lines);
+            let line = lines.find(|line| line.unit == muscle.name).ok_or_else(|| {
+                BuildError::Spec(format!("{}: no line for {}", file.display(), muscle.name))
+            })?;
+            path.trunk_points = (line.points_mm.iter())
+                .map(|at| crate::atlas::world_point(&at.map(|mm| mm * 1e-3)))
+                .collect();
+        }
+        Ok(spec)
+    }
+
     /// Whether the shoulder's staged sites of `stage` are built.
     pub fn shoulder_stage(&self, stage: &str) -> bool {
         self.shoulder_sites.as_ref().is_some_and(|s| s.is_on(stage))
@@ -387,12 +416,34 @@ pub struct BorrowedPath {
     /// Name of the entry of `[borrowed]`.
     pub model: String,
     pub points: Vec<BorrowedPoint>,
-    /// Metres by which the first point is moved back along the line from
-    /// the second point through it: the path is lengthened on the body its
-    /// first two points are fixed to, so its length changes by this
-    /// constant amount in every pose and its leverage not at all.
-    #[serde(default)]
-    pub extend_origin_m: Option<f64>,
+    /// The file, in `models/arm/`, that has this muscle's line on the trunk
+    /// under its name: the path starts with those points, on the thorax.
+    pub trunk: String,
+    /// Registry id of the measurements that place that line first of all;
+    /// the file names the others.
+    pub trunk_source: String,
+    /// The points of that line, on the atlas in metres ([`Spec::read`]).
+    #[serde(skip)]
+    pub trunk_points: Vec<Vector3<f64>>,
+}
+
+/// A muscle built from measurements for want of an atlas surface, with the
+/// lines its parts pull along on the trunk
+/// (`models/arm/muscles/latissimus.json`).
+#[derive(Debug, Deserialize)]
+struct BuiltMuscles {
+    bodies: Vec<BuiltMuscle>,
+}
+
+#[derive(Debug, Deserialize)]
+struct BuiltMuscle {
+    lines: Vec<TrunkLine>,
+}
+
+#[derive(Debug, Deserialize)]
+struct TrunkLine {
+    unit: String,
+    points_mm: Vec<[f64; 3]>,
 }
 
 #[derive(Debug, Deserialize)]
